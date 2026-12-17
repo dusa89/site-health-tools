@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Total Blocking Time' Mean on My Speed Test?</title>
+<meta name="description" content="Total Blocking Time is how long your page was too busy to answer a tap while it loaded. What the number counts, why 50 milliseconds is the line, what Google counts as good, and where the blocking usually comes from.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Total Blocking Time' Mean on My Speed Test?</h1>
+    <p class="lede">Your speed report shows a number in milliseconds for a page that, to your eyes, already loaded. It is counting something your eyes cannot see: the moments during the load when the page was too busy to answer a tap. Here is what it counts, what Google counts as good, and how to find yours.</p>
+    <div class="article">
+<p>All facts below are reported from the cited sources, checked
+      2026-12-17 - not promises about your situation. The order of the
+      fixes is our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Total Blocking Time - TBT for short - adds up every moment,
+      while your page is loading, when the page was too busy to answer
+      a customer who tapped or clicked. A page has one main worker,
+      called the main thread, and it can only do one job at a time:
+      build the page, run a script, or answer your tap. When a single
+      job holds that worker for a long stretch, taps made during the
+      stretch just wait. TBT is the total of that waiting built into
+      the load. Google counts 200 milliseconds or less as good on a
+      phone, 200 to 600 as needs improvement, and over 600 as poor.
+      If your report shows TBT in the red, the page may look loaded
+      while it is still ignoring people.</p>
+      <h2>Why 50 milliseconds is the line</h2>
+      <p>Google calls any single job that runs longer than 50
+      milliseconds a long task. Shorter jobs are treated as normal
+      work - a tap can slip in between them and feel instant. For
+      every long task, only the part past 50 milliseconds counts
+      toward TBT. A job that takes 70 milliseconds adds 20. A job
+      that takes 250 milliseconds adds 200. A job that takes 30
+      milliseconds adds nothing. So TBT is not how long your page
+      took to load, and it is not the size of your scripts by itself.
+      It is the total time the page spent in stretches too long for a
+      customer to interrupt. Ten medium jobs can hurt more than one
+      big file that the browser handles in short pieces.</p>
+      <h2>It is a stand-in, and it is honest about that</h2>
+      <p>TBT is measured in a lab test: a tool loads your page once,
+      on a simulated phone, and nobody taps anything during the test.
+      That is exactly why it exists. The number Google really judges
+      is Interaction to Next Paint - INP - which times how quickly
+      the page answers real taps from real visitors, and which became
+      the Core Web Vital for responsiveness in March 2024. A lab test
+      that never taps cannot measure INP, so it measures the blocking
+      that predicts it instead. Google's own wording is careful: TBT
+      is a reasonable stand-in for INP in the lab, but it is not a
+      substitute for it. A good TBT says your page probably answers
+      taps well while loading. Your real INP, built from 28 days of
+      actual visits, is the verdict. The two usually move together,
+      which is why fixing blocking is still the right work.</p>
+      <h2>Why this one number moves your score so much</h2>
+      <p>In the Lighthouse score behind most speed reports, TBT
+      carries 30% of the whole performance score - the largest single
+      share of any one metric. That is why a page can have a decent
+      main photo time and still score badly: the photo arrived, but
+      the page spent the next second too busy to use. It is also why
+      owners get confused when a web person says the site is fast
+      because it looks fast on their office computer. Looking loaded
+      and being answerable are two different moments, and TBT is the
+      number for the second one.</p>
+      <h2>Where the blocking usually comes from</h2>
+      <p>Almost all blocking is script work - the small programs
+      pages run for sliders, popups, chat boxes, booking tools,
+      tracking, and animations. The usual pattern is not one villain.
+      It is a pile-up at load time: several tools all starting at
+      once, each running a job a little too long, on a phone whose
+      worker is slower than the office computer the site was built
+      on. Third-party tools are frequent offenders because their code
+      arrives from someone else's server, runs on your page's one
+      worker, and was written for their average customer, not your
+      phone-using one. The report's own list of long tasks names the
+      worst jobs in order, which is why the fix starts there and not
+      with a guess.</p>
+      <h2>The fixes, in the order to try them</h2>
+      <p>First, read the long-task list in your report and match each
+      big job to a tool you recognise. Anything you no longer use -
+      the old popup, the retired booking widget, the tracker from a
+      campaign that ended - comes off entirely; a removed script
+      blocks for zero milliseconds. Second, ask your web person to
+      break up the long jobs that stay: the same work done in short
+      pieces lets taps slip in between, and modern browsers offer
+      built-in ways to pause and resume a job for exactly this.
+      Third, delay what does not need to run at load: a chat box does
+      not need to start before a customer could possibly tap it, and
+      loading it when the page settles, or when someone reaches for
+      it, moves its blocking out of the window TBT measures. Fourth,
+      re-test on the phone view, not the desktop view - desktop
+      blocking lines are stricter on paper (green only to 150
+      milliseconds) but your customers' phones are the slower workers,
+      and the mobile number is the one that predicts their taps.</p>
+      <h2>How to check yours in 2 minutes</h2>
+      <p>Run your homepage through a speed test, open the phone
+      results, and find Total Blocking Time in the metrics row. Under
+      200 milliseconds, this is not your problem - look at your main
+      photo time instead. Over 600, your page is spending real time
+      ignoring early taps, and the long-task list underneath the
+      score is your work list. Then do the owner's version: open your
+      homepage on your phone and tap a menu or button while the page
+      is still arriving. If the tap lands late, or seems to be
+      swallowed and answered a beat later, you have just felt your
+      TBT. That feeling, on a customer's phone, in the first seconds
+      they are deciding whether you are easy to deal with, is what
+      the number is warning about.</p>
+      <p>Sources for the facts above, all checked 2026-12-17:
+      Google's web.dev article on Total Blocking Time (last updated
+      October 2025) - TBT is the total time after the first content
+      appears where the main thread was blocked long enough to
+      prevent input responsiveness; the blocking part of a task is
+      its length past 50 milliseconds; sites should strive for under
+      200 milliseconds on average mobile hardware; TBT is a lab
+      metric and a reasonable proxy for INP, not a substitute.
+      Lighthouse scoring summaries checked the same day - mobile
+      TBT of 0 to 200 milliseconds scores good, 200 to 600 needs
+      improvement, over 600 is poor, desktop green ends at 150
+      milliseconds, and TBT carries 30% of the Lighthouse
+      performance score. Google's web.dev announcement that INP
+      became the Core Web Vital for responsiveness on March 12,
+      2024, replacing First Input Delay. Your own report's number
+      and long-task list are the figures that apply to your site.</p>
+      <p>Related reading: what <a
+      href="what-does-minimize-main-thread-work-mean-on-my-speed-test.html">minimize
+      main-thread work</a> means, the close cousin of this number;
+      how <a
+      href="what-does-reduce-the-impact-of-third-party-code-mean-on-my-speed-test.html">third-party
+      code</a> from other companies' tools adds blocking to your
+      page; why <a
+      href="what-does-reduce-unused-javascript-mean-on-my-speed-test.html">unused
+      JavaScript</a> is weight your phone carries for nothing; and
+      what <a
+      href="what-does-largest-contentful-paint-mean-on-my-speed-test.html">Largest
+      Contentful Paint</a> times, if your main photo is the slow
+      part instead.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Paste the URL of the page your ads send people to. Ten seconds later you get one verdict in plain English - how fast it really is on a typical phone, and the three biggest slowdowns translated out of jargon.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Blocking time is one leak - most sites have more, in places an owner never sees. The full Site Health Watch audit covers 40 checks across your website's speed, security, mobile experience, SEO, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+total+blocking+time+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
