@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I Keep Getting Login Codes I Didn't Ask For - Is Someone Trying to Break In?</title>
+<meta name="description" content="Your phone keeps buzzing with sign-in prompts and codes you never requested. That prompt only appears after the password step - so what it really means, why approving it to make it stop is the trap, and the exact steps to lock the account back down.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>I Keep Getting Login Codes I Didn't Ask For - Is Someone Trying to Break In?</h1>
+    <p class="lede">Your phone is buzzing with sign-in prompts and codes you never asked for. That is not a glitch - the prompt only appears after your password has been accepted, which means someone may already have it. Here is what the buzzing really means, and the steps that shut it down.</p>
+    <div class="article">
+<p>All facts below are reported from the cited sources, checked
+      2026-12-17 - not promises about your situation. Where a step is
+      our own plain-English analysis rather than a published rule, the
+      article says so.</p>
+      <h2>The short answer</h2>
+      <p>Treat it as a break-in attempt that has not finished yet. A
+      sign-in prompt or a one-time code is the second step of logging
+      in - it only gets sent after the first step, your password, has
+      been accepted. So a prompt you did not start usually means
+      someone somewhere just typed your correct password and is now
+      waiting at the locked door, hoping you will open it. Do not
+      approve the prompt. Do not type in a number you cannot see on a
+      sign-in screen in front of you. Do not read a code out to anyone
+      who calls or texts asking for it. Deny the prompt if the app
+      offers Deny or "This wasn't me," then change that password from
+      a device you trust. The prompts are annoying on purpose - the
+      annoyance is the weapon.</p>
+      <h2>Why the prompts keep coming - the fatigue trick</h2>
+      <p>This attack has a name: MFA fatigue, also called push
+      bombing. MFA is multi-factor authentication - the extra proof,
+      beyond your password, that a sign-in is really you. The criminal
+      already has the password, from a leaked list, a phishing page,
+      or reuse of a password from another site. What they do not have
+      is your phone. So they sign in again and again, sometimes dozens
+      of times, and every attempt buzzes your phone with a fresh
+      "Approve sign-in?" prompt. The bet is simple: sooner or later
+      you tap Approve by mistake, or to make the buzzing stop, or
+      because you assume it is a glitch. The US Cybersecurity and
+      Infrastructure Security Agency (CISA) and the FBI describe
+      exactly this pattern in their joint advisory on the Scattered
+      Spider group - repeated MFA prompts until employees pressed
+      Accept - paired with a second move: someone posing as IT staff
+      phones or texts and asks the victim to approve the next prompt
+      or share the one-time code. The prompt itself is real, sent by
+      your real sign-in system. There is nothing fake to spot on it.
+      The only clue is that you did not start it.</p>
+      <h2>The call that comes with the prompts</h2>
+      <p>If a call or text arrives while the prompts are buzzing -
+      "this is IT, we are fixing your account, please approve the
+      next prompt" or "read me the code we just sent you" - that is
+      the attack changing shape, not help arriving. Real support
+      staff do not need you to approve their sign-in, and no honest
+      service asks you to hand over a code: the code is the proof
+      that the person holding the phone is you, and reading it out
+      hands that proof to the caller. Hang up. If you are worried the
+      call might be genuine, contact the service yourself through the
+      number or app you already use - never through a number in the
+      message that just arrived. This part is our analysis, built on
+      the impersonation pattern CISA and the FBI document in the
+      advisory above.</p>
+      <h2>What to do in the next ten minutes</h2>
+      <p>First, deny every prompt you did not start - or ignore it if
+      the app gives you no way to deny it. Never approve one just to
+      make the notifications stop; Microsoft's own guidance to users
+      in this exact situation says the same, in those words. Second,
+      from a device you trust, change the password on that account to
+      a new one you use nowhere else - you are changing it because
+      the prompts suggest the old one is already known, not because
+      changing passwords is a ritual. Third, open the account's
+      recent-activity or security page and look for sign-ins,
+      devices, or locations you do not recognise; if anything
+      succeeded, use the sign-out-everywhere option and remove any
+      device or sign-in method you do not know. Fourth, if anyone
+      else in the business uses the same account or the same
+      password, tell them today - a shared password means their
+      prompts may be next. If you already tapped Approve, do all of
+      this immediately and treat it as an active break-in, not a
+      glitch: password changed, sessions signed out, activity
+      checked.</p>
+      <h2>Make a stray tap useless: number matching and passkeys</h2>
+      <p>Two upgrades blunt this attack. The first is number
+      matching: instead of a bare Approve button, the sign-in screen
+      shows a number and your phone asks you to type that number in.
+      If you did not start the sign-in, there is no number in front
+      of you, so a tired tap can no longer open the door. CISA calls
+      number matching one of the best interim mitigations against
+      MFA fatigue for organisations that cannot yet use
+      phishing-resistant sign-in, while being plain that it is not
+      as strong. Microsoft has enabled number matching for all
+      Microsoft Authenticator push notifications in its business
+      sign-in system, and other authenticator apps offer it too -
+      check your app's settings for it. The stronger fix is a
+      passkey or a physical security key: there is no password to
+      steal and no prompt to spam, which is why CISA strongly urges
+      phishing-resistant sign-in wherever it is available. One limit
+      worth knowing, and this is our analysis: number matching does
+      not save you if a caller talks you into typing a number they
+      give you - the number only counts when it is on a screen you
+      opened yourself.</p>
+      <h2>Codes by text are the weakest door</h2>
+      <p>If your extra proof arrives as a code by text message, you
+      are on the weakest form of MFA - CISA's own ordering puts text
+      and email codes last, below authenticator apps and security
+      keys. A texted code can be phished the same way ("read me the
+      code we sent you"), and it rides on your phone number, which
+      brings its own risks. You do not have to fix everything today,
+      but move your most important accounts - business email first,
+      then banking and your website login - to an authenticator app
+      with number matching, or to passkeys, in that order. Keep the
+      text option only where nothing better exists. Any extra proof
+      is better than a password alone; the point of this section is
+      the order to upgrade in, not a reason to turn the text codes
+      off before the stronger method is working.</p>
+      <h2>The two-minute check to run tonight</h2>
+      <p>Pick your business email account and run this once. One:
+      open its security or recent-activity page and confirm you
+      recognise every device and sign-in from the last month. Two:
+      confirm the extra proof on the account is an authenticator app
+      or passkey, not only texted codes. Three: say the rule out
+      loud to anyone who shares the account - we never approve a
+      prompt we did not start, and we never share a code. Prompts
+      you did not ask for are information, not noise: they are your
+      sign-in system telling you someone is standing at the door
+      with a copy of the key. Change the key, and the buzzing stops
+      meaning anything.</p>
+      <p>Sources for the facts above, all checked 2026-12-17: CISA's
+      October 31, 2022 alert on phishing-resistant and number-matching
+      MFA - phishing-resistant MFA strongly urged, number matching
+      recommended as one of the best interim mitigations against MFA
+      fatigue where phishing-resistant MFA is not yet possible, and
+      explicitly not as strong; the CISA and FBI joint advisory
+      AA23-320A on Scattered Spider (first published November 16,
+      2023, updated through July 29, 2025) - repeated MFA prompts
+      until employees pressed Accept, and actors posing as IT staff
+      to get one-time codes shared; CISA's Require Multifactor
+      Authentication guidance - the strength ordering from security
+      keys and authenticator apps with number matching down to text
+      or email codes as the weakest option; and Microsoft account
+      guidance surfaced in search this run - never approve a request
+      merely to make repeated notifications stop, review recent
+      activity, and sign out everywhere when a sign-in succeeded.
+      The ten-minute sequence, the call-handling rule, and the
+      upgrade order are our analysis, labeled as such.</p>
+      <p>Related reading: the case for turning the extra proof on in
+      the first place, in
+      <a href="should-i-turn-on-two-factor-authentication-for-my-website.html">should
+      I turn on two-factor authentication for my website</a>; the
+      stronger sign-in that replaces passwords altogether, in
+      <a href="should-my-business-switch-to-passkeys-instead-of-passwords.html">should
+      my business switch to passkeys</a>; how to tell whether your
+      passwords are already on a leaked list, in
+      <a href="how-do-i-know-if-my-business-passwords-were-leaked-in-a-data-breach.html">how
+      do I know if my business passwords were leaked</a>; and the
+      honest trade-offs of keeping them in the browser, in
+      <a href="is-it-safe-to-save-my-business-passwords-in-my-browser.html">is
+      it safe to save my business passwords in my browser</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>The free security check scans what the public internet actually sees on your site &mdash; HTTPS, headers, and the common exposures. No signup, about ten seconds.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>A prompt you did not start is one door being rattled - your website has its own doors, and most owners never hear them rattle. The full Site Health Watch audit covers 40 checks across your website's speed, security, mobile experience, SEO, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+login+codes+i+didnt+ask+for+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
