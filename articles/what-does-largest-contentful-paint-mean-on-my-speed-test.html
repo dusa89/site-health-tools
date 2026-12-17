@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Largest Contentful Paint' Mean on My Speed Test?</title>
+<meta name="description" content="Largest Contentful Paint is the stopwatch on the biggest thing on your first screen - usually your main photo or headline. What the number means, what Google counts as good, and the four places the seconds hide.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Largest Contentful Paint' Mean on My Speed Test?</h1>
+    <p class="lede">Your speed report leads with a red number and a name that sounds like a paint store. It is simpler than it sounds: a stopwatch on the biggest thing on your first screen. Here is what it is timing, what Google counts as good, and how to find where your seconds are going.</p>
+    <div class="article">
+<p>All facts below are reported from the cited sources, checked
+      2026-12-17 - not promises about your situation. The order of the
+      fixes is our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Largest Contentful Paint - LCP for short - is a stopwatch.
+      It starts the moment a customer opens your page and stops when
+      the biggest thing on the first screen has fully appeared. On
+      most small business websites that biggest thing is the main
+      photo at the top of the homepage, the banner picture. On pages
+      without a big photo, it is usually the main headline. Google
+      counts 2.5 seconds or less as good and anything over 4 seconds
+      as poor. If your speed report shows LCP in the red, it is
+      telling you one plain thing: customers wait too long before the
+      main thing they came to see shows up.</p>
+      <h2>Why Google times this one thing</h2>
+      <p>A page can technically finish loading while the customer is
+      still staring at a blank or half-built screen, because the small
+      print, the footer, and the tracking scripts may all have arrived
+      while the main photo is still on its way. LCP exists to measure
+      the moment the page starts to feel loaded - the moment the main
+      content is actually there to look at. It is 1 of Google's 3 Core
+      Web Vitals, the short list of numbers Google uses to describe
+      how a page feels to a real visitor: LCP for loading, a
+      responsiveness number for taps and clicks, and a stability
+      number for pages that jump around while you read.</p>
+      <h2>The number is your customers' number, not a lab score</h2>
+      <p>The LCP that counts is not from 1 test run. Google takes real
+      visits from real Chrome users over a rolling 28 days and checks
+      the visit at the 75th percentile - in plain terms, 3 out of 4 of
+      your visitors must get the main content in 2.5 seconds or less
+      for the page to count as good, and phones and computers are
+      judged separately. That is why a single fast test on your office
+      computer does not settle it, and why fixing LCP today does not
+      move the official number tomorrow: the 28-day window of real
+      visits has to refill first. The instant test your speed tool
+      runs is still useful - it tells you which element is being timed
+      and where the seconds are going, which is the part you can act
+      on.</p>
+      <h2>What counts as the biggest thing</h2>
+      <p>Only what shows on the first screen counts. The candidates
+      are a normal photo, a background image set in the page's styling,
+      the cover picture of a video, or a block of text such as your
+      headline. A giant photo halfway down the page does not count,
+      and the winner can differ by device: on a laptop the timed
+      element is usually your banner photo, while on a phone - where
+      that photo shrinks or is hidden - it may be the headline above
+      it. An image is the timed element on most pages: the 2025 Web
+      Almanac found an image holding that spot on about 76% of mobile
+      pages and 85% of desktop pages. Which is why so much LCP trouble
+      turns out to be one picture.</p>
+      <h2>The 4 places the seconds hide</h2>
+      <p>Google splits every LCP time into 4 parts that happen one
+      after another, and your report's LCP breakdown shows all 4.
+      First, time to first byte: how long your server takes to start
+      sending the page at all - on a healthy page this is roughly 40%
+      of the total. Second, resource load delay: the gap before the
+      browser even starts downloading the main photo, which should be
+      under 10% but balloons when the photo is hidden inside styling
+      code, added by a script, or set to lazy-load. Third, resource
+      load duration: the download itself, roughly another 40% when
+      things are healthy, and the part that explodes when the photo
+      file is huge. Fourth, element render delay: the photo has
+      arrived but has not appeared yet, because other code is blocking
+      the screen - this should also be under 10%. The point of the
+      split is simple: a slow download needs a smaller file, a late
+      start needs the browser to find the photo sooner, and no single
+      fix cures all 4.</p>
+      <h2>The 2 traps owners set for themselves</h2>
+      <p>Two common settings quietly wreck this number. The first is
+      lazy-loading the main photo. Lazy loading tells the browser to
+      hold off on a picture until the customer is about to scroll to
+      it - good advice for photos down the page, and exactly backwards
+      for the biggest photo at the top, which the browser then starts
+      late on purpose. The second is a fade-in: if your banner photo
+      or headline elegantly fades into view over a second, the
+      stopwatch runs to the end of the fade, not the start. The page
+      feels designed; the number reads slow. Both fixes are settings,
+      not rebuilds - which is why this is worth checking before anyone
+      quotes you a redesign.</p>
+      <h2>How to find yours in 2 minutes</h2>
+      <p>Run your homepage through a speed test, open the phone
+      results, and find the line that names your Largest Contentful
+      Paint element - the report tells you exactly which photo or
+      headline is being timed, and the breakdown shows which of the 4
+      parts is eating the time. Then do the owner's version of the
+      same test: pick up your phone, turn off Wi-Fi, and open your
+      homepage. Watch the top of the screen and notice the moment the
+      main thing appears. That moment is your LCP, felt instead of
+      measured. If the biggest part of the breakdown is the wait for
+      the server, that is a hosting or caching conversation. If it is
+      the late start, ask why the browser finds your main photo late.
+      If it is the download, the photo file is too big. If it is the
+      last gap, something is blocking the screen after the photo
+      arrives. Four different problems, four different fixes - and now
+      you know which one is yours.</p>
+      <p>Sources for the facts above, all checked 2026-12-17:
+      Google's web.dev articles on the Core Web Vitals thresholds
+      (last updated May 2025) and on optimising LCP - LCP is the
+      render time of the largest image, video poster, background
+      image, or text block in the first screen; good is 2.5 seconds
+      or less and poor is over 4 seconds, judged at the 75th
+      percentile of real visits over a rolling 28-day window, phones
+      and computers separately; the 4 subparts and their healthy
+      shares (about 40% server wait, under 10% late start, about 40%
+      download, under 10% blocked appearance); the 2025 Web Almanac,
+      via practitioner summaries - an image is the LCP element on
+      about 76% of mobile and 85% of desktop pages; and practitioner
+      LCP guides checked the same day documenting the lazy-loaded hero
+      and fade-in hero traps. Your own element and breakdown are the
+      numbers that apply to your site.</p>
+      <p>Related reading: why your website is <a
+      href="why-is-my-website-slow-on-mobile.html">slow on mobile</a>
+      even when it feels fine on your office computer; whether <a
+      href="is-lazy-loading-my-hero-image-slowing-down-my-website.html">lazy-loading
+      your hero image</a> is quietly costing you seconds; why <a
+      href="why-do-my-photos-slow-down-my-website.html">your photos
+      slow down your website</a> in the first place; and <a
+      href="how-fast-should-my-website-load.html">how fast your
+      website should load</a>, in plain numbers.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Paste the URL of the page your ads send people to. Ten seconds later you get one verdict in plain English - how fast it really is on a typical phone, and the three biggest slowdowns translated out of jargon.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>A slow main photo is one leak - most sites have more, in places an owner never sees. The full Site Health Watch audit covers 40 checks across your website's speed, security, mobile experience, SEO, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+largest+contentful+paint+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
