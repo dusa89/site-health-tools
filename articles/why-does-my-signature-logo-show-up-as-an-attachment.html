@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Does My Signature Logo Show Up as an Attachment?</title>
+<meta name="description" content="You sent a plain email - but your customer sees a paperclip, or a row of mystery files called image001.png. Your signature logo is traveling as an attachment. Why it happens, why it matters, and the fix.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>Why Does My Signature Logo Show Up as an Attachment?</h1>
+    <p class="lede">You sent a plain email with nothing attached - but your customer sees a paperclip, or a mystery file called image001.png. That is your signature logo, traveling inside the message as an attachment. Here is why it happens, the opposite failure that leaves an empty box instead, and the fix for each.</p>
+    <div class="article">
+<p>All facts below are reported from the cited sources, checked
+      2026-12-16 - not promises about your situation. The order of the
+      fixes is our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Because the picture is packed inside the email itself. There
+      are two ways to put a logo in a signature: pack the image file
+      into every message you send, or keep the image on a website and
+      have the email point at it. If your email program packs it in -
+      and classic Outlook does this by default when you insert a
+      picture into a signature - then several mail apps, Gmail and the
+      iPhone's Mail app among them, show that packed-in picture in two
+      places at once: in your signature, where it belongs, and in the
+      attachment list, where it does not. Your customer sees a
+      paperclip on an email that was supposed to have nothing attached
+      to it.</p>
+      <h2>The two ways a picture gets into your email</h2>
+      <p>An embedded image travels inside the message. The email
+      carries the picture as a hidden part, and the signature points to
+      that part instead of to a file on the internet. That is why it
+      always shows up - there is nothing to download. It is also why
+      the file's weight rides along on every single email, and why
+      some apps list it as an attachment: from the app's side of the
+      glass, a picture file arrived attached to the message, so it
+      says so.</p>
+      <p>A hosted image lives on a web server - usually your own
+      website - and the email carries only a short line of code saying
+      "the logo is over there." Nothing is attached, so there is no
+      paperclip, and the message stays small. The catch is the mirror
+      image of the first one: the receiving app has to go and fetch
+      the picture, and some apps refuse to do that until the reader
+      allows it. That is the empty-box problem, covered below. Neither
+      way is broken. They just fail in opposite directions.</p>
+      <h2>Why the paperclip is a real problem, not just untidy</h2>
+      <p>Start with the moment that costs you money. A customer opens
+      your reply, sees the paperclip, and thinks the quote, the
+      invoice, or the contract is attached. They hunt for it, find a
+      file called image001.png, and now they are confused or annoyed -
+      and your actual quote, the one you sent yesterday, is still
+      sitting unread in a thread they think they have finished with.
+      Multiply that by every reply in a long thread: embedded
+      signature pictures pile up, one copy per reply, until the thread
+      carries a little gallery of your logo named image001.png,
+      image002.png, and so on.</p>
+      <p>There is a quieter cost too. A paperclip on every message
+      trains your customers to treat your attachments as decoration -
+      including the one time the attachment is a real invoice or a
+      form they must sign. And if your customers run help desks or
+      document systems, some of those systems file every attachment
+      away as a document, which means your logo gets stored as
+      paperwork over and over. None of this makes you look careless in
+      a dramatic way. It makes you look slightly off, on every email,
+      forever - which is worse, because nobody ever tells you.</p>
+      <h2>The opposite problem: the empty box</h2>
+      <p>Switching to a hosted logo removes the paperclip, but it has
+      its own failure mode, and it is the one most owners meet first:
+      the customer sees an empty box, or a little red cross, where the
+      logo should be. Microsoft documents that classic Outlook is set
+      up to block automatic picture downloads from the internet by
+      default. A customer who has never emailed you before sees your
+      signature text just fine, but the picture waits behind a bar
+      that says "click here to download pictures" - and most people
+      never click. Gmail takes the other road and shows hosted
+      pictures by default, fetching them through Google's own systems.
+      Two more hosted-image traps: a logo linked from a private
+      Google Drive or OneDrive folder cannot load for anyone but you,
+      and a link that starts with http instead of https is refused by
+      some apps. Both look, to the customer, exactly like a broken
+      signature.</p>
+      <h2>Which way should a small business use?</h2>
+      <p>For most small businesses, hosted wins - hosted on your own
+      website, not on a free image site that can vanish. The logo sits
+      at an address like yourwebsite.com/logo.png, served over https,
+      and your signature points at it. No paperclip, small messages,
+      and when you update your logo you change one file and every
+      future email is fixed. Keep the picture boring in the technical
+      sense: a PNG or JPG, shown at the exact size it was made, with
+      the total weight of all your signature pictures under about 100
+      KB - that ceiling is the standing advice in the signature guides
+      checked for this article - and with a line of description text
+      attached, so a customer whose app blocks pictures still reads
+      your business name where the logo would have been.</p>
+      <p>The honest alternative deserves saying out loud: a plain
+      text signature - name, business, phone, website, typed as words
+      - never produces a paperclip, never shows an empty box, never
+      breaks, and looks professional in every app ever made. Plenty of
+      well-run businesses use one. A logo is decoration; your phone
+      number is the part that makes you money. If rebuilding the
+      signature properly is a fight you do not have time for, text is
+      not settling. It is choosing the version that cannot fail.</p>
+      <h2>One more setting: the reply signature</h2>
+      <p>Whichever way you go, fix the pile-up separately. Outlook and
+      most other mail programs let you set one signature for new
+      emails and a shorter one for replies and forwards. Give replies
+      the short version - your name, business, and phone number as
+      text, no picture at all. The first email in a thread carries the
+      full branded signature; the fourteenth reply does not need to
+      carry the logo for the fourteenth time, and your customers stop
+      collecting copies of it.</p>
+      <h2>How to check yours in 2 minutes</h2>
+      <p>Send yourself two test emails from your business address: one
+      to a Gmail address, one you open on your phone. Look for the
+      paperclip, and open the attachment list - if your logo is listed
+      there as image001.png or anything like it, your signature is
+      embedded. Then, if you know a customer who uses Outlook, ask
+      them what your last email looked like before they clicked
+      anything: logo, or empty box? Those two answers tell you which
+      failure you have, and this article tells you the fix for each.
+      While you are looking, read the signature the way a stranger
+      would: if the picture vanished entirely, would the text alone
+      still say who you are and how to reach you? If not, fix that
+      first - it is the version a share of your customers are already
+      seeing.</p>
+      <p>Sources for the facts above, all checked 2026-12-16:
+      practitioner guides on signature images from Outromail,
+      SenderCompass, Geco Signatures, and Atom Signatures (all
+      published or updated within the last two months) - embedded
+      Content-ID images are listed as attachments by Gmail, iOS Mail,
+      and other clients, replies accumulate them as image001.png
+      files, and hosted images over HTTPS with alt text are the
+      recommended fix, with total signature image weight kept under
+      about 100 KB; Microsoft's own documentation, via the same
+      guides, that classic Outlook blocks automatic picture downloads
+      from the internet by default and embeds pictures inserted into a
+      signature, and that plain-text messages cannot display pictures
+      inside the message at all; and Gmail's long-standing practice of
+      displaying hosted images by default through its image proxy.
+      Behavior varies by app version and settings - the 2-minute test
+      above is the check that applies to your customers.</p>
+      <p>Related reading: what your signature should actually carry,
+      in <a
+      href="should-my-business-emails-have-a-signature-and-legal-disclaimer.html">should
+      my business emails have a signature and a legal disclaimer</a>;
+      why the whole message can arrive scrambled in <a
+      href="why-does-my-business-email-look-broken-on-my-customers-screen.html">why
+      does my business email look broken on my customer's screen</a>;
+      the newsletter version of the picture problem, in <a
+      href="why-does-gmail-clip-my-newsletter.html">why Gmail clips
+      your newsletter</a>; and what happens when a real attachment is
+      too big, in <a
+      href="why-do-my-big-email-attachments-keep-bouncing.html">why
+      big email attachments keep bouncing</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>A signature picture is the visible tip of your email setup &mdash; the invisible part decides whether your mail lands in the inbox at all. Paste your domain and get a plain-English verdict on SPF, DKIM, and DMARC, the three ID checks behind every delivery. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>One crooked signature is one check &mdash; a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility &mdash; every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+why+does+my+signature+logo+show+up+as+an+attachment+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
