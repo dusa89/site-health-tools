@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is That PDF Menu on My Website Slowing It Down?</title>
+<meta name="description" content="Your menu, price list, or catalog opens as a PDF - and on a customer's phone that means a heavy download, tiny print, and pinch-and-zoom. Why it costs you orders, and the fix that takes an afternoon.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>Is That PDF Menu on My Website Slowing It Down?</h1>
+    <p class="lede">It looks fine on your office computer. On a customer's phone it is a heavy download, a page of tiny print, and a pinch-and-zoom workout - before they have read a single price. Here is why the PDF version of your menu, price list, or catalog costs you orders, and the afternoon fix.</p>
+    <div class="article">
+<p>All facts below are reported from the cited sources, checked
+      2026-12-16 - not promises about your situation. The order of the
+      fixes is our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Yes - and the download is only half the problem. A PDF menu,
+      price list, or catalog was built for a printer, not a phone. The
+      file is usually heavy, the text cannot resize itself to fit a
+      small screen, and your customer has to download the whole thing
+      before reading a single price. The same information typed onto a
+      normal web page loads in a fraction of the time and reads like
+      every other page on your site. If the most important page on your
+      website - the one that lists what you sell and what it costs -
+      is a PDF, it is very likely the slowest, hardest-to-read page you
+      own.</p>
+      <h2>Why the file is so heavy</h2>
+      <p>Most business PDFs were exported for print. Print wants big,
+      sharp files: high-resolution photos, embedded fonts, artwork set
+      at 300 dots per inch so it looks crisp on paper. Practitioner
+      guides that audit restaurant and service-business sites routinely
+      find menu and catalog PDFs running several megabytes, sometimes
+      well over 10. A normal web page carrying the same words and
+      prices is usually a small fraction of that, because a web page
+      sends text first and only loads pictures at the size the screen
+      actually needs. On a strong home connection the difference is a
+      shrug. On a phone in a parking lot with two bars of signal, it
+      is the difference between reading your prices and giving up.</p>
+      <p>The waiting math is unforgiving. Google's mobile research with
+      SOASTA found that 53% of mobile visits are abandoned when a page
+      takes longer than 3 seconds to load. A multi-megabyte PDF on a
+      weak connection crosses that line before the first page even
+      appears - and unlike a web page, which shows text as it arrives,
+      a PDF makes the customer wait for the file before showing
+      anything useful at all.</p>
+      <h2>The pinch-and-zoom problem</h2>
+      <p>Even when the file arrives, reading it is work. A PDF locks
+      its layout to the printed page: two or three columns, set in
+      type sized for paper. On a 6-inch phone screen that page shrinks
+      until the words are microscopic, so the customer pinches to zoom,
+      drags sideways to finish each line, loses their place, and
+      repeats that for every section. Some phones do not even open the
+      file on screen - the tap quietly drops it into a downloads
+      folder, and the customer is left staring at your website
+      wondering why the menu button does nothing. None of this is your
+      customer's job. Every one of those moments is a chance for them
+      to pick the competitor whose prices they could actually read.</p>
+      <h2>What Google says about PDFs</h2>
+      <p>Google covered exactly this in its October 2026 Search Off
+      the Record podcast on PDFs in search. The honest summary cuts
+      both ways. Google can read a PDF: it converts the file into a
+      web-page-like form for its index, and a PDF can rank and even
+      show up in AI answers. So the PDF is not invisible. But Google's
+      own people said that when the same content can live in HTML -
+      a normal web page - everything gets a little easier: HTML is
+      more mobile-friendly, the text reshapes itself when a reader
+      zooms, and it loads faster. Two more details matter for big
+      files: Google's crawler reads only the first 64 megabytes of a
+      PDF, and PDF pages carry none of the structure a web page can -
+      no headings Google can map to your sections, and no menu
+      structured data, the machine-readable labels that tell Google
+      which item has which price. A scanned menu is worse still: if
+      the PDF is just a photograph of a printed menu, there may be no
+      real text in it for Google to read at all.</p>
+      <h2>It is not just restaurants</h2>
+      <p>Menus are the famous case, but the same trap catches any
+      business that posts its offerings as a file: the salon's PDF
+      price list, the contractor's PDF catalog, the clinic's PDF fee
+      schedule, the caterer's PDF packages, the shop's PDF rate sheet.
+      The pattern is identical - the page customers most want is the
+      one page that is not really a page. If your prices, packages, or
+      services live only inside a PDF, this article is about you,
+      whatever trade you are in.</p>
+      <h2>The fix: type it onto a real page, keep the PDF as a backup</h2>
+      <p>The fix is an afternoon, not a rebuild. Put the menu, price
+      list, or catalog onto a normal page of your website as real
+      typed text - items, descriptions, and prices in plain headings
+      and lists, exactly as a customer would read them on paper. That
+      page will load fast, fit any phone, let people search within it,
+      and give Google clean text it can match to searches like the
+      name of a dish or a service. Keep the pretty PDF linked
+      underneath as a download for anyone who wants to print it - it
+      just stops being the only door. Then keep the web page current:
+      a typed page takes a minute to update when a price changes,
+      while a PDF tends to wait for the next print run, which is how
+      last spring's prices end up quoted back to you at the register.
+      If your table QR code points at the PDF, point it at the new
+      page instead - the code stays the same, the experience gets
+      faster.</p>
+      <h2>How to check yours in 2 minutes</h2>
+      <p>Pick up your phone, turn off Wi-Fi, and open your own menu or
+      price list the way a customer in a parking lot would. Time how
+      long before you can read the first price. Notice whether the
+      phone downloaded a file instead of opening a page, and whether
+      you had to pinch and drag to read it. Then ask your web person
+      one question: how big is that file? Anything over about 1
+      megabyte is heavy for a document a phone has to swallow whole,
+      and several megabytes is a wall. That 2-minute test tells you
+      more than any score - it is the exact experience your customers
+      are having.</p>
+      <p>Sources for the facts above, all checked 2026-12-16: Google's
+      Search Off the Record podcast episode "PDFs in Search: Indexing,
+      AI &amp; Pitfalls" (October 2026, Martin Splitt and John
+      Mueller), via published summaries - Google converts PDFs for
+      indexing, PDFs can rank, HTML remains the better and more
+      mobile-friendly choice, and Googlebot reads the first 64 MB of a
+      PDF; Think with Google / SOASTA mobile speed research - 53% of
+      mobile visits abandoned after 3 seconds; and practitioner audits
+      of restaurant and service-business websites (2026) documenting
+      print-export menu and catalog PDFs of several megabytes and the
+      download / pinch-and-zoom failure pattern on phones. File sizes
+      on any given site vary - the 2-minute phone test above is the
+      check that applies to yours.</p>
+      <p>Related reading: why <a
+      href="why-is-my-website-slow-on-mobile.html">your website is
+      slow on mobile</a> even when it feels fine on your office
+      computer; what happens when <a
+      href="does-the-video-on-my-website-slow-it-down.html">the video
+      on your website</a> is the heavy file instead; why customers
+      <a href="why-do-my-customers-have-to-pinch-and-zoom.html">have
+      to pinch and zoom</a> on pages that were never built for phones;
+      and <a href="how-fast-should-my-website-load.html">how fast
+      your website should load</a>, in plain numbers.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Paste the URL of the page your ads send people to. Ten seconds later you get one verdict in plain English - how fast it really is on a typical phone, and the three biggest slowdowns translated out of jargon.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>A heavy menu page is one leak - most sites have more, in places an owner never sees. The full Site Health Watch audit covers 40 checks across your website's speed, security, mobile experience, SEO, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+is+that+pdf+menu+on+my+website+slowing+it+down+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
