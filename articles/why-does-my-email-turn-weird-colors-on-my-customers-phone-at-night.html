@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Does My Email Turn Weird Colors on My Customer's Phone at Night?</title>
+<meta name="description" content="Your email looks perfect on your screen - but a customer reading it at night sees a vanished logo, a glowing white box, or colors you never picked. That is dark mode, and every mail app does it differently. What is happening and the fixes that hold up everywhere.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>Why Does My Email Turn Weird Colors on My Customer's Phone at Night?</h1>
+    <p class="lede">Your email looks perfect on your screen - but a customer reading it at night sees a vanished logo, a glowing white box, or colors you never picked. Their phone is in dark mode, and their mail app is repainting your message. Here is what each app does, and the fixes that hold up in all of them.</p>
+    <div class="article">
+<p>All facts below are reported from the cited sources, checked
+      2026-12-17 - not promises about your situation. The order of the
+      fixes is our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Your customer's phone is set to dark mode - the setting that
+      turns app backgrounds dark to save eyes and battery at night -
+      and their mail app is rewriting your email's colors to match.
+      You never see it happen, because your own phone or computer is
+      probably set to light mode, where the same email renders exactly
+      as you sent it. Nothing is broken on your end, and nothing is
+      broken on theirs. The app in the middle is repainting your
+      message, and each of the big apps repaints it a different way -
+      which is why one customer sees a vanished logo, another sees a
+      glowing white box, and a third sees your email exactly as you
+      designed it.</p>
+      <h2>The three ways an app can treat your colors</h2>
+      <p>Every mail app does one of three things in dark mode. First,
+      leave your email alone: the app darkens its own menus and
+      borders, but your message keeps its light colors, sitting in a
+      bright rectangle inside a dark app. Apple Mail works this way
+      unless the email itself opts in with special dark-mode styling,
+      and so does Gmail in a desktop web browser. Second, partial
+      inversion: the app flips the light parts - white backgrounds go
+      dark, dark text goes light - and leaves the already-dark parts
+      alone. Outlook on the web, the new Outlook, the Outlook phone
+      apps, and the Gmail app on Android work this way. Third, full
+      inversion: the app rewrites every color, including the dark
+      backgrounds and button colors you chose on purpose. The Gmail
+      app on iPhone and classic Outlook on Windows do this. Same
+      email, three different paintings - and which one your customer
+      gets depends on their phone and their settings, not on anything
+      you did.</p>
+      <h2>Failure one: the logo that vanishes</h2>
+      <p>This is the most common dark-mode failure, and it has a clean
+      mechanical cause. Apps recolor backgrounds and text. They do
+      not recolor the pixels inside a picture. If your logo is dark
+      lettering on a transparent background - the normal way logos are
+      saved - it looks perfect on a white page. In dark mode the app
+      flips the page behind it to near-black, the transparent parts
+      let that black show straight through, and the dark lettering
+      stays dark. Dark on dark: your company name disappears, and at
+      most a small colored icon survives. One engineering guide
+      measured the contrast of a black logo on the flipped background
+      at about 1.1 to 1 - for practical purposes, invisible. Your
+      customer is not ignoring your branding. On their screen, at
+      night, it is not there.</p>
+      <h2>Failure two: the glowing white box</h2>
+      <p>The mirror-image failure hits logos and photos saved with a
+      solid white background baked into the file. The app darkens
+      everything around the picture but cannot touch the picture
+      itself, so your logo sits in a bright white rectangle floating
+      on a dark page, and a product photo with a white backdrop
+      becomes a glowing box. It reads as a mistake even to a customer
+      who could not name what is wrong - the email looks patched
+      together. Buttons can fail a third way: a light button with
+      dark text can have its background flipped dark while its text
+      stays dark, leaving your "Book now" or "Pay invoice" button
+      present but unreadable, on the one part of the email that was
+      supposed to make you money.</p>
+      <h2>Why you cannot simply tell the apps to stop</h2>
+      <p>On a website, a designer can add a line of code that says
+      "here is my dark version" and browsers honor it. Email mostly
+      does not work that way. That styling - the prefers-color-scheme
+      rules - is honored by Apple Mail and partly by some Outlook
+      versions, but the Gmail phone apps strip it out and classic
+      Outlook on Windows ignores it, and Microsoft's own support
+      answers say there is no officially supported, bulletproof way
+      to stop Outlook from recoloring. So the professional fix is not
+      a clever line of code aimed at one app. It is making the email
+      itself sturdy enough to survive all three treatments at once -
+      which, for a small business, is mostly a short list of choices
+      about the logo file and the colors, covered next.</p>
+      <h2>The fixes that hold up in every app</h2>
+      <p>Fix the logo file first, because the file is the one thing
+      every app has to show as-is. Give a dark logo a thin light
+      outline or a soft light glow baked into the picture itself -
+      invisible on a white background, and the thing that keeps the
+      lettering readable when the background flips dark. Microsoft's
+      own guidance for email images points the same way: transparent
+      backgrounds for logos, with a subtle glow or stroke so they
+      stand out in dark mode. If your logo cannot take an outline
+      without looking wrong, put it on a small solid plate - a
+      rounded rectangle in your brand color that travels with the
+      logo as part of the picture - so it carries its own background
+      with it into every app. And never save the logo with a white
+      background baked in; that is the glowing-box failure, ordered
+      in advance.</p>
+      <p>Then soften the extremes. Pure black and pure white are the
+      two values apps are most eager to flip, and Microsoft's
+      guidance is to avoid both: write text in a dark gray instead of
+      pure black, and use an off-white instead of pure white for
+      backgrounds. Keep anything a customer must read - headlines,
+      prices, the words on buttons - as real typed text, never as
+      words inside a picture, because text gets recolored to stay
+      readable and picture-words do not. A plain-text signature, the
+      kind covered in our signature guides, is immune to all of this:
+      no logo to vanish, no box to glow. If your emails are quotes
+      and invoices rather than designed newsletters, that immunity is
+      worth more than the decoration.</p>
+      <h2>How to check yours in 2 minutes</h2>
+      <p>Pick up your phone, turn dark mode on in its settings, and
+      open the last real email you sent your customers - a quote, an
+      invoice, a newsletter. Read it the way a stranger would at
+      night. Can you still see your logo? Is any picture sitting in a
+      glowing white box? Can you read every button? Then do the same
+      in a second app if you have one - the Gmail app and Apple Mail
+      treat the same email differently, and your customers are split
+      across both. Industry measurement has put dark-mode reading at
+      over a quarter of email opens for years, so this is not an edge
+      case: on any given evening, a real share of your customers are
+      seeing the repainted version, and until tonight, you were
+      probably the only person who had never seen it.</p>
+      <p>Sources for the facts above, all checked 2026-12-17:
+      Courier's dark mode email guide (updated December 2026) and
+      Stensul's client chart (checked November 2026 against Litmus
+      render data) for the three behaviors and which app does which -
+      Apple Mail and desktop Gmail leave colors alone, Outlook on the
+      web and the Gmail Android app partly invert, the Gmail iPhone
+      app and classic Outlook on Windows fully invert, and the Gmail
+      apps and classic Outlook ignore dark-mode styling; SigFoundry's
+      email signature guide (updated 2026-12-05) and Cold Letter's
+      dark-mode signature guide for the vanishing-logo mechanism -
+      clients recolor backgrounds and text but not image pixels, so a
+      dark logo on a transparent file loses its background and its
+      contrast collapses to about 1.1 to 1; Mailneo's dark-mode fixes
+      guide for the fix list - a 1 to 2 pixel light stroke or glow on
+      dark logos, transparent logo files, live text instead of
+      text-in-images - and for Microsoft's documented positions:
+      transparent backgrounds or a subtle glow for logos, avoid pure
+      black and pure white in favor of dark gray and off-white, and
+      no officially supported way to stop Outlook's recoloring;
+      Litmus measurement, via Stensul, putting dark mode at over a
+      quarter of email opens. App behavior changes between versions -
+      the 2-minute phone test above is the check that applies to your
+      customers.</p>
+      <p>Related reading: the other way a signature picture fails, in
+      <a
+      href="why-does-my-signature-logo-show-up-as-an-attachment.html">why
+      your signature logo shows up as an attachment</a>; what your
+      signature should actually carry, in <a
+      href="should-my-business-emails-have-a-signature-and-legal-disclaimer.html">should
+      my business emails have a signature and a legal disclaimer</a>;
+      the wider version of this problem, in <a
+      href="why-does-my-business-email-look-broken-on-my-customers-screen.html">why
+      your business email looks broken on your customer's screen</a>;
+      and the logo your email cannot show at all, in <a
+      href="why-doesnt-my-business-email-show-a-logo-in-gmail.html">why
+      your business email shows no logo in Gmail</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>Dark mode is the visible tip of your email setup &mdash; the invisible part decides whether your mail lands in the inbox at all. Paste your domain and get a plain-English verdict on SPF, DKIM, and DMARC, the three ID checks behind every delivery. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>One repainted email is one check &mdash; a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility &mdash; every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+why+does+my+email+turn+weird+colors+on+my+customers+phone+at+night+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
