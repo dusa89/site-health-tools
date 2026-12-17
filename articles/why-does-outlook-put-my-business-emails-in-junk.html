@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Does Outlook Put My Business Emails in Junk When Gmail Delivers Them Fine?</title>
+<meta name="description" content="The same email lands in the Gmail inbox and the Outlook Junk folder, and both are working as designed. Gmail and Microsoft judge senders by different signals. What Microsoft looks at, the May 2025 rules, and the two free Microsoft tools that show you its verdict.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>Why Does Outlook Put My Business Emails in Junk When Gmail Delivers Them Fine?</h1>
+    <p class="lede">You sent one email. Gmail customers got it in the inbox; Outlook and Hotmail customers found it in Junk - if they found it at all. Neither provider made a mistake. They judge senders by different evidence. Here is what Microsoft is looking at, and how to see its verdict on you.</p>
+    <div class="article">
+<p>All facts below are reported from the cited sources, checked
+      2026-12-17 - not promises about your situation. Where the
+      comparison between providers is practitioner analysis rather
+      than a published rule, the article says so.</p>
+      <h2>The short answer</h2>
+      <p>There is no single spam filter deciding your email's fate.
+      Every receiving provider runs its own, and Gmail and Microsoft
+      weight the evidence differently. Gmail leans heavily on what
+      each individual recipient does with your mail - opens, replies,
+      rescues from spam - so a sender with engaged Gmail customers
+      inboxes there. Microsoft leans harder on the reputation of the
+      sending address your mail leaves from (the IP address, the
+      street address of the sending server), your domain's history,
+      and how often its users press the Junk button. The same history
+      can read as "engaged and welcome" to Gmail and "this sender
+      generates complaints" to Microsoft. When that happens, Microsoft
+      accepts your email - nothing bounces - and files it in Junk.
+      Accepted is not the same as delivered to the inbox, and the gap
+      between the two is where this problem lives.</p>
+      <h2>First, work out which Outlook you mean</h2>
+      <p>"Outlook" is two different systems sharing one name, and the
+      fix depends on which one is junking you. Outlook.com - the
+      consumer mailboxes at outlook.com, hotmail.com, live.com and
+      msn.com - is filtered by Microsoft's own consumer system, and
+      that is the system Microsoft's sender tools report on. A
+      company mailbox hosted on Microsoft 365 is filtered by
+      Microsoft's business protection first and then by that
+      company's own spam policy, set by its IT person - so your quote
+      can junk at one customer's office and inbox at another's, on
+      the same day, for reasons that live in each customer's settings
+      rather than in anything you sent. If the complaints come from
+      personal hotmail and outlook.com addresses, you have a sender
+      reputation job, covered below. If they come from one company's
+      office addresses, that company's IT settings are part of the
+      story, and a polite ask to their IT person to allowlist your
+      domain is a legitimate fix, not a workaround.</p>
+      <h2>The rule Microsoft added in May 2025</h2>
+      <p>Since May 5, 2025, Microsoft has enforced a published rule on
+      high-volume senders to its consumer mailboxes: a domain sending
+      more than 5,000 emails a day to outlook.com, hotmail.com and
+      live.com addresses must pass SPF and DKIM - the two ID checks
+      that prove a message really came from an approved sender for
+      your domain - and must publish a DMARC record of at least
+      p=none that lines up with one of them. Mail from a big sender
+      that fails can be rejected outright, with error 550 5.7.515.
+      Most small businesses send nowhere near 5,000 a day, so the
+      rejection rule will probably never fire on you - but the same
+      three checks feed Microsoft's filtering at every volume, and a
+      domain missing one of them starts every conversation with
+      Microsoft at a disadvantage Gmail may be quietly forgiving.
+      One honesty note: unlike Gmail, Microsoft publishes no
+      spam-complaint percentage you must stay under. Its own
+      postmaster material names the junk complaint rate as one of the
+      main factors in a sender's reputation, without giving a number
+      - which is exactly why the feedback tools in the next section
+      matter.</p>
+      <h2>Why a good Gmail reputation does not transfer</h2>
+      <p>Three Microsoft habits explain most of these splits, and
+      practitioner testing reports all three consistently. First, the
+      sending IP carries more weight: if your email tool sends your
+      mail from a shared server address alongside hundreds of other
+      businesses, their worst sender's complaints can drag the shared
+      address's reputation down, and Microsoft junks by that address
+      more readily than Gmail does. Second, new is suspicious: a
+      fresh sending setup, a new tool, or a sudden jump in volume
+      starts with no reputation at Microsoft, and unproven senders get
+      filtered hard until a steady, complaint-free history builds up -
+      often weeks after Gmail has already accepted the same change.
+      Third, complaints are sticky: every Junk button press is a vote
+      against your future mail, and at Microsoft good engagement from
+      your happy readers does not reliably cancel a complaint problem
+      the way it can at Gmail. None of this means your content is the
+      problem. Microsoft's filter is reputation-driven far more than
+      word-driven; changing a subject line rarely fixes what a
+      reputation signal caused.</p>
+      <h2>The two free tools that show you Microsoft's verdict</h2>
+      <p>Microsoft does publish its side of the story - in two free
+      programs most small senders never hear of. SNDS, the Smart
+      Network Data Services, shows what Microsoft recorded about each
+      sending address you use: how much mail arrived, the complaint
+      rate, and a filter result per day - green for a small share
+      filtered, yellow for a substantial share, red for most or all of
+      that day's mail sent to Junk. A yellow or red day, matched
+      against the date you sent a big batch, is usually the whole
+      mystery solved. JMRP, the Junk Email Reporting Program, is the
+      complaint feedback loop: when an Outlook.com user marks your
+      mail as junk, Microsoft forwards you a copy, so you can remove
+      that person and stop the votes accumulating. If you send through
+      a platform - a newsletter tool, a booking system, your email
+      provider - you may not be able to enrol your sending addresses
+      yourself, because they are the platform's addresses, not yours.
+      Ask the platform whether it is enrolled in both, and what your
+      SNDS colours look like. A provider that cannot answer that
+      question is telling you something.</p>
+      <h2>The fixes, in the order to try them</h2>
+      <p>First, prove your identity completely: run your domain
+      through the free email checker linked on this page and fix
+      anything missing in SPF, DKIM or DMARC, making sure the records
+      line up with the domain your customers actually see in the From
+      line - passing under a different, hidden domain is the quiet
+      failure Microsoft's alignment rule catches. Second, shrink the
+      complaint supply: remove addresses that bounce, stop emailing
+      people who have not opened anything in months, and never buy a
+      list - every uninterested recipient is a future Junk vote that
+      Microsoft counts and Gmail might have forgiven. Third, send
+      steady: after any change of tool or provider, build volume up
+      over days instead of launching the full list at once, so the
+      new setup earns its history. Fourth, ask the humans: a customer
+      who finds your quote in Junk and presses "Not junk," or adds
+      you to their safe senders list, fixes their own future mail
+      immediately - it is worth one line in your first email or on
+      your invoice: "If this lands in junk, please mark it Not junk
+      so the next one reaches you." That ask does not repair your
+      overall reputation, and it is not a substitute for the first
+      three fixes - but for the customers who already want your mail,
+      it works today.</p>
+      <h2>How to check yours in 2 minutes</h2>
+      <p>Send one ordinary email - a real quote or invoice, not a test
+      message full of the word "test" - to a Gmail address and an
+      Outlook.com or Hotmail address you can open. If Gmail inboxes
+      it and Outlook junks it, you do not have a general spam problem;
+      you have a Microsoft reputation problem, and everything above is
+      your work list. Then open the junked copy, find it in the Junk
+      folder, and note the date: if your provider can show you SNDS,
+      that date's colour is the verdict in Microsoft's own records.
+      And if the split only happens at one company's office
+      addresses, skip the reputation work - that is the Microsoft 365
+      case from earlier, and the call to make is to their IT person,
+      not to your email settings.</p>
+      <p>Sources for the facts above, all checked 2026-12-17:
+      Microsoft's April 2025 announcement of new requirements for
+      high-volume senders, as reported by email-validation.org and
+      YourDMARC - domains sending more than 5,000 emails a day to
+      Outlook.com, Hotmail and Live addresses must pass SPF and DKIM
+      and publish DMARC of at least p=none aligned with SPF or DKIM,
+      enforcement began May 5, 2025, and non-compliant mail can be
+      rejected with error 550 5.7.515; the rules cover Microsoft's
+      consumer mailboxes, not Microsoft 365 business tenants.
+      Microsoft's postmaster material, via the same reporting -
+      the junk-mail complaint rate is named as one of the main
+      factors in sender reputation, and Microsoft publishes no
+      complaint-rate threshold. Provider-comparison and diagnostic
+      reporting from MailerCloud, Palisade and Qualisend, checked the
+      same day, for the weighting split (Gmail heavier on per-recipient
+      engagement, Microsoft heavier on IP and domain reputation and
+      complaint history - practitioner analysis, not a Microsoft
+      publication), for SNDS (per-IP volume, complaint rate and
+      green/yellow/red filter results) and JMRP (copies of mail users
+      mark as junk, forwarded to enrolled senders), and for new or
+      unproven sending setups being filtered until they earn history.
+      Your own two-inbox test is the figure that applies to your
+      mail.</p>
+      <p>Related reading: the wider version of this problem, in <a
+      href="why-are-my-emails-suddenly-going-to-spam.html">why your
+      emails are suddenly going to spam</a>; the provider that does
+      publish its numbers, in <a
+      href="why-does-gmail-reject-my-business-email.html">why Gmail
+      rejects your business email</a>; the case where only one kind
+      of email is hit, in <a
+      href="why-do-my-invoice-emails-go-to-spam.html">why invoice
+      emails go to spam when normal emails do not</a>; and the record
+      this fix usually starts with, in <a
+      href="do-i-need-dmarc-if-i-already-have-spf-and-dkim.html">whether
+      you need DMARC when you already have SPF and DKIM</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>Microsoft checks the same three ID records Gmail does - it just weighs the answers differently. Paste your domain and get a plain-English verdict on SPF, DKIM, and DMARC, the three checks behind every delivery. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>One provider's junk folder is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+why+does+outlook+put+my+business+emails+in+junk+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
