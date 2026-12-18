@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Could Ransomware Lock Up My Business Computers?</title>
+<meta name="description" content="Ransomware is the attack that locks every file on your office computers and demands payment to unlock them. How it gets into a small business, the one backup habit that decides whether it is a bad week or a closed business, and the first-hour steps if it ever happens to you.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>Could Ransomware Lock Up My Business Computers?</h1>
+    <p class="lede">It is the attack small businesses fear most: every file locked, a ransom note on the screen, the day's work held hostage. Here is how it really gets in, the one backup habit that decides whether it is a bad week or a closed business, and the first-hour steps the federal guides tell you to take.</p>
+    <div class="article">
+<p>All facts below are reported from the cited sources, checked
+      2026-12-18 - not promises about your situation. The defence
+      order and the owner checklist are our analysis. If your screens
+      are locked right now, skip to the first-hour section below
+      before you read anything else.</p>
+      <h2>The short answer</h2>
+      <p>Yes - and a business your size is the normal target, not the
+      exception. Ransomware is a break-in with a padlock: a criminal
+      gets into one of your computers, quietly spreads to the others,
+      then scrambles (encrypts) every file it can reach - your
+      invoices, your customer list, your bookkeeping, your photos -
+      and leaves a note demanding payment, usually in Bitcoin, for
+      the key that unscrambles them. Verizon's 2025 Data Breach
+      Investigations Report, the industry's biggest yearly study of
+      real break-ins, found ransomware involved in 88% of breaches at
+      small and mid-size businesses. The FBI's Internet Crime
+      Complaint Center (IC3) counted 3,611 ransomware complaints in
+      2025 with reported losses just over $32 million - and the FBI
+      itself notes that figure leaves out lost business, lost time,
+      wages and recovery costs, which is where the real damage sits.
+      Whether an attack like this is a miserable week or the end of
+      the business comes down to one thing you can set up this month:
+      whether you hold a copy of your files that the attacker cannot
+      reach.</p>
+      <h2>How it actually gets in</h2>
+      <p>There is rarely a genius hacker typing at a dark screen.
+      The doors are ordinary. A fake email that looks like a delivery
+      notice, an invoice or a message from your bank gets one click
+      or one attachment opened. A password gets stolen or guessed -
+      especially one reused from another site that leaked. Software
+      that faces the internet - your router, your remote-access tool,
+      your VPN - misses its security updates, and the attacker walks
+      through a hole the maker already published a fix for. Or
+      remote access to an office computer sits open to the internet
+      with no second-step sign-in (multi-factor authentication, the
+      code-or-app approval after the password). The attacker often
+      waits days inside, copying files and finding your backups,
+      before locking everything at once - frequently at night or on
+      a weekend, when nobody is watching. That waiting period is why
+      the defences below are about doors and copies, not about
+      spotting the intruder.</p>
+      <h2>The one habit that decides the outcome</h2>
+      <p>Backups - done the way the FBI and CISA (the federal
+      cybersecurity agency) describe them - turn ransomware from a
+      hostage situation into a restore job. The standard is called
+      the 3-2-1 rule: keep 3 copies of the files that matter, on 2
+      different kinds of storage, with 1 copy off-site. Ransomware
+      adds one condition the rule's inventors did not face: at least
+      1 copy must be out of the attacker's reach - physically
+      unplugged (an external drive that lives disconnected except
+      during the backup itself) or locked in storage that cannot be
+      changed or deleted for a set period, which the industry calls
+      immutable. A backup drive that stays plugged in, or a cloud
+      folder that stays signed in, gets locked along with everything
+      else - attackers look for backups first, precisely because
+      backups are the way out. And a backup you have never restored
+      from is a hope, not a backup: once a quarter, pick a real file
+      and bring it back from the offline copy, so the first test is
+      not during the emergency. With a clean, unreachable copy, the
+      ransom note becomes paperwork. Without one, it becomes a
+      negotiation.</p>
+      <h2>The other defences, in the order they pay off</h2>
+      <p>First, updates: turn on automatic updates for every computer,
+      the router, and any remote-access or VPN software, because the
+      most common technical door is a known hole with a published
+      fix. Second, second-step sign-in on email and remote access -
+      the joint FBI and CISA advisories keep finding victims whose
+      remote access had a password and nothing after it. Third, the
+      email habit: treat any unexpected attachment, invoice or
+      sign-in link as guilty until checked through a separate channel
+      - a 30-second phone call to the real sender kills most of these
+      attacks at the door. Fourth, separate keys for separate rooms:
+      everyday accounts should not be administrator accounts, so one
+      stolen password cannot open every door at once. None of this
+      needs an IT department. It needs one afternoon and a short
+      written list of what got set up, kept where a second person can
+      find it.</p>
+      <h2>If it happens anyway: the first hour</h2>
+      <p>CISA's #StopRansomware Guide gives the opening steps in
+      order. One: isolate the affected computers immediately - unplug
+      the network cable or turn off the Wi-Fi - so the lock cannot
+      keep spreading. Power a machine down only if you cannot
+      disconnect it, because shutting down destroys evidence held in
+      its memory. Two: do not pay anything and do not negotiate from
+      the note in the first hour. The FBI does not support paying
+      ransoms: payment does not guarantee your files come back, it
+      marks you as a business that pays, and the Treasury
+      Department's sanctions office (OFAC) warns that paying a group
+      on the sanctions list can itself break federal law, even for
+      the victim. Three: report it - the FBI asks victims to file at
+      ic3.gov, and you can call CISA or your local FBI field office.
+      Four: call your cyber-insurance carrier if you have one, and
+      your IT help, before anyone starts wiping or reinstalling
+      machines. Then the restore decision gets made calmly, from
+      your unreachable backup copy, with the doors it came through
+      already closed.</p>
+      <h2>The 20-minute owner check</h2>
+      <p>Walk this list today. Can you name where your business files
+      are backed up, and is one copy unplugged or locked so it cannot
+      be changed from your computers? Have you ever restored a file
+      from that copy? Is automatic updating on for the computers and
+      the router? Does email and remote access ask for a second step
+      after the password? Is there a written note - on paper, not
+      only on the computers - with your IT help's number, your
+      insurer's number and ic3.gov? Every "no" is a small, cheap fix
+      this week. Every "yes" is the difference between reading about
+      ransomware and surviving it.</p>
+      <p>Sources for the facts above, all checked 2026-12-18: the
+      FBI IC3 2025 Internet Crime Report figures (3,611 complaints,
+      reported losses just over $32 million, and the FBI's own note
+      that reported losses exclude lost business, time, wages and
+      recovery costs), via beefedupit.com's report summary and
+      jpert.com's ransomware readiness white paper. Verizon's 2025
+      Data Breach Investigations Report finding - ransomware in 88%
+      of breaches at small and mid-size businesses - via v2cloud.com
+      and smartservice.com. The FBI's position against paying, and
+      the Treasury OFAC warning that paying a sanctioned group can
+      violate federal sanctions law, via the same readiness sources.
+      CISA's #StopRansomware Guide first steps (isolate affected
+      systems by disconnecting them, power down only if
+      disconnection is impossible, report to the FBI at ic3.gov) and
+      the 3-2-1 backup rule with an offline or immutable copy, via
+      kepply.com's readiness checklist and jpert.com, both following
+      the CISA guide. The defence order and the owner check are our
+      analysis from those sources.</p>
+      <p>Related reading: the policy question, in <a
+      href="should-i-buy-cybersecurity-insurance-for-my-small-business.html">should
+      you buy cybersecurity insurance for your small business</a>;
+      the door most attacks walk through, in <a
+      href="how-do-i-know-if-my-business-passwords-were-leaked-in-a-data-breach.html">how
+      to know if your business passwords were leaked</a>; the warning
+      sign that often comes first, in <a
+      href="i-keep-getting-login-codes-i-didnt-ask-for.html">why you
+      keep getting login codes you did not ask for</a>; and the
+      mailbox half of the backup habit, in <a
+      href="do-i-need-to-back-up-my-business-email.html">do you need
+      to back up your business email</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Ransomware readiness is one part of a healthy setup - the full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+could+ransomware+lock+up+my+business+computers+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
