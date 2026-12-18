@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Website's Security Certificate Expired - What Are Customers Seeing Right Now?</title>
+<meta name="description" content="When your certificate expires, browsers do not show your site with a small warning - they stop every visitor at a full-page 'Your connection is not private' screen. What customers see in each browser, how to confirm it is really expiry in 1 minute, the fix order, and why certificates now expire more often than they used to.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>My Website's Security Certificate Expired - What Are Customers Seeing Right Now?</h1>
+    <p class="lede">It expired quietly overnight, and now every customer who types your address hits a full-page warning instead of your website. Here is exactly what they are seeing in each browser, the 1-minute check that confirms it is really expiry, the fix order that brings the site back, and why this is about to happen more often, not less.</p>
+    <div class="article">
+<p>All facts below are reported from the cited sources, checked
+      2026-12-17 - not promises about your situation. The fix order
+      and the checking routine are our analysis. This guide is the
+      emergency companion to our explainer on <a
+      href="why-does-my-ssl-certificate-keep-expiring.html">why your
+      SSL certificate keeps expiring</a>: that one covers why renewals
+      keep coming due. This one is for the day the date has already
+      passed.</p>
+      <h2>The short answer</h2>
+      <p>Your customers are probably not seeing your website at all.
+      A security certificate - the digital ID card behind the padlock,
+      which proves your site really is your site - carries an expiry
+      date, and the moment that date passes, every major browser
+      refuses to load the page quietly. In Chrome, the visitor gets a
+      full-page warning headed "Your connection is not private" (the
+      tab itself reads "Privacy error"), and the browser stops there:
+      your homepage, your prices and your phone number sit behind a
+      screen that tells the visitor an attacker may be trying to
+      steal their information. Firefox shows its own version,
+      "Warning: Potential Security Risk Ahead". A determined visitor
+      can click Advanced and proceed anyway, but almost nobody does -
+      and they should not have to. Your site is not hacked and your
+      content is not gone. The ID card lapsed, and until it is
+      renewed, the busiest shop window you own is covered by a
+      warning sign.</p>
+      <h2>Confirm it is really expiry - 1 minute</h2>
+      <p>Before you pay anyone anything, confirm the cause, because
+      the same warning page covers several different faults and only
+      one code means expiry. In Chrome, open your site, and on the
+      warning page click Advanced. An expired certificate shows the
+      code NET::ERR_CERT_DATE_INVALID, with wording saying the
+      certificate has expired. In Firefox the code under Advanced
+      reads SEC_ERROR_EXPIRED_CERTIFICATE. You can also open the
+      certificate itself - click the icon at the left of the address
+      bar, open the connection details, and read the "Expires On"
+      date: if that date is in the past, you have the whole
+      diagnosis. One false alarm to rule out first: if the warning
+      appears on your computer but customers on other devices load
+      the site fine, the problem may be your own device's clock -
+      Chrome says "Your clock is behind" or "Your clock is ahead"
+      in that case, because a wrong clock makes a valid certificate
+      look expired. If two different devices on two different
+      networks both hit the warning, it is the website, not you.</p>
+      <h2>Why this keeps happening to careful owners</h2>
+      <p>Most expiries are not neglect - they are a renewal that
+      silently failed. The common pattern: the certificate was set
+      to renew automatically, and then something the renewal depended
+      on changed - the card on file at the host expired, the site
+      moved servers, a plugin or firewall started blocking the
+      issuer's verification visit, or the reminder emails went to a
+      former employee's inbox. The renewal failed quietly, the
+      reminders went unread, and the first real notification was a
+      customer screenshot. The industry is also making this trap
+      spring more often. Certificates used to last up to 398 days.
+      Under the CA/Browser Forum's Ballot SC-081 - the rulebook
+      every public certificate issuer must follow - the maximum
+      lifetime for certificates issued from March 15, 2026 is 200
+      days, it drops to 100 days on March 15, 2027, and to 47 days
+      on March 15, 2029. Let's Encrypt, the free issuer most small
+      sites use, already issues 90-day certificates and moves its
+      default to 64 days in February 2027. In plain terms: renewals
+      that used to come due once a year now come due every few
+      months, and soon every few weeks. A renewal process that
+      depends on a human remembering is a process designed to
+      produce this warning page.</p>
+      <h2>The fix, in order</h2>
+      <p>First, renew and install the certificate - this is the only
+      step that brings your site back. If your hosting includes the
+      certificate (most managed hosts and the free Let's Encrypt
+      setup do), the renewal is usually a button in your hosting
+      control panel or a support request; if you bought the
+      certificate separately, renew it with the issuer and have it
+      installed on the server - your web person or host support can
+      do the install, and it is a small job, not a rebuild. Second,
+      verify the fix the way a customer would: open your site in a
+      private browser window on your phone, off your office Wi-Fi,
+      and confirm the padlock is back and the page loads clean.
+      Third, before you close the ticket, find out why the renewal
+      failed and fix that, not just the date: turn automatic renewal
+      on, point the issuer and host reminder emails at an inbox a
+      living person reads, and put a calendar reminder 30 days
+      before the new expiry date as a backstop. Fourth, check the
+      blast radius while you are in there: your booking, payment or
+      contact tools may have been failing behind the same warning,
+      so send yourself a test enquiry and confirm it arrives. A
+      certificate renewed without the failed step repaired is just
+      the next outage scheduled.</p>
+      <h2>What to tell your web person (the exact words)</h2>
+      <p>Send them this: "My site's certificate has expired - browsers
+      show NET::ERR_CERT_DATE_INVALID. Please renew and install the
+      certificate today, confirm the padlock loads clean on a phone
+      off our network, then tell me why the automatic renewal failed
+      and what you changed so it cannot fail silently again. I also
+      want the expiry date and the issuer's name in writing, and the
+      reminder emails pointed at an inbox I read." A good web person
+      treats an expired certificate as a drop-everything job - every
+      hour the warning is up, your site is effectively closed. One
+      who quotes you a large fee to "fix the security" for a routine
+      renewal is telling you something about the relationship.</p>
+      <p>Sources for the facts above, all checked 2026-12-17:
+      bridge-ssl.com and securesiteready.com on the Chrome warning -
+      the full-page "Your connection is not private" heading, the
+      "Privacy error" tab, the NET::ERR_CERT_DATE_INVALID code behind
+      Advanced for an expired certificate, Firefox's "Warning:
+      Potential Security Risk Ahead" with SEC_ERROR_EXPIRED_CERTIFICATE,
+      Safari's not-secure wording, and the wrong-device-clock
+      explanation ("Your clock is behind/ahead"). defaults.exposed
+      and bootstrap.build, checked the same day, for the same error
+      codes confirmed against browser behaviour in November 2026.
+      The CA/Browser Forum Baseline Requirements, section 6.3.2, via
+      secsig.org, certnotify.com and sslmonitor.com: Ballot SC-081
+      (passed April 2025) sets the maximum public certificate
+      lifetime at 398 days before March 15, 2026, 200 days from that
+      date, 100 days from March 15, 2027 and 47 days from March 15,
+      2029; Let's Encrypt issues 90-day certificates today, with its
+      default profile moving to 64 days on February 10, 2027. The
+      renewal-failure causes, the fix order and the checking routine
+      are our analysis from those sources.</p>
+      <p>Related reading: the renewal treadmill behind this, in <a
+      href="why-does-my-ssl-certificate-keep-expiring.html">why your
+      SSL certificate keeps expiring</a>; the milder version of this
+      warning, in <a
+      href="why-does-the-padlock-disappear-on-some-of-my-pages.html">why
+      the padlock disappears on some of your pages</a>; what the
+      padlock actually promises, in <a
+      href="what-the-padlock-means.html">what the padlock in your
+      browser really means</a>; and the other full-page red warning,
+      in <a
+      href="my-website-shows-a-red-deceptive-site-ahead-warning-what-do-i-do.html">what
+      to do when your website shows a red "Deceptive site ahead"
+      warning</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your live certificate and reports its expiry date in plain English, alongside your Mozilla security grade and a live HTTPS test - so the next expiry is a date on your calendar, not a warning on your homepage. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>An expired certificate is one check - a healthy site needs all of them. The full Site Health Watch audit checks your certificate and security headers, plus website speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+my+websites+security+certificate+expired+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
