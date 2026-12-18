@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I Keep Getting Strange DMARC Report Emails - What Are They?</title>
+<meta name="description" content="An email with no message in it, a subject full of numbers and a zipped XML file attached is almost certainly a DMARC aggregate report - the daily scorecard mailbox providers send because your domain asked for it. What it is, how to read the 3 lines that matter, the one warning sign to act on, and how to tell a real one from a fake.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>I Keep Getting Strange DMARC Report Emails - What Are They?</h1>
+    <p class="lede">No message, no greeting, just a subject line full of numbers and a zipped file you never asked for - every day. It looks like the start of a scam, and it is actually the opposite: proof your email's identity checks are switched on and reporting back. Here is what those emails are, the 3 lines in them that matter, and the 1 warning sign that means act today.</p>
+    <div class="article">
+<p>All facts below are reported from the cited sources, checked
+      2026-12-17 - not promises about your situation. The reading
+      routine and the order of the fixes are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>They are almost certainly DMARC aggregate reports, and getting
+      them is good news, not a hack. DMARC is one of the 3 identity
+      checks that prove an email really came from the domain it claims
+      (the other 2 are SPF and DKIM). When DMARC was set up on your
+      domain - by you, your web person, or your email provider's setup
+      wizard - the record included a reporting address, written as
+      rua= in the record. That one tag is an instruction to every big
+      mailbox provider: once a day, tell this address what you saw.
+      So Google, Microsoft, Yahoo and others now each send a daily
+      scorecard: every server that sent mail claiming to be from your
+      domain in the last day or so, how many messages each one sent,
+      and whether those messages passed the identity checks. The email
+      looks strange because it was never written for a human to open
+      over coffee. It is a machine report, addressed to a machine
+      address, that happens to be landing in a person's inbox.</p>
+      <h2>How to recognise a genuine one</h2>
+      <p>A real report has the same shape every time. The subject reads
+      like "Report Domain: yourbusiness.com Submitter: google.com"
+      followed by a long Report-ID number. Google's reports come from
+      noreply-dmarc-support@google.com; Microsoft's come from its
+      protection service. There is no message text - nothing to read,
+      nothing addressed to you. The attachment is a .zip or .xml.gz
+      file with a name built from exclamation marks, like
+      google.com!yourbusiness.com!1794096000!1794182399.zip: the
+      sender, your domain, and 2 long numbers that are just the start
+      and end of the reporting day written as computer timestamps.
+      Inside the zip is one XML file - a structured data file, not a
+      document. And the detail that settles most people's worry: a
+      genuine report contains no links and asks you to do nothing. No
+      button, no login, no payment, no reply. If a "report" email asks
+      you to click, sign in or pay, it is not a report - it is a fake
+      wearing a report's clothes, and it should be deleted, not
+      opened. Real reports also carry no message content at all: no
+      subjects, no email bodies, no customer addresses. They are
+      counts and verdicts only, which is why collecting them is safe.</p>
+      <h2>The 3 lines that actually matter</h2>
+      <p>You do not need to read XML to use these reports - you need 3
+      things from each one, and free report-viewer tools will lay them
+      out as a table if you would rather not open the file. First, the
+      source: each block in the report names one server address (the
+      source IP) and how many messages it sent as your domain. Second,
+      the verdicts: next to each source sit the SPF and DKIM results -
+      pass or fail - and whether they aligned, meaning the check that
+      passed was for your domain and not somebody else's. Third, the
+      disposition: what the receiving provider did with those messages -
+      none (delivered normally), quarantine (sent to spam) or reject
+      (turned away). Read together, one line tells a whole story:
+      "this server sent 412 messages as us yesterday, both checks
+      passed, all delivered." That is your own email, healthy. You will
+      usually see a handful of sources: your mailbox provider, your
+      website's contact form, your invoicing or booking tool, your
+      newsletter service. Each one you recognise, passing, is a system
+      you can stop worrying about.</p>
+      <h2>The one warning sign to act on</h2>
+      <p>The reports earn their keep the day a line does not fit. Two
+      shapes matter. Shape 1: a source you recognise is failing. Your
+      booking system or newsletter tool shows up with SPF or DKIM
+      failing and messages landing in spam or rejected. That is not an
+      attack - it is a legitimate tool that was never fully connected
+      to your domain, and it means real customer mail from that tool is
+      being treated as suspect right now. The fix is to finish that
+      tool's email setup (its SPF include and DKIM key) or have your
+      web person do it. Shape 2: a source you do not recognise at all,
+      sending as your domain and failing everything. That is spoofing -
+      someone forging your address, usually for phishing - and it is
+      exactly what DMARC exists to expose. On its own it does not mean
+      your mailbox was hacked; forgers do not need your password to put
+      your domain in a From line. What protects your customers is your
+      DMARC policy: while the record says p=none, providers mostly just
+      report and deliver; p=quarantine sends failing forgeries to spam,
+      and p=reject turns them away. The reports are how you earn the
+      right to tighten: fix every legitimate failing source first, watch
+      a week or 2 of reports come back clean, then step the policy up.
+      Tightening first and fixing later is how owners reject their own
+      invoices.</p>
+      <h2>Make them stop flooding your inbox (without blinding yourself)</h2>
+      <p>The volume is real: each provider reports separately, once a
+      day, so a normal small domain collects several of these daily,
+      and Google's own guidance notes that large organisations can
+      receive hundreds or thousands and recommends a dedicated mailbox
+      or group for them. The tidy setup for a small business is the
+      same idea at small scale: point the rua address at a separate
+      mailbox or folder you check weekly, not your personal inbox, and
+      never at an address customers use. Do not simply delete the rua
+      tag to make the emails stop. That works - the reports stop -
+      but you have also switched off the only free monitoring that
+      tells you when a tool breaks or a forger starts. The reports are
+      the smoke alarm; moving the alarm to a room you check weekly is
+      sensible, ripping it off the ceiling is not. And if you never
+      set DMARC up and nobody works on your website, ask whoever set
+      up your email: reports arriving means a record exists with your
+      reporting address in it, and it is worth knowing whose work you
+      are benefiting from.</p>
+      <p>Sources for the facts above, all checked 2026-12-17:
+      the DMARC reporting specification (RFC 7489 section 7.2, with
+      aggregate reporting superseded by RFC 9990 in May 2026) - reports
+      go to the rua= address, the default reporting interval is 86,400
+      seconds (24 hours), and each report covers one domain for one
+      period. Multiple practitioner guides read the same day
+      (thednsnexus.com, zoneprobe.com, email-validation.org,
+      monitordmarc.eu, sendcleanly.com) agree on the contents: one
+      record per sending source with its IP address, message count,
+      SPF and DKIM results with alignment, and the disposition applied
+      (none, quarantine or reject) - and on reports containing no
+      message content and no recipient addresses. Google's sender
+      details - the noreply-dmarc-support@google.com address, the
+      "Report Domain / Submitter / Report-ID" subject pattern, the
+      .zip attachment and the receiver!domain!start!end file name with
+      Unix timestamps - are documented by dmarc.ai's academy page on
+      DMARC report emails and captainverify.com, both checked
+      2026-12-17, including the point that a genuine report contains
+      no links and no request to act. Google's own DMARC report
+      guidance, via the same sources: reports are usually sent once a
+      day, and large organisations may receive hundreds or thousands
+      daily, so a dedicated mailbox or group is recommended. The
+      reading routine, the 2 warning shapes and the fix order are our
+      analysis from those sources.</p>
+      <p>Related reading: the record itself, in <a
+      href="do-i-need-dmarc-if-i-already-have-spf-and-dkim.html">whether
+      you need DMARC when you already have SPF and DKIM</a>; the setup
+      that still shows fail, in <a
+      href="i-set-up-spf-dkim-and-dmarc-why-does-the-checker-still-say-fail.html">why
+      the checker still says fail after you set up SPF, DKIM and
+      DMARC</a>; and the forgeries these reports expose, in <a
+      href="why-am-i-getting-spam-emails-from-my-own-address.html">why
+      you are getting spam emails from your own address</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>The reports exist because your DMARC record asked for them - and if your domain has no DMARC record at all, nobody is watching for forgeries of your address. Paste your domain and get a plain-English verdict on SPF, DKIM, and DMARC. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Reading a daily XML scorecard is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+i+keep+getting+dmarc+report+emails+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
