@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Are Customer Emails Landing in Your Spam Folder Without You Knowing?</title>
+<meta name="description" content="Your spam filter works both ways. The same scoring that keeps junk out also catches real quote requests, orders and replies from customers - and Gmail deletes whatever sits in Spam for 30 days. Why real mail gets caught, where else missing mail hides, and the fixes in order.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>Are Customer Emails Landing in Your Spam Folder Without You Knowing?</h1>
+    <p class="lede">Every guide about spam is about your email landing in someone else's folder. This one runs the other way: the quote request, order or reply from a real customer that your own filter quietly filed as junk - and the 30-day clock that deletes it for good. Here is why it happens and the 1-minute habit that stops it costing you work.</p>
+    <div class="article">
+<p>All facts below are reported from the cited sources, checked
+      2026-12-17 - not promises about your situation. The check
+      routine and the order of the fixes are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Yes, it happens, and it is quieter than the reverse problem.
+      When your email lands in a customer's spam folder, they usually
+      tell you. When a customer's email lands in yours, nobody tells
+      you anything - the customer just concludes you ignored them.
+      Your spam filter scores every incoming message in a fraction of
+      a second: did it pass the sender's identity checks, does the
+      sending service have a clean history, does the wording look
+      like a known scam, have you welcomed mail like this before.
+      Enough wrong answers and a genuine quote request, order or
+      reply gets filed in Spam instead of your inbox. Then the clock
+      starts: Gmail automatically deletes everything that has been in
+      Spam for more than 30 days, permanently. A lead you never saw
+      does not sit there waiting forever. It evaporates.</p>
+      <h2>Why real customer mail gets caught</h2>
+      <p>The causes are mostly on the sender's side, which is why you
+      cannot fix them by fixing your own setup. First, the sender's
+      own identity checks fail: a small business whose domain is
+      missing its SPF, DKIM or DMARC records - the three checks that
+      prove an email really came from the domain it claims - sends
+      mail that looks forged even when it is completely genuine.
+      Second, shared reputation: many small senders mail through a
+      shared service, and if other customers of that service have
+      been sending junk, the shared sending addresses carry the
+      damage and your customer's innocent message inherits it. Third,
+      the message itself trips the content scoring: an invoice with
+      an attachment, a payment link and urgent wording is, on paper,
+      almost indistinguishable from the phishing emails the filter
+      was built to catch. Fourth, your own history votes: if you
+      have marked similar mail as spam before, or you never open mail
+      from that kind of sender, the filter learns that this is mail
+      you do not want. None of these require the sender to have done
+      anything a customer would notice. That is the trap - the sender
+      did everything a normal person does, and the mail still vanished.</p>
+      <h2>The 30-day clock, and the other hiding places</h2>
+      <p>Gmail's rule is published by Google: messages in Spam are
+      automatically deleted after 30 days. Outlook.com clears its
+      Junk folder on a similar short window - practitioner guidance
+      puts it at 10 to 30 days. So "I will check spam sometime" has a
+      deadline built in whether you set one or not. Spam is also not
+      the only hiding place. If your business mail runs on Microsoft
+      365, Microsoft's own false-positive guidance describes a second
+      one: ordinary spam verdicts deliver to the Junk Email folder,
+      but high-confidence spam is quarantined by default - held where
+      only an administrator's digest or portal shows it, never
+      reaching any folder in your mailbox at all. And some missing
+      mail is not filtered at all: a rule or filter you set up long
+      ago, or an accidental swipe on your phone, can file a real
+      message into a folder you never open. When a customer swears
+      they emailed you, the honest search order is: Spam or Junk
+      first, then a search of the whole mailbox including spam, then
+      quarantine if you are on Microsoft 365, then your own rules.</p>
+      <h2>Rescue it properly - and check before you rescue</h2>
+      <p>When you find real mail in Spam, the rescue is also the
+      lesson. Open it and mark it Not spam (in Outlook, Not junk):
+      Google treats that as a direct signal, and it is the single
+      most useful thing you can do, because the filter learns from
+      it. Add the sender to your contacts - Google says mail from
+      people in your contacts is far less likely to be sent to Spam.
+      For a sender who matters and keeps getting caught - your
+      accountant, a big customer, a supplier portal - go one step
+      firmer: a Gmail filter for that sender with "Never send it to
+      Spam" ticked protects every future message from them, not just
+      the next one. One caution before any of this: the Spam folder
+      also holds real phishing wearing a customer's name. Check the
+      actual sender address, not just the display name, and whether
+      the message matches a conversation you were expecting, before
+      you rescue it, click anything in it, or pay anything it asks
+      for. Rescuing by reflex is how a folder that was protecting you
+      gets trained to stop.</p>
+      <h2>The business-wide version, if you run Google Workspace</h2>
+      <p>If your business mail is Google Workspace and the same
+      senders keep getting caught for the whole team, your
+      administrator has a stronger tool than personal filters: an
+      approved senders list. Google's admin help describes it
+      plainly - an address list of trusted senders, by individual
+      email address or by whole domain, applied in the Spam setting
+      so their messages bypass Gmail's spam filters and the
+      recipients judge for themselves. Two of Google's own cautions
+      belong in the decision. Require sender authentication for
+      listed senders, so a forger cannot ride the list by faking the
+      address. And think twice before listing a whole domain: Google
+      warns that unfiltered mail from an entire domain raises the
+      spoofing risk, because every address at that domain - including
+      ones you have never heard of - skips the filter. Listing the
+      exact addresses that matter is the narrow, safer version. Note
+      what the bypass does not do: Google states that mail carrying a
+      virus or forming part of an email attack is still blocked.
+      Bypassing the spam score never disables the malware checks.</p>
+      <h2>How to check yours in 2 minutes</h2>
+      <p>Open your Spam folder - in Gmail it hides under More in the
+      left-hand menu, and in the phone app under the three-line menu -
+      and scan the last 2 weeks for names, companies and subject
+      lines you recognise. Then search your whole mailbox, spam
+      included (in Gmail, type in:spam followed by a sender's name),
+      for the one customer who says they emailed you. Going forward,
+      make it a weekly 1-minute habit: the folder empties itself on
+      the 30-day clock, so a weekly glance means nothing real can
+      expire unseen. If the same sender turns up in Spam twice, stop
+      rescuing and apply the filter or the approved-senders fix above -
+      a repeat false positive is a pattern the filter has settled
+      into, and it will not unsettle itself.</p>
+      <p>Sources for the facts above, all checked 2026-12-17:
+      Google's Gmail help, via current guidance summaries - messages
+      marked as spam are automatically deleted after 30 days; marking
+      a message Not spam and adding senders to contacts are Google's
+      own recommended corrections, and Gmail filters offer a "Never
+      send it to Spam" action. Google Workspace admin help on
+      allowlists, denylists and approved senders, and on custom spam
+      filters (updated November 2026) - an approved senders list is
+      created with individual email addresses or entire domains and
+      applied in the Spam setting so listed senders bypass spam
+      filtering; an email allowlist by IP address keeps mail from
+      those servers out of the spam label; mail carrying a virus or
+      part of an email attack is still blocked. Microsoft's Defender
+      for Office 365 false-positive guidance - a spam verdict
+      (SFV:SPM, category SPM) delivers to the Junk Email folder by
+      default, while high-confidence spam (category HSPM) is
+      quarantined by default. Practitioner reporting from
+      paulobrien.com, checked the same day, for the false-positive
+      causes (failed sender authentication, poor or shared sender
+      reputation, spam-like content, and the recipient's own past
+      behaviour) and for Outlook.com clearing its Junk folder
+      between 10 and 30 days. Your own Spam folder is the figure
+      that applies to your business.</p>
+      <p>Related reading: the opposite flood, in <a
+      href="how-do-i-stop-spam-from-flooding-my-business-email.html">how
+      to stop spam from flooding your business email</a>; the mirror
+      problem from the customer's side, in <a
+      href="why-do-customers-say-they-never-got-my-quote.html">why
+      customers say they never got your quote</a>; the version that
+      starts on your own website, in <a
+      href="why-do-my-contact-form-emails-go-to-spam.html">why your
+      contact form emails go to spam</a>; and the identity records
+      behind most false positives, in <a
+      href="do-i-need-dmarc-if-i-already-have-spf-and-dkim.html">whether
+      you need DMARC when you already have SPF and DKIM</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>Most false positives start with the sender's missing ID records - and if your domain is missing them, your mail is doing this to your customers right now. Paste your domain and get a plain-English verdict on SPF, DKIM, and DMARC. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>A spam folder quietly eating leads is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+are+customer+emails+landing+in+your+spam+folder+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
