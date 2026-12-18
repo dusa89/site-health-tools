@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Interaction to Next Paint' Mean on My Speed Test?</title>
+<meta name="description" content="Interaction to Next Paint is how long your page takes to visibly answer a tap, a click, or a key press. What the number counts, why 200 milliseconds is the good line, why it comes from real visitors and not a lab test, and where the delay usually hides.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Interaction to Next Paint' Mean on My Speed Test?</h1>
+    <p class="lede">Your page can load quickly and still feel broken: a customer taps the menu, the booking button, the phone number - and nothing seems to happen. This number times exactly that pause. Here is what it counts, what Google counts as good, and how to find yours.</p>
+    <div class="article">
+<p>All facts below are reported from the cited sources, checked
+      2026-12-17 - not promises about your situation. The order of the
+      fixes is our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Interaction to Next Paint - INP for short - is the time
+      between a customer doing something on your page (a tap, a
+      click, a key press) and the page visibly changing in response:
+      the menu opening, the button reacting, the next screen
+      appearing. Google counts 200 milliseconds or less as good,
+      200 to 500 as needs improvement, and over 500 as poor. Half a
+      second does not sound like much, but it is long enough for a
+      customer to tap a second time, wonder if the site heard them,
+      and start doubting the business behind it. INP is the number
+      for "the page feels sluggish when I touch it," as opposed to
+      the numbers for how fast it arrived.</p>
+      <h2>It grades almost the worst tap of the whole visit</h2>
+      <p>INP watches every tap, click, and key press during a visit
+      - not just the first one - and reports a value close to the
+      slowest interaction of the visit. On a busy page it sets aside
+      one outlier for every 50 interactions, so a single freak pause
+      does not decide the score, but a regularly slow button does.
+      That design is deliberate: customers do not remember your
+      average tap, they remember the tap that ignored them. It also
+      means one heavy moment - a checkout button that freezes while
+      a pile of scripts wakes up - can set the number for the whole
+      page, even if everything else answers instantly.</p>
+      <h2>The three parts of every pause</h2>
+      <p>Each measured pause has three parts. First, input delay:
+      the wait before the page even starts on your tap, usually
+      because its one main worker is busy with another job. Second,
+      processing time: the page doing the work the tap asked for -
+      opening the menu, checking the form, updating the cart. Third,
+      presentation delay: the time to work out what the new screen
+      should look like and paint it. The three parts point at
+      different fixes, which is why "the site is slow" is too vague
+      to act on and this breakdown is not. A long first part means
+      too much other work is queued. A long second part means the
+      tap's own job is heavy. A long third part usually means the
+      change touches too much of the page at once.</p>
+      <h2>Why this number comes from real visitors, not a lab test</h2>
+      <p>INP is a field metric: it is built from real visits by real
+      Chrome users, judged at the 75th percentile over a rolling
+      28-day window, with phones and computers scored separately.
+      A lab speed test loads your page once on a simulated phone
+      and nobody taps anything, so a lab test cannot measure INP
+      directly - it estimates the risk using blocking time instead.
+      Two consequences matter for owners. First, your official INP
+      moves slowly: a fix today blends into 28 days of older visits,
+      so the number improves over weeks, not overnight. Second, the
+      phone number is the one that counts for most small
+      businesses, because that is the slower device your customers
+      are actually holding.</p>
+      <h2>It replaced an easier test in March 2024</h2>
+      <p>INP became Google's Core Web Vital for responsiveness on
+      March 12, 2024, replacing First Input Delay. The old test only
+      timed the delay before the first tap started being processed
+      - a page could pass it while every later tap crawled. INP
+      times the full wait, start to visible response, for
+      interactions across the whole visit. If your site "passed the
+      speed test" a few years ago and the report looks worse now
+      with nothing changed on your end, this swap is a common
+      reason: the test got honest about the whole visit, not just
+      the first hello.</p>
+      <h2>Where the delay usually hides</h2>
+      <p>Almost always, it is script work - the small programs behind
+      sliders, popups, chat boxes, booking tools, and trackers -
+      holding the page's one main worker when the tap arrives. The
+      classic small-business pattern is a tap that triggers
+      everything at once: the button's own job, plus a tracker
+      reporting the click, plus a popup deciding whether to appear,
+      all queued on the same worker. Phones make it worse because
+      their worker is slower than the office computer the site was
+      built and approved on. That is why a page can feel fine to the
+      owner and sluggish to every customer: they are not testing the
+      same machine.</p>
+      <h2>The fixes, in the order to try them</h2>
+      <p>First, find which interaction is slow before changing
+      anything: the field report names the page, and a web person
+      can record the real tap and see which of the three parts ate
+      the time. Guessing here wastes money, because each part has a
+      different fix. Second, take work off the tap: anything the
+      click does not need right away - reporting, logging, warming
+      up the next tool - waits until after the page has answered.
+      Third, break up long jobs so taps can slip in between them;
+      the same work in short pieces feels responsive even when the
+      total work is unchanged. Fourth, remove tools you no longer
+      use entirely: a retired popup or an old campaign tracker still
+      queues for the worker on every tap. Fifth, judge the result
+      on the phone field number over the following weeks, not on
+      one lab run the same afternoon.</p>
+      <h2>How to check yours in 2 minutes</h2>
+      <p>Run your homepage through a speed test and look at the
+      field data section - the part based on real visits - for
+      Interaction to Next Paint. Under 200 milliseconds, your taps
+      are answering fine and this is not your problem. Over 500,
+      customers are regularly tapping into a pause. Then do the
+      owner's version: on your phone, on your busiest page - the
+      booking page, the menu page, the shop page - tap the main
+      button and count the beat before anything visibly changes. If
+      you can feel the beat, so can they, and that feeling is the
+      whole product this number is grading.</p>
+      <p>Sources for the facts above, all checked 2026-12-17:
+      Google's web.dev guidance on Interaction to Next Paint - INP
+      measures the latency of tap, click, and key press
+      interactions and reports a value close to the worst, ignoring
+      one outlier per 50 interactions; 200 milliseconds or less is
+      good and over 500 milliseconds is poor at the 75th percentile
+      of real visits; an interaction's latency is input delay plus
+      processing time plus presentation delay. Google's web.dev
+      announcement that INP became the Core Web Vital for
+      responsiveness on March 12, 2024, replacing First Input
+      Delay, which measured only the first interaction's delay.
+      Lab tests do not interact with the page, so lab blocking time
+      is used as the stand-in diagnostic for INP risk. Your own
+      field report is the figure that applies to your site.</p>
+      <p>Related reading: what <a
+      href="what-does-total-blocking-time-mean-on-my-speed-test.html">Total
+      Blocking Time</a> means, the lab stand-in for this number;
+      what <a
+      href="what-does-largest-contentful-paint-mean-on-my-speed-test.html">Largest
+      Contentful Paint</a> times, if the slow part is the page
+      arriving rather than answering; what <a
+      href="what-does-cumulative-layout-shift-mean-on-my-speed-test.html">Cumulative
+      Layout Shift</a> scores, if things jump around while customers
+      try to tap them; and what <a
+      href="what-does-minimize-main-thread-work-mean-on-my-speed-test.html">minimize
+      main-thread work</a> means, the worker behind every pause
+      above.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Paste the URL of the page your ads send people to. Ten seconds later you get one verdict in plain English - how fast it really is on a typical phone, and the three biggest slowdowns translated out of jargon.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>A slow answer to a tap is one leak - most sites have more, in places an owner never sees. The full Site Health Watch audit covers 40 checks across your website's speed, security, mobile experience, SEO, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+interaction+to+next+paint+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
