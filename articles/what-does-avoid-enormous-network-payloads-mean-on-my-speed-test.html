@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Avoid Enormous Network Payloads' Mean on My Speed Test?</title>
+<meta name="description" content="PageSpeed added up everything your page downloads - every photo, script, font and widget - and the total is too heavy. What the number counts, Google's 1,600 KiB target and 5,000 KiB flag, and how to shrink the biggest files first.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Avoid Enormous Network Payloads' Mean on My Speed Test?</h1>
+    <p class="lede">PageSpeed weighed your whole page - every photo, script, font and widget together - and the total came back heavy. Here is what that number counts, the 2 lines Google draws at 1,600 KiB and 5,000 KiB, and why the fix starts at the top of the biggest-files list.</p>
+    <div class="article">
+<p>All facts below are reported from the cited sources, checked
+      2026-12-18 - not promises about your situation. The fix order
+      and the top-of-the-list rule are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>It means your page is heavy. When a customer opens your
+      page, their phone does not download one file - it downloads
+      everything on it: the page code, every photo, every script,
+      every font, every widget and tracker, one after another.
+      Google's Lighthouse tool, the engine behind PageSpeed Insights,
+      adds the size of all of those requests together, in KiB
+      (kibibytes, 1 KiB is 1,024 bytes), and lists the biggest
+      requests first. 'Avoid enormous network payloads' is the
+      warning it shows when that total has grown large enough to
+      slow the page down and burn through a customer's mobile data.
+      It is not about any single broken thing. It is the weigh-in:
+      the whole load, on one scale.</p>
+      <h2>The 2 numbers Google actually uses</h2>
+      <p>Google's own Lighthouse guidance gives 2 reference points,
+      and owners mix them up. The target: aim to keep your total
+      byte size below 1,600 KiB (about 1.6 MB). Google says that
+      target is based on the amount of data that can theoretically
+      be downloaded on a 3G connection while still reaching Time to
+      Interactive - the point where the page actually responds to a
+      tap - in 10 seconds or less. The flag: Lighthouse flags pages
+      whose total network requests exceed 5,000 KiB (about 5 MB).
+      Between the 2 sits the typical page: based on HTTP Archive
+      data, Google puts the median network payload at between 1,700
+      and 1,900 KiB - just over its own target. So a page can be
+      ordinary and still earn this warning's attention; the warning
+      is really loud only past 5,000 KiB, but the work is worth
+      doing well before that, because every extra KiB is time on a
+      slow connection and, as Google's docs note plainly, real money
+      for a customer paying for mobile data by the amount used.
+      One honesty note: this Lighthouse guidance page was last
+      updated in 2019, so treat the median as the documented
+      reference it is, not as a fresh 2026 measurement.</p>
+      <h2>Why the total matters more than any 1 file</h2>
+      <p>A page rarely gets heavy from 1 monster file. It gets heavy
+      the way a suitcase does: 1 reasonable thing at a time. A hero
+      photo straight from the camera. A second photo, and a third.
+      A chat widget, a review widget, a map, a booking tool, 2
+      trackers, 3 fonts - each one defensible on its own, together
+      a multi-megabyte download that a phone on a weak signal has to
+      haul before anything useful appears. That is why this audit
+      exists alongside the file-by-file warnings: the other
+      PageSpeed lines name a culprit, this one names the sum. And
+      the sum is what the customer feels, because their connection
+      does not care which file was justified - it just moves bytes,
+      in order, at whatever speed the signal allows.</p>
+      <h2>How to shrink it, biggest first</h2>
+      <p>Work the list the way Lighthouse prints it: largest requests
+      first. The top few files usually explain most of the weight,
+      so fixing file number 1 beats polishing file number 30. In
+      the order Google's guidance names the routes: defer requests
+      until they are needed, so a first view does not download what
+      only a later click would use. Make each request as small as
+      possible - minify and compress the code files, use WebP
+      instead of JPEG or PNG for images, and set JPEG compression
+      to 85 when you do keep JPEGs, the level Google names. Cache
+      requests, so repeat visits do not re-download the same files
+      again. And split large JavaScript bundles by page or route,
+      so a visitor downloads the code for the page they are on, not
+      the code for the whole site. Our analysis, from those routes:
+      on most small-business pages the first win is photos (right
+      size, modern format), the second is embeds and widgets that
+      load on every page whether or not anyone uses them, and only
+      then code - measure after each change, because the total is
+      the scoreboard and it either moved or it did not.</p>
+      <h2>What this warning is not</h2>
+      <p>It is not a penalty notice and it is not Google saying your
+      content is bad. A photo-rich page for a photographer or a
+      restaurant will honestly weigh more than a text page, and some
+      of that weight is the product. The question the warning asks
+      is narrower: is every KiB earning its place, or is the phone
+      downloading desktop-sized photos, unused code and always-on
+      widgets out of habit? Cut the habit, keep the product. If your
+      total sits near the median and your real customers on real
+      phones are not waiting, you have heard the warning correctly -
+      as a budget to hold, not a fire to put out.</p>
+      <p>Sources for the facts above, all checked 2026-12-18:
+      Chrome for Developers, Lighthouse 'Avoid enormous network
+      payloads' (total byte weight) page, last updated 2019-05-02 -
+      Lighthouse shows the total size in KiB of all resources
+      requested by the page, largest requests first; the median
+      network payload is 1,700 to 1,900 KiB based on HTTP Archive
+      data; Lighthouse flags pages whose total network requests
+      exceed 5,000 KiB; aim to keep total byte size below 1,600 KiB,
+      based on what can be downloaded on a 3G connection while still
+      achieving Time to Interactive of 10 seconds or less; the
+      reduction routes (defer requests until needed, minify and
+      compress payloads, WebP instead of JPEG or PNG, JPEG
+      compression level 85, cache requests so repeat visits do not
+      re-download, route-level code splitting) and the note that
+      large payloads cost users money on metered data plans are all
+      from the same page, via developer.chrome.com and summaries at
+      wplegible.com, nemociment.fr and wp-rocket.me checked the same
+      day. The fix order and the top-of-the-list rule are our
+      analysis.</p>
+      <p>Related reading: the usual biggest contributor, in <a
+      href="what-does-properly-size-images-mean-on-my-speed-test.html">what
+      'properly size images' means on your speed test</a>; the format
+      half of the same fix, in <a
+      href="what-does-serve-images-in-next-gen-formats-mean-on-my-speed-test.html">what
+      'serve images in next-gen formats' means</a>; the code half, in
+      <a
+      href="what-does-reduce-unused-javascript-mean-on-my-speed-test.html">what
+      'reduce unused JavaScript' means</a>; and the repeat-visit half,
+      in <a href="what-is-website-caching.html">what website caching
+      is and whether it will make your site faster</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free speed check measures your page the plain way - how long the page code takes to arrive and how heavy it is - and grades it in plain English. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Page weight is one part of a healthy setup - the full Site Health Watch audit checks your website speed, security, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+avoid+enormous+network+payloads+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
