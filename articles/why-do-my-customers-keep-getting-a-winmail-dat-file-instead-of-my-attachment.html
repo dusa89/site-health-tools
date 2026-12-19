@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Do My Customers Keep Getting a Winmail.dat File Instead of My Attachment?</title>
+<meta name="description" content="You attached the quote. Your customer got a file called winmail.dat that nothing on their phone or computer can open - and your real attachment is locked inside it. It is an Outlook Rich Text setting on your side, not a fault on theirs. What winmail.dat is, why only some customers get it, and the fix order that stops it for good.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>Why Do My Customers Keep Getting a Winmail.dat File Instead of My Attachment?</h1>
+    <p class="lede">You sent the quote as a PDF. Your customer got a file called winmail.dat that nothing on their phone can open - with your real attachment locked inside it. Nothing broke on their end. An Outlook setting on yours wrapped the email in packaging only Outlook can unwrap. Here is what happened, and the fix.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-19 against
+      Microsoft Learn, Microsoft's own Outlook documentation -
+      not promises about your setup. The fix order is our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>Your attachment did not go missing, and your customer
+      did nothing wrong. You sent the email from Outlook in its
+      Rich Text format. Rich Text is a Microsoft-only way of
+      packing an email: Outlook wraps the whole message - the
+      nicely formatted text and any files you attached - in a
+      Microsoft packaging format called TNEF, and sends that
+      package as a single file named winmail.dat. Another
+      Outlook on the receiving end unwraps it without you ever
+      hearing about it. But a customer reading mail in Gmail,
+      Apple Mail or most other apps has nothing that can unwrap
+      it. Their mail app shows the plain words of your message
+      and one useless attachment, winmail.dat - which Microsoft
+      itself says has no useful information when opened by a
+      program that cannot read that format. Your quote, your
+      invoice, your contract PDF: still inside the package,
+      locked. The customer sees a business that sent them a
+      strange file they cannot open, and the job quietly goes
+      to whoever sent a normal PDF.</p>
+      <h2>What is actually inside the winmail.dat file</h2>
+      <p>Microsoft's documentation describes the package plainly.
+      A message sent this way contains a plain-text version of
+      your words, plus the binary winmail.dat attachment, and
+      that attachment is where the rest of the message lives:
+      the formatted version of the text, the real files you
+      attached, and anything embedded in the message, such as a
+      picture placed inside the body. So the winmail.dat is not
+      a virus, not a second copy, and not something the
+      customer's system created - it is your email's wrapping,
+      arriving at a door that has no tool for that wrapping.
+      Microsoft also notes the package can carry details you
+      never meant to send, such as the file path of your
+      personal folders file and your sign-in name - not your
+      password, but one more reason to stop sending the package
+      at all rather than teach customers to open it.</p>
+      <h2>Why it happens to some customers and not others</h2>
+      <p>Three quirks explain the pattern owners describe - 'most
+      people get my attachments fine, one customer never does.'
+      First, Outlook-to-Outlook mail unwraps silently, so the
+      problem only shows up with customers on other mail apps,
+      which on phones is most customers. Second, Outlook can
+      hold a per-person setting: a contact, or the remembered
+      autocomplete entry for an address, can be set to receive
+      Rich Text even when your general default is HTML, and
+      Microsoft's own support answers name that stuck
+      per-recipient setting as the usual reason one person keeps
+      getting winmail.dat while everyone else is fine. Third, a
+      few Outlook features genuinely need the old packaging -
+      Microsoft lists meeting requests and responses, voting
+      buttons, task requests and embedded attachments - so a
+      message using one of those can go out wrapped even when
+      your default format is set correctly. A reply can inherit
+      the format of the message it answers, too, which is why
+      the file sometimes appears mid-thread after weeks of
+      normal mail.</p>
+      <h2>The fix order that actually works</h2>
+      <p>First, fix the message in front of you. In the compose
+      window, open Format Text and choose HTML (or Plain Text),
+      then attach your file again and send. Microsoft: a message
+      sent without the TNEF packaging lets the recipient view
+      and save attachments as expected. Second, fix the default
+      so it stops happening: File, then Options, then Mail, and
+      set 'Compose messages in this format' to HTML instead of
+      Rich Text. From then on Outlook does not use the packaging
+      for outgoing mail unless a feature in that message needs
+      it. Third, if one customer still gets the file after both
+      steps, clear the stuck setting for that person: delete
+      their entry from the autocomplete suggestions and type the
+      address out in full, and check their contact card for a
+      Rich Text preference - that is the layer Microsoft says
+      overrides your global default. Fourth, if every outside
+      customer gets winmail.dat, the setting is probably not in
+      your Outlook at all but in your mail server setup, where
+      an administrator controls how Rich Text is handled for
+      outside addresses - that is a 5-minute job for whoever
+      runs your Microsoft 365, and the words to give them are
+      'turn off TNEF for external recipients.' What does not
+      work: asking the customer to install a winmail.dat opener.
+      Some exist, but making a customer do homework to read your
+      quote is the problem wearing a costume.</p>
+      <h2>How to test it in 2 minutes</h2>
+      <p>Send yourself a test the way your customers receive it:
+      from Outlook, with a small file attached, to a free Gmail
+      or other non-Outlook address you can open on your phone.
+      If the attachment arrives as itself, you are done. If a
+      winmail.dat shows up instead, work the fix order above and
+      test again after each step - the step that makes the test
+      arrive clean is the layer that was set wrong, and knowing
+      which layer it was tells you whether other customers were
+      affected or only one. Then re-send the real quote or
+      invoice to the customer who reported it, in the fixed
+      format, with one plain line: 'Resending as a normal PDF -
+      the first copy was wrapped in a file some mail apps
+      cannot open.' Owners who send that line keep the job far
+      more often than owners who just resend and hope.</p>
+      <p>Sources for the facts above, checked 2026-12-19:
+      Microsoft Learn, 'How message format affects email
+      messages' (Outlook) - Rich Text messages are packaged
+      using Transport Neutral Encapsulation Format (TNEF);
+      recipient messaging systems not based on Microsoft
+      Exchange might not interpret TNEF, and a Winmail.dat
+      attachment is then added; a TNEF message contains a
+      plain-text version plus a binary attachment packaging the
+      formatted text, attached files and other parts of the
+      message, and Winmail.dat has no useful information when
+      opened by a client that cannot process TNEF; Microsoft
+      recommends choosing a format that does not require TNEF,
+      such as HTML or plain text, when sending attachments to
+      recipients who do not use Outlook or the Exchange client;
+      TNEF can be managed globally in Outlook, per message, and
+      through administrator settings; meeting requests and
+      responses, voting buttons, task requests and embedded
+      attachments are listed as features that require TNEF; the
+      same article notes the sender's personal folders path and
+      sign-in name can be embedded in Winmail.dat. Microsoft
+      Q&A guidance on winmail.dat names a per-contact or
+      autocomplete Rich Text setting as the common reason a
+      single recipient is affected while the global setting is
+      correct. The fix order is our analysis.</p>
+      <p>Related reading: the Microsoft rejection that stops
+      mail entirely, in
+      <a href="what-does-outlook-error-550-5-7-515-mean-for-my-business-email.html">what
+      Outlook error 550 5.7.515 means</a>; mail that arrives but
+      looks wrong, in
+      <a href="why-does-my-business-email-look-broken-on-my-customers-screen.html">why
+      your business email looks broken on a customer's
+      screen</a>; the other attachment that is not really one,
+      in
+      <a href="why-does-my-signature-logo-show-up-as-an-attachment.html">why
+      your signature logo shows up as an attachment</a>; and
+      where your mail should live in the first place, in
+      <a href="google-workspace-or-microsoft-365-which-should-my-business-email-live-on.html">Google
+      Workspace or Microsoft 365 for your business email</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+why+do+my+customers+keep+getting+a+winmail+dat+file+instead+of+my+attachment+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
