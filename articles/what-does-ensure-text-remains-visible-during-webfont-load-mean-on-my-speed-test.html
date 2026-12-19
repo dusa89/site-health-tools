@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Ensure Text Remains Visible During Webfont Load' Mean on My Speed Test?</title>
+<meta name="description" content="Your page's words can be downloaded and ready while your customers still see nothing - because the browser is hiding the text until your decorative font file arrives. That is the flash of invisible text this warning names. What causes it, the one setting that ends it, and the honest trade-off that comes with the fix.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Ensure Text Remains Visible During Webfont Load' Mean on My Speed Test?</h1>
+    <p class="lede">Your prices, your phone number and your opening hours can be fully downloaded on a customer's phone - and still invisible, because the browser is holding them back until a decorative font file arrives. This warning names that hiding, and one small setting ends it.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-19 against Chrome
+      for Developers, Google's own Lighthouse documentation -
+      not promises about your site. The fix order is our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>The words on your page and the lettering they are shown
+      in are two separate downloads. The words travel inside the
+      page itself. The lettering - the custom font that makes
+      your headings look like your brand - is a separate file
+      the browser has to fetch before it can draw a single word
+      in that style. Some browsers make a quiet decision while
+      that file is on its way: rather than show your words in a
+      plain, ordinary lettering for a moment, they show nothing
+      at all. The text is there. It is downloaded, ready, sitting
+      on the customer's phone - and invisible. Google calls this
+      a flash of invisible text, shortened to FOIT, and the line
+      'ensure text remains visible during webfont load' in your
+      speed report is Lighthouse flagging every font on your page
+      that is allowed to do it. Of all the warnings in a speed
+      report, this is one of the strangest to sit with: your
+      site is not slow to arrive. It arrives, and then hides.</p>
+      <h2>Why a browser would hide finished words</h2>
+      <p>The thinking behind it was not foolish. A page that shows
+      its words in the wrong lettering and then visibly changes
+      them a second later looks broken, so the older approach was
+      to wait - hold the words back until the proper lettering
+      landed, then reveal everything finished and correct. On a
+      fast connection at a desk, the wait is a blink and nobody
+      notices. On a phone, on a slow signal, in a car park outside
+      your shop, the wait stretches: the customer stares at a
+      page with pictures and empty gaps where the prices, the
+      phone number and the 'book now' words should be, and a good
+      share of them decide the page is broken and leave before
+      the lettering ever arrives. The information they came for
+      was already on their phone. That is the whole failure this
+      warning exists to name - not a slow page, a page that will
+      not speak until it is dressed.</p>
+      <h2>The one setting that ends it</h2>
+      <p>The fix is a single instruction attached to each font,
+      called font-display, and it answers one question: what
+      should the browser do with the words while the custom
+      lettering is still travelling? Lighthouse passes the font
+      when the answer is any of 3 values - swap, fallback or
+      optional - because all 3 tell the browser the same essential
+      thing: show the words now, in a plain system lettering the
+      phone already has, and bring the brand lettering in when it
+      arrives. Swap is the plain default most sites want: the
+      words appear immediately in the stand-in lettering and swap
+      to the real one whenever it lands. If your fonts come from
+      Google Fonts, the same instruction is added by putting the
+      display setting on the end of the Google Fonts address -
+      the familiar display=swap ending you may have seen on font
+      links. Nothing needs redesigning, no font needs replacing,
+      and the words stop hiding. It is close to the cheapest fix
+      in the entire speed report: one setting, repeated for every
+      font the page loads.</p>
+      <h2>The honest trade-off: a visible swap</h2>
+      <p>Google is open about what you get in exchange, and an
+      honest report should be too. Showing the stand-in lettering
+      first replaces the flash of invisible text with what Google
+      calls a flash of unstyled text - FOUT: the customer sees the
+      words in a plain lettering, then sees them change into your
+      brand lettering when it arrives. That is a better problem in
+      every way that matters to a business: the customer can read,
+      tap and act the whole time, and Google notes it improves the
+      moments your report scores - the first content on screen and
+      the largest content on screen both land sooner because the
+      content is actually being shown. But the swap is not free.
+      When the real lettering replaces the stand-in, the words can
+      take up a slightly different amount of room, and the page
+      can shift under the customer's eyes - the same layout-shift
+      problem measured elsewhere in your report. Google's own
+      mitigation is to pair the setting with restraint: preload
+      the one font that matters most so it arrives early enough
+      that few people ever see the stand-in, and consider the
+      optional value for fonts where a swap would be most jarring,
+      because optional lets the browser skip the custom lettering
+      for that visit entirely if it is running late. Google also
+      warns that overusing preloads backfires and hurts the load
+      itself - preload the headline font, not every weight and
+      style on the site. Invisible words first, a brief visible
+      swap second, a tuned swap third: that is the order.</p>
+      <h2>How to check your own page in 2 minutes</h2>
+      <p>You do not need a speed test to see this one - your eyes
+      are the test. Open your website on your phone with the
+      connection you actually have out in the world, not the
+      office Wi-Fi, and watch the words, not the page. If the
+      pictures and boxes appear and the text pops in a beat
+      later, all at once, you have just watched the flash this
+      warning names. Then run the PageSpeed test and open the
+      'ensure text remains visible' line: it lists the exact
+      font files doing it, which is the list to hand your web
+      person with one sentence - 'put font-display swap on every
+      one of these.' If the list names a font you do not
+      recognise, that is also information: fonts arrive bundled
+      inside themes and plugins, and a lettering nobody chose is
+      still allowed to hide your words until somebody tells it
+      not to.</p>
+      <p>Sources for the facts above, checked 2026-12-19: Chrome
+      for Developers, Lighthouse documentation, 'Ensure text
+      remains visible during webfont load' - some browsers hide
+      text until the font loads, causing a flash of invisible
+      text (FOIT); Lighthouse flags any font URLs that may flash
+      invisible text; the font-display values swap, optional and
+      fallback tell the browser to use a system font if the
+      custom font is not ready; Google Fonts takes the same
+      instruction as the display parameter on its address;
+      temporarily showing a system font replaces a FOIT with a
+      flash of unstyled text (FOUT) and improves First Contentful
+      Paint and Largest Contentful Paint by rendering content
+      sooner; FOIT and FOUT both carry the same layout-shift
+      impact when the custom font replaces the temporary one;
+      that impact can be mitigated with preloads used together
+      with font-display: optional, and overusing preloads can
+      negatively affect load metrics. No statistics are cited:
+      how long your text hides depends on your fonts and your
+      customers' connections, not on an average of other sites.
+      The fix order is our analysis.</p>
+      <p>Related reading: the wider question of what decorative
+      fonts cost a page, in
+      <a href="do-those-pretty-fonts-slow-down-my-website.html">whether
+      those pretty fonts slow down your website</a>; the shift
+      the swap can cause, in
+      <a href="what-does-cumulative-layout-shift-mean-on-my-speed-test.html">what
+      cumulative layout shift means</a>; the moment the main
+      content finally appears, in
+      <a href="what-does-largest-contentful-paint-mean-on-my-speed-test.html">what
+      largest contentful paint means</a>; and the cousin symptom
+      where the whole page, not just the words, arrives blank, in
+      <a href="why-does-my-website-show-a-blank-white-screen.html">why
+      your website shows a blank white screen</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>Our free speed check measures your page the plain way - how long the page code takes to arrive and how heavy it is - and grades it in plain English. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Stylesheet weight is one part of a healthy setup - the full Site Health Watch audit checks your website speed, security, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+ensure+text+remains+visible+during+webfont+load+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
