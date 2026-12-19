@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Avoid Long Main-Thread Tasks' Mean on My Speed Test?</title>
+<meta name="description" content="Your speed test lists your page's 20 longest jobs, each over 50 milliseconds, with the script behind each one. While one of those jobs runs, your page cannot answer a tap or a click at all. What the main thread is, why 50 milliseconds is the line, who usually owns the longest jobs, and the fix order that actually shortens them.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Avoid Long Main-Thread Tasks' Mean on My Speed Test?</h1>
+    <p class="lede">Your speed report lists 20 jobs by name, each one long enough to freeze your page while it runs - taps ignored, clicks unanswered. That list is the most useful page in the whole report, because it names exactly what to fix. Here is how to read it.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-18 against Chrome
+      for Developers, Google's own Lighthouse documentation -
+      not promises about your site. The fix order is our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>Your website is built and run by one worker. In
+      Lighthouse's terms that worker is the main thread: the
+      single place where the browser reads your page's code,
+      works out where everything goes, paints it on the screen
+      and runs the page's scripts - one job at a time, in order.
+      A 'long task' is any single job that keeps that worker
+      busy for more than 50 milliseconds. While a long task is
+      running, the worker cannot start anything else - not the
+      tap a customer just made, not the click on your booking
+      button, not the letter they are typing into your form.
+      The customer taps, and for as long as that job runs,
+      nothing happens. The 'Avoid long main-thread tasks' line
+      in your report is simply the list of offenders: Lighthouse
+      shows your 20 longest tasks, how long each one ran, and
+      which script was behind it. It is a diagnostic, not a
+      score - it carries no marks of its own. It exists to point
+      at the exact jobs doing the freezing, so the fix stops
+      being guesswork.</p>
+      <h2>Why the line sits at 50 milliseconds</h2>
+      <p>The 50 millisecond line is about what a person can feel.
+      A tap or click needs an answer fast enough that the page
+      feels alive - and Lighthouse works on the basis that the
+      browser needs about 50 milliseconds free to take the input
+      and put the response on screen. A job that runs 50
+      milliseconds or less leaves room for that. A job that runs
+      longer does not: every millisecond past 50 is time the page
+      is blocked from responding, which Lighthouse calls the
+      blocking portion. The maths is plain. A task of 70
+      milliseconds blocks for 20. A task of 300 milliseconds -
+      and big scripts on small-business sites run that long on a
+      mid-range phone - blocks for 250, a quarter of a second in
+      which the page is deaf. Add up the blocking portions of
+      every long task during loading and you get the number your
+      report shows as Total Blocking Time, one of the figures
+      that feeds your overall speed score. So this list is not a
+      side note: it is the named evidence behind a scored
+      problem, one job at a time.</p>
+      <h2>Who usually owns the longest jobs</h2>
+      <p>Read the list top-down and a pattern shows up on almost
+      every small-business site. The longest tasks usually belong
+      to scripts - and often not to scripts the owner chose one
+      by one. Google names the two common causes plainly:
+      unnecessary JavaScript being loaded, read and run, and
+      inefficient JavaScript statements that make the browser do
+      far more work than the job needs. In shop terms: the chat
+      widget, the reviews box, the analytics and advertising
+      tags, the slider and the page builder all send their code
+      to the same single worker, and each one wants a long,
+      unbroken turn before the page can answer a customer.
+      Third-party code is the repeat offender because nobody
+      added it up - each tool was installed for its own reason,
+      and the worker pays for all of them together. That is why
+      the list names the script behind each task: the fix starts
+      with knowing whose job is longest, not with making the
+      whole site 'faster' in the abstract.</p>
+      <h2>The fix order that actually works</h2>
+      <p>First, remove work instead of speeding it up. A job that
+      never runs blocks for zero milliseconds, so start with the
+      list itself: any script behind a top task that the business
+      no longer needs - the retired widget, the duplicate tracker,
+      the plugin nobody uses - comes off entirely. Second, send
+      less code to the worker. Splitting code so the page loads
+      only what this page needs, and cutting code that is never
+      used at all, shrinks both the reading and the running of
+      what remains; Google lists both as the standard fixes for
+      long-task causes. Third, make third-party scripts behave:
+      load them later, load them only on the pages that need
+      them, and never let a marketing tag sit in the critical
+      path of the page loading. Fourth, break the genuinely long
+      jobs into smaller pieces. A job that must run can be split
+      into chunks under 50 milliseconds with a pause between
+      them, so the worker can answer taps and clicks in the
+      gaps - the same total work, without the freeze. Fifth, for
+      heavy number-crunching that cannot be split, move it off
+      the main thread entirely to a background worker, so the
+      page's one visible worker stays free. What does not work:
+      compressing files and calling it done. Smaller files help
+      the download; they do not shorten a job that runs long once
+      it arrives.</p>
+      <h2>How to check your own list in 2 minutes</h2>
+      <p>Run your page through PageSpeed Insights, scroll to the
+      diagnostics, and open 'Avoid long main-thread tasks'. You
+      will see the longest jobs with their start times and
+      durations, and the file or address each one came from. You
+      do not need to read code to use it: read the owners. If the
+      top of the list is a tool you recognise and still pay for,
+      that is a conversation with that tool's settings. If it is
+      a tool you no longer use, that is a removal. If nothing on
+      the list looks familiar, that is the honest signal to hand
+      the list to your web person and ask one specific question -
+      'which of these can we remove, split or delay?' - instead
+      of the usual 'make it faster'. And re-run the test after
+      each change, one change at a time: the list either gets
+      shorter or it does not, and that is a cleaner answer than
+      any single score.</p>
+      <p>Sources for the facts above, checked 2026-12-18: Chrome
+      for Developers, Lighthouse documentation - the Total
+      Blocking Time audit (a task over 50 ms is a long task; the
+      time past 50 ms is the blocking portion, 70 ms blocking for
+      20 ms in its worked example; TBT sums the blocking portions
+      between First Contentful Paint and Time to Interactive; the
+      common causes named as unnecessary JavaScript loading,
+      parsing or execution and inefficient JavaScript statements;
+      fixes named as code splitting, removing unused code and
+      efficiently loading third-party JavaScript), the 'Avoid
+      long main-thread tasks' diagnostic as documented in
+      Lighthouse performance references (the 20 longest tasks of
+      50 ms or more, with the script behind each, listed with no
+      score of its own), and web.dev's main-thread and long-task
+      guidance (the main thread handles parsing, style, layout,
+      paint and JavaScript one job at a time; breaking work up
+      and moving heavy work to a web worker as the remedies). The
+      fix order is our analysis.</p>
+      <p>Related reading: the totals this list feeds, in
+      <a href="what-does-minimize-main-thread-work-mean-on-my-speed-test.html">what
+      'minimize main-thread work' means</a>; the scored version
+      of the same problem, in
+      <a href="what-does-total-blocking-time-mean-on-my-speed-test.html">what
+      total blocking time means</a>; the dead code that pads
+      these jobs out, in
+      <a href="what-does-reduce-unused-javascript-mean-on-my-speed-test.html">what
+      'reduce unused JavaScript' means</a>; and how the freeze
+      feels to a real customer, in
+      <a href="what-does-interaction-to-next-paint-mean-on-my-speed-test.html">what
+      interaction to next paint means</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>Our free speed check measures your page the plain way - how long the page code takes to arrive and how heavy it is - and grades it in plain English. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Stylesheet weight is one part of a healthy setup - the full Site Health Watch audit checks your website speed, security, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+avoid+long+main+thread+tasks+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
