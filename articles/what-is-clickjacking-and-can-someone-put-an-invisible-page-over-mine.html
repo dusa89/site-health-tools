@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is Clickjacking - and Can Someone Put an Invisible Page Over Mine?</title>
+<meta name="description" content="Clickjacking means an attacker loads your real page invisibly inside their own decoy page, lined up so a visitor's click on a harmless-looking button actually lands on a real button on your site - in the visitor's own signed-in session. Your site is never hacked. The fix is 2 short headers that tell browsers who may frame your pages. How the trick works, what it can and cannot do, and how to check your own site.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is Clickjacking - and Can Someone Put an Invisible Page Over Mine?</h1>
+    <p class="lede">Someone can load your real website invisibly inside a page of their own, lined up so a visitor's click on a harmless-looking button actually lands on a real button on your site - in the visitor's own signed-in session. That is clickjacking. Your site is never hacked. Here is how the trick works, and the 2 headers that shut it off.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-19 against
+      MDN's clickjacking documentation and the OWASP
+      Clickjacking Defense Cheat Sheet - not promises about
+      your website. The fix order is our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Clickjacking is a trick with a spare part your
+      website already has: any other page on the internet
+      can load your page inside a frame on theirs, the way
+      a picture sits inside a picture frame, unless your
+      site tells browsers not to allow it. An attacker
+      builds a decoy page - a game, a prize claim, a video
+      with a play button - and loads your real page inside
+      it, stretched and positioned so one of your real
+      buttons sits exactly underneath the decoy button the
+      visitor sees. Then they make your page invisible.
+      The visitor clicks what looks like a harmless button
+      and the click lands through the invisible layer onto
+      yours: a settings change, a permission grant, a
+      follow or a purchase, done on your real site, in the
+      visitor's own signed-in session, with their real
+      permission. Nothing on your site was broken into.
+      Nothing was stolen. Your page simply did what it was
+      told, by a click the visitor never meant for it.</p>
+      <h2>Why being signed in is what makes it work</h2>
+      <p>The framed copy of your page is not a screenshot
+      or a fake. It is your live page, loaded in that
+      visitor's browser, carrying that visitor's sign-in
+      exactly as if they had opened it in a tab of their
+      own. That is the whole engine of the attack, and it
+      is also its limit. A visitor who is not signed in to
+      your site hands the attacker almost nothing: the
+      invisible page shows a sign-in screen, and a click
+      on it signs nobody in. The attack only has power
+      where a signed-in page can do something sensitive in
+      1 click - change an email address, approve access,
+      confirm an order, delete something - with no second
+      confirmation step. Pages that ask 'are you sure, type
+      it again' before anything serious are much harder to
+      abuse this way, because the trick can deliver a
+      click, not a typed answer.</p>
+      <h2>What it cannot do</h2>
+      <p>Clickjacking cannot read what is on your page.
+      Browser rules keep the decoy page blind: it cannot
+      see the framed page's contents, cannot read a
+      password typed into it, and cannot copy your
+      customer's details out of it. It also cannot invent
+      clicks - a real person has to be fooled into making
+      a real click, on a page the attacker first has to
+      lure them to. And it stops working the moment your
+      site refuses to be framed by strangers, which is a
+      setting you control completely. This is not an attack
+      that gets stronger the longer you leave it. It is a
+      door that is either open or shut.</p>
+      <h2>The fix: tell browsers who may frame your pages</h2>
+      <p>Two short instructions, sent by your site with
+      every page, close the door. The modern one is a line
+      inside the Content-Security-Policy header called
+      frame-ancestors. Set to 'none', it tells every
+      browser: no site may load this page in a frame, ever.
+      Set to 'self', it allows framing only by your own
+      site - the right choice if your own tools, previews
+      or page builder legitimately frame your pages. It can
+      also name specific partner sites, one by one, when a
+      partner genuinely embeds you. The older instruction
+      is the X-Frame-Options header, with 2 working values:
+      DENY, which matches 'none', and SAMEORIGIN, which
+      matches 'self'. Send both. Browsers that understand
+      frame-ancestors follow it and ignore the older
+      header; older browsers fall back to the older header.
+      Together they cover everyone. One warning from the
+      standards themselves: an old third value, ALLOW-FROM,
+      is obsolete - modern browsers ignore the whole header
+      when they see it, so a site still sending ALLOW-FROM
+      is sending nothing at all while believing it is
+      protected.</p>
+      <h2>The second layer, and the layer not to trust</h2>
+      <p>OWASP lists 3 defences and says to use more than
+      1 where possible, because each works independently.
+      Alongside the headers, sign-in cookies can carry a
+      setting called SameSite, set to Lax or Strict, which
+      keeps the browser from sending the visitor's sign-in
+      along with many cross-site framed loads - so even if
+      a page is framed, it may arrive signed out and
+      harmless. Treat it as a seatbelt, not the brakes:
+      MDN calls it a partial mitigation, because some
+      sign-in flows and signed-out actions stay exposed.
+      The defence not to rely on is the oldest one: little
+      scripts embedded in a page that try to break out of
+      a frame. OWASP documents ways around them, including
+      frames that simply disable the script. A script is a
+      request. A header is a browser rule. Only the rule
+      holds every time.</p>
+      <h2>How to check your own site in 2 minutes</h2>
+      <p>You do not need to attack yourself. Open your
+      website, open your browser's developer tools, reload
+      the page, click the first item in the Network list -
+      your page itself - and read the response headers.
+      You are looking for either of 2 lines:
+      Content-Security-Policy carrying frame-ancestors, or
+      X-Frame-Options carrying DENY or SAMEORIGIN. Either
+      line, with a strict value, means the door is shut.
+      No line at all means any site on the internet can
+      frame your pages tonight. If you find ALLOW-FROM,
+      you have found the trap above: it reads like
+      protection and functions as none, and it should be
+      replaced with frame-ancestors naming the same
+      partner. The sentence to hand whoever runs your
+      site, word for word: 'send frame-ancestors self and
+      X-Frame-Options SAMEORIGIN on every page - or none
+      and DENY if nothing of ours is ever framed.' That is
+      a 10-minute change on most sites, and it ends this
+      entire class of attack rather than one attempt.</p>
+      <p>Sources for the facts above, checked 2026-12-19:
+      MDN, 'Clickjacking' - the attacker embeds the target
+      site in an iframe on a decoy page, hides the frame
+      (for example opacity set to zero) and aligns decoy
+      elements over controls that trigger sensitive
+      actions, so the visitor interacts with the target
+      site without intending to; if the visitor is already
+      signed in, the resulting request carries their real
+      credentials and succeeds; the main defence is to
+      disallow or restrict embedding, using the CSP
+      frame-ancestors directive and the X-Frame-Options
+      response header, with the SameSite cookie attribute
+      (Lax or Strict) as an additional partial mitigation.
+      OWASP Clickjacking Defense Cheat Sheet, checked the
+      same day - 3 main defence mechanisms (framing headers,
+      SameSite cookies, and frame-breaking safeguards), each
+      independent, with more than 1 to be implemented where
+      possible for defence in depth; frame-ancestors 'none'
+      prevents any domain from framing the content and is
+      recommended unless a specific need for framing has
+      been identified, 'self' allows only the current site,
+      and named domains can be authorised; X-Frame-Options
+      values are DENY and SAMEORIGIN, ALLOW-FROM is not
+      supported by modern browsers; browsers that support
+      frame-ancestors apply it over X-Frame-Options, and
+      older browsers fall back, so both are sent together.
+      No statistics are cited: whether your pages can be
+      framed is a fact about your site's headers, not an
+      average of other sites. The fix order is our
+      analysis.</p>
+      <p>Related reading: the header family this fix
+      belongs to, in <a href="my-security-check-says-missing-security-headers-what-does-that-mean.html">what
+      'missing security headers' actually means</a>; the
+      attack that runs code in your customer's browser
+      instead of borrowing their click, in
+      <a href="what-is-cross-site-scripting-and-can-it-steal-from-my-customers.html">what
+      cross-site scripting is</a>; the attack that rewrites
+      your database's questions, in
+      <a href="what-is-sql-injection-and-can-it-steal-my-customer-list.html">what
+      SQL injection is</a>; and the login page attackers
+      knock on directly, in
+      <a href="should-i-hide-my-websites-login-page.html">whether
+      hiding your login page helps</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+clickjacking+and+can+someone+put+an+invisible+page+over+mine+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
