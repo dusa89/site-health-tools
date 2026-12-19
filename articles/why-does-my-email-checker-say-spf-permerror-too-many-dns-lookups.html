@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Does My Email Checker Say 'SPF PermError: Too Many DNS Lookups'?</title>
+<meta name="description" content="Your SPF record - the list of services allowed to send email as your business - has grown one sign-up at a time until checking it needs more than the 10 DNS lookups the standard allows. The checker is not being picky: past 10, receiving mail servers must stop and fail the check. What counts toward the 10, where the hidden lookups hide, and the fix order that gets you back under the limit.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>Why Does My Email Checker Say 'SPF PermError: Too Many DNS Lookups'?</h1>
+    <p class="lede">Your email checker is not complaining about a typo. It is telling you the record that proves your email is really yours has grown past a hard limit in the standard itself - and past that limit, the check does not slow down or forgive. It fails, for every message, until the record shrinks. Here is what counts, and how to get back under.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-19 against
+      RFC 7208, the published standard that defines SPF -
+      not promises about your domain. The fix order is our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>SPF is the record, published with your domain name,
+      that lists which services are allowed to send email as
+      your business: your mail provider, your invoicing tool,
+      your newsletter service, your help desk. When a customer
+      receives an email from you, their mail server reads that
+      record and checks the sender against it. Some lines in
+      the record cannot be checked from the line itself - the
+      server has to go and look something else up first. The
+      SPF standard, RFC 7208, puts a hard ceiling on that
+      errand-running: 10 lookups in a single check, no more.
+      Your record now needs more than 10, so the receiving
+      server stops, reports a permanent error - permerror,
+      permanent because retrying changes nothing - and your
+      email fails the SPF check entirely. Not some of it.
+      The whole record stops working, including the lines for
+      services you added years ago that were fine until the
+      newest sign-up pushed the count over.</p>
+      <h2>What counts toward the 10</h2>
+      <p>Only 6 kinds of term in the record cost a lookup:
+      include, a, mx, ptr, exists and redirect. Everything
+      else is free. A line that names a server by its number -
+      ip4 or ip6 - costs nothing, because the server reading
+      your record can compare numbers without going anywhere.
+      The word all at the end costs nothing. That is the whole
+      arithmetic, and it sounds gentle until the second half
+      of the rule lands: an include line does not cost 1. It
+      costs 1 plus every lookup term inside the record it
+      points to. When you added your newsletter service, you
+      did not add a line - you added that service's whole
+      record, and if their record points onward to 2 or 3
+      more records, you added those too. A tidy-looking record
+      with 5 include lines can easily be a 12 or 14 lookup
+      check wearing a short coat. That is why this error so
+      often arrives as a surprise months after the last change:
+      a provider can also grow its own record on its side,
+      and your count goes up without you touching anything.</p>
+      <h2>What permerror does to your actual email</h2>
+      <p>A permerror is not a warning and it is not a soft
+      fail. It means the SPF check itself broke, so for that
+      message SPF gives no pass at all. That matters beyond
+      SPF because of the second check sitting on top of it,
+      DMARC - the rule that decides whether mail claiming to
+      be from your domain is trusted. DMARC can pass a message
+      on a passing SPF result or a passing DKIM signature.
+      With SPF in permerror, every message you send is riding
+      on DKIM alone: fine on the days DKIM is healthy, and a
+      straight failure the first day a signature breaks, a
+      forwarding step mangles a message, or a service sends
+      without signing. Owners usually meet this error backwards:
+      invoices and quotes start landing in spam or bouncing,
+      someone runs a checker, and the checker reports a record
+      problem on a domain nobody remembers editing. The record
+      was edited - one approved sign-up at a time, over years.</p>
+      <h2>The second limit hiding in the same rule</h2>
+      <p>The same section of the standard sets a smaller cap
+      most owners never hear about: void lookups. A void
+      lookup is a query that comes back empty - the name does
+      not exist, or it exists with no record of the kind asked
+      for. Receivers are told to allow 2 of those in a check
+      and return permerror on the third. Void lookups are the
+      fingerprint of a dead service: an include left behind for
+      a tool you cancelled, whose record is gone, or a line
+      pointing at a name with a typo in it. One related trap
+      is harsher still: an include that points at a name
+      publishing no SPF record at all is a permerror on its
+      own, even if your total count is well under 10. And a
+      different mistake with the same result: publishing 2
+      separate records that both start with v=spf1 on the same
+      domain, which often happens when a new service says 'add
+      this record' and it gets added beside the old one instead
+      of merged into it. That too is a permerror for every
+      message, no counting involved.</p>
+      <h2>The fix order that gets you back under 10</h2>
+      <p>First, remove the dead. Walk every include line and
+      ask one question: does this service still send email as
+      us? Cancelled tools, finished trials and last year's
+      marketing platform are the cheapest lookups you will ever
+      cut, because each dead include can take several hidden
+      lookups with it - and removing dead lines is also what
+      clears most void lookups. Second, replace the terms a,
+      mx and ptr where they name servers you control. Those
+      terms tell the checker to go and find the addresses;
+      writing the addresses directly as ip4 or ip6 lines costs
+      zero lookups. The ptr term deserves deleting on its own
+      merits - the standard itself says it should not be
+      published. Third, if one heavy service is spending 4 or
+      5 lookups by itself, move it to its own sending
+      subdomain, with its own record and its own budget of 10:
+      mail from that service then gets checked against the
+      subdomain's record instead of competing with everything
+      else on your main domain. Fourth, and only last, flatten:
+      replacing an include with the actual address ranges
+      inside it. It works, and it rots - providers change their
+      addresses without writing to tell you, and a hand-flattened
+      record quietly stops authorising real mail. If you flatten,
+      use a service that re-checks and updates the addresses
+      for you, and keep the big providers as includes. What
+      not to do: do not just delete lines at random until a
+      checker turns green. Every line you remove without
+      knowing which service it serves is a service whose real
+      email starts failing the moment you save.</p>
+      <h2>How to count your own record in 5 minutes</h2>
+      <p>Run your domain through the free email checker at the
+      top of this site and read the SPF line, then do the
+      count yourself once, so you can see it: write down 1 for
+      every include, a, mx, ptr, exists and redirect in your
+      record. Then, for each include, look up the record it
+      points to and add its lookup terms the same way, and
+      keep going until you reach records that hold only
+      numbered addresses. The total is your real count, and
+      the include with the biggest subtotal is your first
+      fix target. Recheck after every change, and recheck
+      once a quarter even when nothing changed on your side -
+      remember, a provider growing its own record spends your
+      budget too. Staying at 8 or fewer leaves headroom for
+      the next sign-up; a record sitting at exactly 10 is a
+      record one provider update away from failing every
+      check it meets.</p>
+      <p>Sources for the facts above, checked 2026-12-19:
+      RFC 7208 (Sender Policy Framework), section 4.6.4 -
+      the number of mechanisms and modifiers that cause DNS
+      lookups must not exceed 10 during one SPF evaluation,
+      and exceeding the limit returns permerror; the terms
+      that cause lookups are include, a, mx, ptr, exists and
+      redirect, including every such term inside records
+      reached through an include or redirect; ip4, ip6 and
+      all cause no lookup; void lookups - queries returning
+      no records or a name that does not exist - are limited
+      to 2, with permerror on the third. Section 5.2 - an
+      include pointing at a name with no SPF record returns
+      permerror. Section 5.5 - ptr should not be published.
+      The standard also allows only one v=spf1 record per
+      name; 2 records return permerror. That a permerror is
+      not an SPF pass, so a message can then pass DMARC only
+      on DKIM, follows from the DMARC rule that a pass needs
+      an aligned SPF pass or an aligned DKIM pass. No
+      statistics are cited: how many lookups your record
+      needs is a fact about your record, not an average of
+      other domains. The fix order is our analysis.</p>
+      <p>Related reading: the checker failure that looks the
+      same but is not, in
+      <a href="i-set-up-spf-dkim-and-dmarc-why-does-the-checker-still-say-fail.html">why
+      the checker still says fail after SPF, DKIM and DMARC
+      are set up</a>; the pass that still fails, in
+      <a href="what-does-dmarc-alignment-mean-and-why-does-dmarc-fail-when-spf-and-dkim-pass.html">what
+      DMARC alignment means</a>; the record every domain
+      needs even if it sends nothing, in
+      <a href="do-i-need-email-authentication-on-a-domain-that-never-sends-email.html">whether
+      a domain that never sends email still needs
+      authentication</a>; and the question this all serves, in
+      <a href="is-my-business-email-going-to-spam.html">whether
+      your business email is going to spam</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+why+does+my+email+checker+say+spf+permerror+too+many+dns+lookups+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
