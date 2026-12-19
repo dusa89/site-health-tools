@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is Cross-Site Scripting - and Can It Steal From My Customers Through My Own Website?</title>
+<meta name="description" content="Cross-site scripting means a stranger hides code inside text your website saves or repeats - a review, a comment, a search - and that code then runs in your next customer's browser as if your site sent it. What it is in plain English, the 3 ways it gets in, what it can do, and the fix order that closes it.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is Cross-Site Scripting - and Can It Steal From My Customers Through My Own Website?</h1>
+    <p class="lede">A stranger types code into a review, a comment or a search box on your website. Your site saves it without treating it as plain text - and serves it to your next customer, whose browser runs it as if your own site had sent it. That is cross-site scripting. Here is how it works, and the fix order that closes it.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-19 against
+      OWASP, the open security project whose cheat sheets
+      developers work from - not promises about your site.
+      The fix order is our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Your website takes text from visitors all day: a name
+      in a review, a comment under a post, a question typed
+      into your search box, a message sent through a form.
+      That text is supposed to be shown back as words - plain,
+      harmless words. Cross-site scripting, shortened to XSS,
+      is what happens when a site skips the step that keeps
+      text as text. A stranger types not just words but a
+      small piece of hidden code into one of those boxes, the
+      site saves it or repeats it without neutralizing it, and
+      when the next customer opens that page, their browser
+      runs the stranger's code as if your website itself had
+      sent it. That last part is the whole problem, and OWASP
+      puts it in one line: the browser has no way to know the
+      script should not be trusted, because as far as the
+      browser can tell, it came from you. Nothing was broken
+      into. Your own page delivered the attack to your own
+      customer, wearing your name.</p>
+      <h2>The 3 ways it gets in</h2>
+      <p>Security people sort XSS into 3 types, and the sorting
+      matters because it tells you where to look. Stored XSS is
+      the serious one for a business site: the attacker's text
+      is saved - in a review, a comment, a support ticket, a
+      display name - and then served to every visitor who views
+      that page, including you when you open your own admin
+      screens. One bad entry can hit hundreds of customers
+      before anyone notices. Reflected XSS is not saved: the
+      code travels inside a crafted link, the site repeats it
+      straight back in the page it returns - a search results
+      page that echoes what was typed is the classic shape -
+      and it fires only for the person lured into clicking that
+      link. DOM-based XSS happens entirely inside the browser:
+      the page's own scripts take something from the address or
+      the page and write it into the page in a way that turns
+      it into code, and the malicious part may never reach your
+      server at all, which is why it can be invisible in server
+      logs. Different doors, same failure behind all 3: text
+      from an untrusted person was treated as part of the page
+      instead of as words to display.</p>
+      <h2>What it can actually do to a customer</h2>
+      <p>The code runs with your page's privileges, inside the
+      customer's visit to your site, so it can do roughly what
+      your page can do. OWASP's list, translated: it can act as
+      the signed-in customer - place the order, change the
+      details, send the message - because to the site it looks
+      like the customer doing it. It can read what that customer
+      can see on the page, which on an account page can mean
+      names, addresses and order history. Where the sign-in
+      cookie is readable by scripts, it can steal that cookie
+      and hand the attacker the customer's session - OWASP calls
+      that one of the most severe common outcomes. And it can
+      rewrite the page in front of the customer: swap your real
+      payment button for a look-alike that sends card details to
+      the attacker, or paint a fake 'sign in again' box over your
+      real one. The customer did everything right. They came to
+      the address they trust - yours. That is why this flaw, of
+      all flaws, lands on the owner's desk and not just the
+      developer's: the trust being spent is the business's.</p>
+      <h2>Why the usual answers do not close it</h2>
+      <p>Three half-answers circulate, and OWASP's prevention
+      guidance is clear that none of them is the fix on its own.
+      A Content Security Policy - a rule your site sends the
+      browser listing which scripts are allowed - is a genuine
+      second layer that can stop injected code from running even
+      when the main defence fails, but it is defence in depth,
+      not the cure, and a loosely written policy lets the attack
+      through anyway. Marking sign-in cookies HttpOnly, so
+      scripts cannot read them, shrinks the damage by blocking
+      the session-theft route, and OWASP is explicit that it
+      limits impact without preventing XSS itself - the fake
+      payment form still works. And blocking the words an
+      attacker might type, the blacklist approach, loses an
+      arms race: there are too many ways to write the same code,
+      and the next spelling is always one the list missed. The
+      real fix is duller and it works, which is the next
+      section.</p>
+      <h2>The fix order that actually closes it</h2>
+      <p>First, the core repair, which is a job for whoever built
+      or maintains your site: every piece of visitor-supplied
+      text must be encoded - converted to harmless display
+      characters - for the exact place it lands on the page, at
+      the moment it is put there. OWASP calls this the primary
+      defence, and the word 'exact' is doing work: the safe
+      conversion for text in the body of a page is different
+      from the one for text inside a link or a script, and using
+      the wrong one leaves the door open. Second, let the tools
+      do their job: modern website frameworks escape text
+      automatically by default, and most XSS in modern sites
+      arrives through the deliberate escape hatches - the
+      settings and commands that say 'insert this as real page
+      code, trust me.' Ask your developer, in those words,
+      whether any part of your site uses one, and why. Third, if
+      your site must accept formatted text from visitors - a
+      review tool that allows bold and links, say - that text
+      must pass through a maintained sanitizer that keeps an
+      allowlist of safe formatting and strips everything else,
+      not a home-made filter. Fourth, add the two seatbelts:
+      a strict Content Security Policy, and HttpOnly on the
+      sign-in cookies. Fifth, keep the site and its plugins
+      updated: most small sites do not write their own code at
+      all, so their XSS risk lives in a plugin or theme whose
+      maker has often already published the fix - an unapplied
+      update is an open door with the key already cut. What you
+      should not do is test your own live site by typing code
+      into your review box to 'see if it works' - if it works,
+      you have just stored an attack on your own page. That
+      check belongs in a proper audit, on a copy, not on the
+      shop floor.</p>
+      <p>Sources for the facts above, checked 2026-12-19:
+      OWASP, 'Cross Site Scripting (XSS)' and the OWASP Cross
+      Site Scripting Prevention Cheat Sheet - XSS as an
+      injection flaw; the browser's inability to tell an
+      untrusted script from the site's own; the stored,
+      reflected and DOM-based types and where each lives; the
+      listed consequences (acting as the user, reading what the
+      user can see, rewriting the page, session-cookie theft);
+      and the prevention stack (context-correct output encoding
+      as the primary defence, framework auto-escaping and its
+      escape hatches, allowlist sanitization for rich text, safe
+      display methods over code-insertion methods, Content
+      Security Policy as defence in depth, HttpOnly cookies as
+      impact reduction rather than prevention). No prevalence
+      or loss statistics are cited, because a count of other
+      people's flaws says nothing about yours. The fix order
+      is our analysis.</p>
+      <p>Related reading: the attack that floods the door
+      instead of slipping through it, in
+      <a href="what-is-a-ddos-attack-and-can-it-take-my-website-offline.html">what
+      a DDoS attack is</a>; the layer that helps filter attacks
+      before they reach your site, in
+      <a href="do-i-need-a-website-firewall.html">whether you need a
+      website firewall</a>; the warning customers see once a
+      site is known to be dangerous, in
+      <a href="why-does-google-say-my-website-is-dangerous.html">why
+      Google says your website is dangerous</a>; and the first
+      moves when a site is already compromised, in
+      <a href="what-should-i-do-if-my-website-gets-hacked.html">what
+      to do if your website gets hacked</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+cross+site+scripting+and+can+it+steal+from+my+customers+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
