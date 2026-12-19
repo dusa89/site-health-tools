@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does DMARC Alignment Mean - and Why Does DMARC Fail When SPF and DKIM Pass?</title>
+<meta name="description" content="SPF passed. DKIM passed. DMARC still says fail. The missing word is alignment: DMARC only counts a pass when the domain that passed matches the From address your customer sees. How relaxed and strict alignment work, why third-party senders break it, and the fix order.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does DMARC Alignment Mean - and Why Does DMARC Fail When SPF and DKIM Pass?</h1>
+    <p class="lede">Your checker shows SPF pass, DKIM pass - and DMARC fail. Nothing is missing. The passes belong to the wrong names: DMARC only counts a check that passed for the same domain your customer sees in the From line. That matching rule is called alignment, and here is how it works and how to fix it.</p>
+    <div class="article">
+<p>All facts below are the mechanics of the DMARC standard
+      itself (RFC 7489), checked 2026-12-18 - not promises about
+      your situation. The fix order is our analysis.</p>
+      <h2>The short answer</h2>
+      <p>DMARC does not just ask 'did this email pass a check?' It
+      asks 'did it pass a check for the name my customer actually
+      sees?' Every email carries more than one name. There is the
+      From address at the top - yourbusiness.com, the one the
+      customer reads. Hidden underneath are other names: the
+      envelope address the mail was handed over under (the
+      return path, used for bounces), and the signing name stamped
+      into the email by DKIM. SPF checks the envelope name. DKIM
+      checks the signing name. DMARC compares both against the
+      From name on top, and that comparison is called alignment.
+      If neither passing check lines up with the From name, DMARC
+      fails - even when SPF and DKIM both show a clean green pass.
+      The checks passed. They just passed for somebody else's
+      name.</p>
+      <h2>A pass for the wrong name is the usual story</h2>
+      <p>Here is how it happens to a normal business. You send your
+      newsletter through a mailing platform. The platform sends the
+      mail under its own envelope address, something like
+      bounce@platform-mail.com, and signs it with its own signing
+      name. SPF passes - for the platform's name, because the
+      platform's own records are in order. DKIM passes - for the
+      platform's name, because the signature is genuine. But your
+      customer sees From: you@yourbusiness.com, and neither pass
+      belongs to yourbusiness.com. DMARC lines the names up, finds
+      no match, and fails the message. Nothing is broken and nobody
+      is faking anything. The platform proved it is itself, when
+      DMARC wanted it to prove it was acting as you. That is why
+      the fix is never 'turn SPF on harder' - it is getting at
+      least one of the two checks to pass under a name that
+      matches yours.</p>
+      <h2>Relaxed and strict: how close the match has to be</h2>
+      <p>The standard allows 2 levels of closeness, and your DMARC
+      record picks which one applies. Relaxed alignment, the
+      default, accepts a shared family name: the technical term is
+      the organizational domain, meaning the registered name with
+      everything in front of it stripped away. Mail sent under
+      mail.yourbusiness.com aligns with a From address at
+      yourbusiness.com, because both belong to the same family.
+      This is the setting almost every small business wants,
+      because it is what lets a newsletter tool send from a
+      subdomain of yours and still count. Strict alignment,
+      switched on with aspf=s or adkim=s in your DMARC record,
+      demands an exact match, character for character - the
+      subdomain no longer counts. Strict sounds safer and is
+      occasionally required, but switched on by accident, or copied
+      from a template, it fails perfectly good mail from your own
+      tools. If DMARC fails on mail you control and the names look
+      almost identical, a strict tag you did not know you had is
+      one of the first places to look.</p>
+      <h2>Why forwarding breaks one leg and not the other</h2>
+      <p>Alignment also explains a puzzle owners meet with
+      forwarded mail. When a message is forwarded - a customer
+      auto-forwards your invoice to their accountant, say - the
+      forwarding server re-sends it under its own envelope name,
+      so the SPF check now runs against the forwarder's name and
+      fails or stops aligning. The DKIM signature, though, travels
+      inside the message itself, untouched by the forwarding, so
+      DKIM can still pass and still align. DMARC needs only one of
+      the two legs to pass aligned, which is why properly signed
+      mail usually survives forwarding and unsigned mail often
+      does not. It is also why 'SPF passed at my own test' proves
+      so little: your test did not travel the road your customer's
+      copy did.</p>
+      <h2>How to fix it, in order</h2>
+      <p>First, find which name each of your senders is passing
+      under. Send a test from every tool that mails as you - your
+      inbox, your newsletter platform, your invoicing app, your
+      booking system - open the message details (in Gmail, 'Show
+      original'), and read the SPF and DKIM lines: each names the
+      domain it passed for. Compare those names with your From
+      domain. Second, fix the senders that pass under their own
+      name: nearly every platform offers a 'custom domain' or
+      'authenticated domain' setting that makes it send the
+      envelope from a subdomain of yours and sign DKIM with your
+      name - that single setting is what turns their pass into
+      your aligned pass. Third, publish what those settings ask
+      for: the SPF include or return-path record, and the DKIM
+      key, exactly under the names the platform gives you. Fourth,
+      check your DMARC record's tags - leave alignment relaxed
+      (no aspf or adkim tag, or set them to r) unless you have a
+      specific reason for strict. Last, watch your DMARC reports
+      for a week: aligned passes from every sender you know is the
+      finish line, and the reports will also show senders you had
+      forgotten were mailing as you at all.</p>
+      <h2>What alignment is not</h2>
+      <p>It is not a third check alongside SPF and DKIM - it is the
+      rule that decides whether their passes count. It is not a
+      sign your records are missing: owners meet this failure most
+      often after setting everything up, because setup guides stop
+      at 'records published' and alignment lives one step past
+      that, inside each sending tool. And a DMARC pass is not a
+      delivery promise - it proves the mail is allowed to use your
+      name, which is the identity question; where the message gets
+      filed is a separate reputation question. But without
+      alignment, the identity question is answered 'no' no matter
+      how many green ticks sit next to SPF and DKIM.</p>
+      <p>Sources for the facts above, checked 2026-12-18: RFC 7489,
+      'Domain-based Message Authentication, Reporting, and
+      Conformance (DMARC)' - DMARC validation requires an SPF
+      and/or DKIM pass whose authenticated domain aligns with the
+      RFC5322.From domain; SPF alignment compares the domain of
+      the RFC5321.MailFrom address, DKIM alignment compares the
+      d= domain of the signature; relaxed alignment (the default)
+      matches on the organizational domain, strict alignment
+      (aspf=s, adkim=s) requires an exact domain match; a message
+      can pass both SPF and DKIM and still fail DMARC when neither
+      result aligns. Forwarding and third-party sender behaviour
+      is described as protocol mechanics. The fix order is our
+      analysis.</p>
+      <p>Related reading: the wider mismatch list, in
+      <a href="i-set-up-spf-dkim-and-dmarc-why-does-the-checker-still-say-fail.html">why
+      the checker still says fail after setup</a>; whether DMARC
+      is needed on top of the other two, in
+      <a href="do-i-need-dmarc-if-i-already-have-spf-and-dkim.html">whether
+      you need DMARC if you already have SPF and DKIM</a>; the
+      rejection this failure earns at Microsoft, in
+      <a href="what-does-outlook-error-550-5-7-515-mean-for-my-business-email.html">what
+      Outlook error 550 5.7.515 means</a>; and the reports that
+      show alignment happening, in
+      <a href="i-keep-getting-dmarc-report-emails-what-are-they.html">what
+      DMARC report emails are</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+outlook+error+550+5+7+515+mean+for+my+business+email+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
