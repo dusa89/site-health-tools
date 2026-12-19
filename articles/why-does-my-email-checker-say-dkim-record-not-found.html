@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Does My Email Checker Say 'DKIM Record Not Found'?</title>
+<meta name="description" content="DKIM keeps your email's proof of identity at one exact address in your domain's public records - a name built from a short label called a selector. 'Record not found' means a checker looked at one of those addresses and found nothing there. It may mean the key was never published, it sits under the wrong name, or the checker simply guessed the wrong label. How to find the real one and fix each cause.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>Why Does My Email Checker Say 'DKIM Record Not Found'?</h1>
+    <p class="lede">DKIM keeps the proof that your email is really yours at one exact address in your domain's public records - and 'record not found' means a checker knocked at one of those addresses and got no answer. Sometimes the key is missing. Sometimes the checker knocked on the wrong door. Here is how to tell which, and how to fix each one.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-19 against
+      RFC 6376, the published standard that defines DKIM -
+      not promises about your domain. The fix order is our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>DKIM is the signature your mail service stamps on
+      every email you send, so a receiving server can check
+      the message really came from a service allowed to sign
+      for your business. The receiving server cannot check
+      that signature from the message alone. It needs the
+      public half of the key, and that key is published in
+      your domain's public records, the same DNS system that
+      tells browsers where your website lives. The key does
+      not sit under your domain's front door. It sits at one
+      exact address built from 3 parts: a short label called
+      a selector, the fixed word _domainkey, and your domain.
+      'DKIM record not found' means a checker built one of
+      those addresses, knocked, and nobody answered. What it
+      does not tell you by itself is why: the key may never
+      have been published, it may be published under a
+      slightly different name, or the checker may have
+      knocked on the wrong door entirely - because unlike a
+      street address, a selector cannot be looked up in a
+      directory. It can only be read off a real email you
+      sent.</p>
+      <h2>What a selector is, and why your domain has several doors</h2>
+      <p>Every email your service signs carries a hidden line
+      called the DKIM-Signature header. Two short tags in
+      that line run the whole system. The d= tag names the
+      signing domain - the domain the key belongs to. The s=
+      tag names the selector - which key, out of all the
+      keys that domain publishes, this message was signed
+      with. The receiving server joins them with _domainkey
+      and asks DNS for the record at that one name: a message
+      signed with d=yourbusiness.com and s=google is checked
+      against the record at google._domainkey.yourbusiness.com.
+      Selectors exist, the standard says, so one domain can
+      publish several keys at once: one for your mailbox
+      service, one for your newsletter tool, one for your
+      invoicing app, and an old and a new key side by side
+      while you rotate to a fresh one. That design is why
+      there is no single DKIM record for your domain to find.
+      There is one record per selector, and a checker that
+      does not know your selector can only try the common
+      labels - google, selector1, s1 and the like - and hope
+      one of your services happens to use one.</p>
+      <h2>Why 'not found' can be the checker's mistake, not yours</h2>
+      <p>DNS has no way to list the selectors a domain uses.
+      Asking DNS what lives under _domainkey returns nothing,
+      by design. So when a checker reports no DKIM record
+      after trying only its built-in list of common labels,
+      the honest reading of that result is narrow: no key was
+      found under the labels it tried. Your real signing key
+      may be sitting published and healthy under a label the
+      checker never guessed - a custom selector your mail
+      service chose, or one you picked during setup years
+      ago. The reverse trap is just as common: the checker
+      finds a key under a common label, reports a pass, and
+      nobody notices that the service you actually send
+      invoices from signs under a different selector whose
+      key is missing. A DKIM verdict is only ever about one
+      selector on one domain. Anything broader is a guess
+      wearing a grade.</p>
+      <h2>The 4 causes when the key really is missing</h2>
+      <p>When you check the exact name from a real message
+      and still find nothing, the cause is almost always 1
+      of 4. First, the record was never published: signing
+      was switched on inside the mail service, the service
+      showed a record to add to DNS, and that second step
+      never happened - the most common cause of all. Second,
+      the record sits under the wrong name: many DNS control
+      panels add your domain to whatever you type, so a
+      record entered with its full name quietly lands at an
+      address with your domain written twice, and the real
+      address stays empty. Third, the record is a CNAME - a
+      pointer some services, Microsoft 365 among them, use
+      instead of the key itself - and the pointer aims at a
+      name that holds no key, through a typo or a setup left
+      half finished. Fourth, the key was revoked: a record
+      whose p= value is empty is not a broken key, it is a
+      retired one - the standard defines an empty p= as a
+      revoked public key, published on purpose so receivers
+      stop trusting signatures made with it. In all 4 cases
+      the effect at the receiving end is the same: with no
+      usable key at the name in the signature, verification
+      returns a permanent failure, and that message gets no
+      DKIM pass at all.</p>
+      <h2>The fix order</h2>
+      <p>Work from a real message, never from a guess. First,
+      send an email through the service you are checking to
+      an address outside your own business, open the message,
+      and find its full headers - in Gmail that is the 'Show
+      original' view. Second, read the DKIM-Signature line
+      and write down the exact d= and s= values; if there is
+      no such line at all, that service is not signing, and
+      the fix lives in its settings, not in DNS. Third, look
+      up the one exact name those 2 values build - selector,
+      then _domainkey, then the domain - and see what, if
+      anything, answers. Fourth, match the answer to the
+      cause: nothing there means publish the exact record
+      your mail service shows you, entering only the short
+      host name your DNS panel expects; a record at a doubled
+      name means move it; a pointer aiming at nothing means
+      repair the pointer; an empty p= means generate a fresh
+      key at the service and publish that instead. Fifth,
+      allow for delay before you judge the result: Google
+      states DKIM can take up to 48 hours to start working
+      after the record is added, so a check run 10 minutes
+      after a fix can report a failure that is already
+      healing. Then retest the only way that counts - send
+      another real message and confirm it now shows a DKIM
+      pass for your domain.</p>
+      <h2>How to check your own key in 2 minutes</h2>
+      <p>Send yourself a test at a personal address, open the
+      original message, and find the line that starts
+      DKIM-Signature. Everything you need is on that one
+      line: the value after s= is your selector, the value
+      after d= is the domain. Put them together with
+      _domainkey between them and you hold the exact address
+      of your key. Type that address into any DNS lookup tool
+      and ask for the TXT record. A long answer beginning
+      v=DKIM1 with a p= value full of characters is a
+      published key. No answer, or a p= with nothing after
+      it, is the finding to hand to whoever runs your email,
+      word for word: 'the key at this exact name is missing
+      or revoked.' That sentence, with the real name filled
+      in, turns a vague 'our email has a problem' into a
+      10-minute repair - and it works for every service that
+      sends as you, one selector at a time.</p>
+      <p>Sources for the facts above, checked 2026-12-19:
+      RFC 6376 (DomainKeys Identified Mail Signatures),
+      section 3.6.2.1 - the verifier queries the TXT record
+      at the name built from the signature's s= selector,
+      the _domainkey label and the d= signing domain;
+      section 3.6.1 - a key record's p= tag holds the public
+      key, and an empty p= means the key has been revoked;
+      the standard's selector design lets one domain publish
+      several keys at once, for separate services or for an
+      old and a new key during rotation; where no key record
+      exists at the queried name, verification returns a
+      permanent failure. Google Workspace DKIM documentation,
+      checked the same day - the default selector prefix is
+      google, published as a TXT record, and DKIM can take up
+      to 48 hours to start working after the record is added.
+      Microsoft 365 documentation, checked the same day -
+      custom-domain DKIM uses the selector1 and selector2
+      names, published as CNAME records. That DNS cannot list
+      a domain's selectors, so a checker without the real
+      selector can only try common names, follows from the
+      standard's lookup design. No statistics are cited: how
+      many keys your domain publishes is a fact about your
+      domain, not an average of other domains. The fix order
+      is our analysis.</p>
+      <p>Related reading: the record that breaks by growing,
+      in <a href="why-does-my-email-checker-say-spf-permerror-too-many-dns-lookups.html">why
+      your checker says SPF PermError: too many DNS
+      lookups</a>; the general puzzle this one narrows down,
+      in <a href="i-set-up-spf-dkim-and-dmarc-why-does-the-checker-still-say-fail.html">why
+      the checker still says fail after SPF, DKIM and DMARC
+      are set up</a>; the pass that still fails on a
+      technicality, in
+      <a href="what-does-dmarc-alignment-mean-and-why-does-dmarc-fail-when-spf-and-dkim-pass.html">what
+      DMARC alignment means</a>; and the question this all
+      serves, in
+      <a href="is-my-business-email-going-to-spam.html">whether
+      your business email is going to spam</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+why+does+my+email+checker+say+dkim+record+not+found+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
