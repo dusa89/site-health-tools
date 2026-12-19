@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Reduce Unused CSS' Mean on My Speed Test?</title>
+<meta name="description" content="PageSpeed says 'reduce unused CSS' - your page downloads a big stylesheet full of styling rules it never uses, and the browser cannot show anything until it has read all of them. Where the dead rules come from, why deleting them blindly breaks pages, and the safe fix order.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Reduce Unused CSS' Mean on My Speed Test?</h1>
+    <p class="lede">Your speed test says 'reduce unused CSS.' In plain English: your page downloads a fat instruction sheet of styling rules, most of which describe things the page does not have - and nothing can appear on screen until the browser has read every one of them. Here is where the dead rules come from, and how to trim them without breaking your site.</p>
+    <div class="article">
+<p>All facts below are reported from the cited sources, checked
+      2026-12-18 - not promises about your situation. The fix order
+      and the where-it-hides list are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>CSS is the instruction sheet that tells a browser what your
+      page should look like - colours, spacing, layout, fonts, where
+      the buttons sit. 'Reduce unused CSS' means a large part of that
+      instruction sheet describes things this page does not have.
+      Your theme, your page builder and your plugins each ship one
+      big stylesheet written for every page and every feature they
+      can possibly show, and your homepage downloads the whole lot -
+      the shop styles though you have no shop on that page, the
+      slider styles though there is no slider, the form styles, the
+      popup styles, all of it. Google's Lighthouse tool, the engine
+      behind PageSpeed Insights, loads your page, checks every rule
+      in every stylesheet against the page it actually built, and
+      reports the bytes that matched nothing, file by file, with
+      the savings on offer if they were gone.</p>
+      <h2>Why styling you never use still slows the page down</h2>
+      <p>Because the browser is not allowed to skip ahead. Google's
+      own Lighthouse documentation puts it plainly: by default, a
+      browser must download, parse and process all the external
+      stylesheets it meets before it can display any content at
+      all - the stylesheets might contain rules that change how the
+      page looks, so showing the page first and reading them later
+      could paint it wrong. Every unused rule rides along inside
+      that wait: downloaded over your customer's phone connection,
+      read, and held in memory, before a single word appears. And
+      the cost does not end at the download. To build what Google
+      calls the render tree - the browser's plan of the page with
+      every element's styling worked out - the browser walks the
+      entire page and checks which CSS rules apply to each element.
+      The more unused CSS there is, the more checking it may have
+      to do. Dead rules are not free. They are a queue in front of
+      your first screen.</p>
+      <h2>The trap: 'unused' means unused on this page, in this test</h2>
+      <p>Here is the part the warning does not tell you, and the
+      reason owners who follow it literally end up with a broken
+      site. Lighthouse judges one page, in one load, at one screen
+      size, with nobody touching anything. A rule counts as unused
+      if nothing on that page, at that moment, matched it. That
+      sweeps up rules your site genuinely needs: the style for the
+      menu when it opens, for a button when a finger hovers or
+      taps, for the popup that appears on click, for the wider
+      layout a desktop visitor gets, for the page as it prints.
+      None of those fired during the test load, so all of them read
+      as waste. The audit is a snapshot, not a verdict on your whole
+      site - a rule can be dead weight on the homepage and load-
+      bearing on the checkout page. This is also why the report only
+      lists a stylesheet once it carries a meaningful amount of
+      unused bytes (current versions of Lighthouse use a threshold
+      of about 10 KiB): small leftovers are not worth the risk of
+      chasing. Treat the warning as a map of where the weight is,
+      never as a delete list.</p>
+      <h2>Where the dead rules usually come from</h2>
+      <p>Our analysis, from how small-business sites are actually
+      built. First, the theme: most themes ship one stylesheet
+      covering every layout, widget and page type they offer, and
+      every page downloads all of it. Second, the page builder:
+      builders load their full component library - sliders, tabs,
+      accordions, pricing tables, animations - on pages using 2 of
+      those components. Third, plugins loading everywhere: a contact
+      form plugin whose styles arrive on every page though the form
+      sits on one, a booking or review widget's stylesheet on pages
+      with no widget. Fourth, leftovers: styles for a feature that
+      was removed, a sale banner from last year, a plugin that was
+      deleted while its stylesheet stayed behind. The pattern to
+      notice is that almost none of it is your page's fault - it is
+      every tool you use sending its entire wardrobe to every
+      outing.</p>
+      <h2>How to fix it, in order</h2>
+      <p>First, measure before touching anything. PageSpeed's report
+      already names the worst files and their potential savings -
+      start with the biggest one, not the longest list. Chrome's
+      free Coverage tool goes further: open your page in Chrome,
+      open the developer tools, run 'Show Coverage' from the
+      command menu, reload, and each stylesheet shows how much of
+      it was used versus unused, rule by rule. Second, stop loading
+      styles where they are not used: the form plugin's CSS only on
+      the form page, the shop styles only on shop pages. Google's
+      own advice for WordPress and Joomla sites is exactly this -
+      find the plugins and extensions adding CSS the page never
+      uses, and reduce or switch them. Third, let a tool do the
+      trimming, carefully: used-CSS features in caching plugins and
+      build tools such as PurgeCSS compare your pages against your
+      stylesheets and keep only the rules that match - with a
+      safelist for the menu, popup and other tap-triggered styles
+      the snapshot cannot see. Fourth, protect the first screen:
+      Google recommends inlining the small set of critical styles
+      the first screen needs directly into the page, so it can
+      appear without waiting for the full stylesheet, and deferring
+      the rest. Last, whatever route you take, test like a customer
+      afterwards - phone and desktop, menu opened, form submitted,
+      cart opened - because the failure mode of this fix is a page
+      that tests fast and quietly looks wrong.</p>
+      <h2>What this warning is not</h2>
+      <p>It is not the unused JavaScript warning - same idea, but
+      that one is about code that runs, this one is about styling
+      that only sits there; both ride in front of your first screen,
+      and most bloated pages earn both. It is not a command to
+      delete your theme's stylesheet - the used half of that file
+      is what makes your page look like your page. And on its own
+      it is a diagnostic, not a score: fixing it helps because the
+      browser reaches your real content sooner, not because the
+      warning itself was costing you points. A leaner stylesheet is
+      the same website, arriving earlier.</p>
+      <p>Sources for the facts above, all checked 2026-12-18:
+      Chrome for Developers, Lighthouse 'Remove unused CSS' - a
+      browser must download, parse and process all external
+      stylesheets before displaying content, extra network trips
+      increase the wait before visitors see anything, unused CSS
+      slows construction of the render tree because the browser
+      checks every rule against every element, the report lists
+      stylesheets with unused CSS and their potential savings, the
+      Chrome DevTools Coverage tab identifies used and unused CSS,
+      inlining critical styles for the first paint, and reducing or
+      switching the WordPress plugins and Joomla extensions that
+      load unused CSS. Secondary Lighthouse references checked the
+      same day for current behaviour - the audit lists a stylesheet
+      only when it carries more than about 10 KiB of unused bytes,
+      and rules for hover states, opened menus, popups, wider
+      screens and print can be counted unused in a single test load
+      even though the site needs them. The fix order and the
+      where-it-hides list are our analysis.</p>
+      <p>Related reading: the same disease in the code that runs, in
+      <a href="what-does-reduce-unused-javascript-mean-on-my-speed-test.html">what
+      'reduce unused JavaScript' means</a>; why stylesheets block
+      your first screen at all, in <a
+      href="what-does-eliminate-render-blocking-resources-mean-on-my-speed-test.html">what
+      'eliminate render-blocking resources' means</a>; one common
+      source of the bloat, in <a
+      href="is-my-website-slow-because-of-my-page-builder.html">whether
+      your page builder is slowing your site</a>; and another quiet
+      passenger, in <a
+      href="do-those-pretty-fonts-slow-down-my-website.html">whether
+      pretty fonts slow your website down</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>Our free speed check measures your page the plain way - how long the page code takes to arrive and how heavy it is - and grades it in plain English. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Stylesheet weight is one part of a healthy setup - the full Site Health Watch audit checks your website speed, security, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+reduce+unused+css+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
