@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Avoid Multiple Page Redirects' Mean on My Speed Test?</title>
+<meta name="description" content="The address your customer types can send their browser to a second address, then a third, before a single word of your page arrives - and every hop is a full extra trip across the network. What a redirect chain is, where the hops hide, and how to collapse the chain to one straight line.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Avoid Multiple Page Redirects' Mean on My Speed Test?</h1>
+    <p class="lede">Your customer types your address, and before a single word of your page is requested, their browser gets sent to a second address - sometimes a third. Every hop is a full extra trip across the network. This warning counts those hops, and the fix is one straight line to your door.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-19 against Chrome
+      for Developers, Google's own Lighthouse documentation -
+      not promises about your site. The fix order is our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>A redirect is your server answering a request for one
+      address with directions to another: the browser asks for
+      the page, and instead of the page it receives a short
+      reply - Google's own example is the response '301 Moved
+      Permanently' with a new location attached - so the browser
+      has to go and ask again at the new address. Nothing has
+      loaded yet. Not a word, not a picture. The browser has
+      simply been sent on an errand. When that second address
+      also redirects, and sometimes a third does too, the
+      errands form a chain, and Google's documentation is blunt
+      about the cost: each additional trip across the network
+      can delay the loading of the resource by hundreds of
+      milliseconds, and all of that delay lands before the real
+      page is even requested. The classic version of this audit
+      flags a page once it has 2 or more redirects, and newer
+      versions of the test fold the same check into a line
+      called 'document request latency' that notices even a
+      single hop. Either way, the warning is naming the same
+      thing: your customers are queueing at doors that are not
+      yours before they reach the one that is.</p>
+      <h2>Where the extra hops come from</h2>
+      <p>Almost nobody builds a chain on purpose. It grows one
+      sensible decision at a time, across years. The site moves
+      from the plain http address to the secure https one: that
+      is hop 1, and a good hop. Later somebody decides the
+      address should carry the www, or drop it: hop 2, sending
+      everyone who took hop 1 onward again. A page gets renamed
+      during a redesign and the old address is forwarded to the
+      new one. A separate mobile site is kept for phone visitors,
+      so every phone gets bounced a second time on arrival -
+      Google specifically names that pattern and suggests a
+      single responsive site, one that reshapes itself to the
+      screen, in its place. An old domain from a previous
+      business name still points at the current one. Each rule
+      made sense the day it was added. Nobody ever stacked them
+      up and counted what a customer clicking your ad, your
+      Google listing or the link in your email actually walks
+      through: ask, be redirected, ask again, be redirected
+      again, and only then start loading the page they came
+      for - on a phone connection, where every trip costs the
+      most.</p>
+      <h2>Why this one matters more than it looks</h2>
+      <p>Most speed warnings are about making the page itself
+      lighter or quicker once it starts loading. This one is
+      about the time before the page exists at all, and that
+      position makes it unfairly expensive: every later moment
+      your report measures - the first thing painted on screen,
+      the main content arriving - is pushed back by the full
+      length of the chain, because none of them can start until
+      the final address has been reached and answered. Google
+      also singles out the resources a page needs first, its
+      critical rendering path, and says redirects there are the
+      ones to avoid above all: a hop in front of the page
+      itself, or in front of the files the page cannot appear
+      without, delays everything behind it. And the people hit
+      hardest are rarely your regulars, whose browsers may
+      remember some of the route. They are the new customers -
+      the ones who typed the address off your truck, tapped the
+      plain version from your business card, or clicked the
+      version a directory still lists. The chain is the first
+      impression, and it is made entirely of waiting.</p>
+      <h2>The fix: one straight line to the final address</h2>
+      <p>The repair is not removing redirects - sending an old
+      address to the right new home is correct and worth
+      keeping. The repair is removing the chain, and it has 3
+      parts, in this order. First, decide the one final address
+      every version of a page should end at: secure or not is
+      settled - secure - and then with the www or without,
+      picked once and used everywhere. Second, point every
+      older version straight at that final address in a single
+      hop: the plain address, the www variant and the old page
+      names should each land on the finished address directly,
+      not pass a visitor hand to hand down a line of earlier
+      decisions. Third, and this is the part Google's own
+      guidance puts first, update the links themselves: point
+      the links on your own pages, your listings, your ads and
+      your email signatures at the current, final addresses, so
+      most visitors never take a redirect at all. A redirect
+      should be the safety net for an old bookmark, not the
+      front door your own links still send people through. Hand
+      your web person one sentence: 'show me the chain from
+      every version of our address, and make each one a single
+      hop to the final page.'</p>
+      <h2>How to check your own chain in 2 minutes</h2>
+      <p>Type your address the way a stranger would - the plain
+      version, without the https and without the www, exactly
+      as it appears on your van or your card - and watch the
+      address bar while the page loads. If the address visibly
+      changes once, then again, before the page settles, you
+      have watched your own chain. Then repeat it with the
+      address your Google listing and your ads actually use:
+      chains often differ by entry point, and the entry point
+      that costs you customers is the one an advertiser or a
+      directory chose years ago. If the address changes and you
+      cannot tell how many times, that is the finding to hand
+      over as-is - counting and collapsing the hops is a
+      half-hour job for whoever runs the server, and it is paid
+      for once, while the chain taxes every new visitor, every
+      day, in hundreds of milliseconds they never agreed to
+      spend.</p>
+      <p>Sources for the facts above, checked 2026-12-19: Chrome
+      for Developers, Lighthouse documentation, 'Avoid multiple
+      page redirects' - redirects slow down page load speed;
+      when a browser requests a resource that has been
+      redirected, the server usually returns a response such as
+      HTTP/1.1 301 Moved Permanently with a Location, and the
+      browser must then make another HTTP request at the new
+      location; this additional trip across the network can
+      delay the loading of the resource by hundreds of
+      milliseconds; Lighthouse flags pages that have multiple
+      redirects, and a page fails the classic audit when it has
+      2 or more; the fix is to point links to the flagged
+      resources' current locations, and it is especially
+      important to avoid redirects in resources required for
+      the critical rendering path; sites using redirects to
+      divert mobile users to a mobile version should consider
+      redesigning to use responsive design. Also checked the
+      same day, from current PageSpeed guidance: newer
+      Lighthouse versions fold this check into the 'Document
+      request latency' insight, which flags the page when its
+      request was redirected even once. No statistics are cited:
+      how long your chain costs depends on how many hops it has
+      and on your customers' connections, not on an average of
+      other sites. The fix order is our analysis.</p>
+      <p>Related reading: the chart that shows every request
+      your page makes, hop by hop, in
+      <a href="how-do-i-read-the-waterfall-chart-on-my-speed-test.html">how
+      to read the waterfall chart on your speed test</a>; the
+      wait once the final server is actually reached, in
+      <a href="what-does-reduce-initial-server-response-time-mean-on-my-speed-test.html">what
+      'reduce initial server response time' means</a>; the
+      moment the main content finally appears after all the
+      waiting, in
+      <a href="what-does-largest-contentful-paint-mean-on-my-speed-test.html">what
+      largest contentful paint means</a>; and the wider question
+      of which warnings deserve your worry, in
+      <a href="should-my-website-speed-test-score-worry-me.html">whether
+      your website speed test score should worry you</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>Our free speed check measures your page the plain way - how long the page code takes to arrive and how heavy it is - and grades it in plain English. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Stylesheet weight is one part of a healthy setup - the full Site Health Watch audit checks your website speed, security, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+avoid+multiple+page+redirects+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
