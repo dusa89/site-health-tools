@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a Customer See Another Customer's Order by Changing a Number in the Web Address?</title>
+<meta name="description" content="If your website checks that a customer is signed in but never checks that the order, invoice or file they asked for is theirs, changing one number in the web address can hand them another customer's record. That flaw is called IDOR, part of broken access control. How it works, why hard-to-guess numbers do not fix it, and the server-side check that does.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>Can a Customer See Another Customer's Order by Changing a Number in the Web Address?</h1>
+    <p class="lede">Signing in proves who a customer is. It does not prove the order in front of them is theirs. If your website never checks ownership, changing one number in the web address - 1042 to 1043 - can hand one customer another customer's invoice. Here is how that flaw works, and the check that stops it.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-20 against
+      the OWASP Foundation's page on Insecure Direct
+      Object Reference and its IDOR Prevention Cheat
+      Sheet - not promises about your website. The fix
+      order is our analysis.</p>
+      <h2>The short answer</h2>
+      <p>On many websites, every order, invoice, booking
+      and uploaded file has a number. That number often
+      sits right in the web address: an invoice page
+      ending in 1042, or an order link carrying
+      order_id=7001. Signing in proves who a visitor is.
+      It does not, by itself, prove that invoice 1042
+      belongs to them. A careful website checks both
+      things on every request: this person is signed in,
+      and this record is theirs to see. A careless one
+      checks only the first. Then any signed-in customer
+      who changes 1042 to 1043 in the address gets the
+      next customer's invoice - name, address, what they
+      bought, what they paid. Security testers call this
+      flaw IDOR, short for Insecure Direct Object
+      Reference, and OWASP, the open group that tracks
+      the most critical web risks, classifies it under
+      Broken Access Control, category A01 in its Top 10
+      for 2025. No password is cracked and nothing is
+      broken into. The site simply hands over a record
+      without asking whether the person asking owns it.</p>
+      <h2>The 3 ingredients the flaw needs</h2>
+      <p>OWASP's prevention guide names 3 ingredients,
+      and all 3 have to be present. First, an object:
+      an account, a document, a support ticket, an
+      order, a transaction - anything worth seeing.
+      Second, a reference to that object that a visitor
+      can see and change: an ID number, an account
+      number, a file name, a token or a short name in
+      the address. Third, and this is the one that
+      matters, a missing check: the site never verifies,
+      on its own server, that this signed-in person is
+      allowed to open this specific object. Remove the
+      third ingredient and the other 2 are harmless -
+      customers can see their own order numbers all day
+      and change them to anything they like, and every
+      change is refused. That is why the number in the
+      address is not the bug. The missing ownership
+      check is the bug.</p>
+      <h2>Where the changeable number hides</h2>
+      <p>The address bar is only the most visible place.
+      OWASP lists the same reference in the path of an
+      address, in the part after a question mark, in the
+      data a form sends (including fields the customer
+      never sees on screen), and in file downloads - a
+      link naming one customer's statement PDF can be
+      retyped to name another's. A customer area, a
+      booking system, a quote portal and a file-sharing
+      page can each carry the flaw in a different place,
+      which is why a quick look at one page proves
+      nothing about the rest. The flaw also runs the
+      other way: a reference that only lets a stranger
+      read a record is bad, and the same missing check
+      on a change or delete action is worse, because
+      then another customer's details can be altered,
+      not just viewed.</p>
+      <h2>Why hard-to-guess numbers do not fix it</h2>
+      <p>The first fix most people reach for is making
+      the numbers long and random, so nobody can guess
+      the next one. OWASP is clear that this helps only
+      as a second layer, never as the fix. A random
+      reference still reaches real customers in addresses
+      they copy, forward, bookmark and share; it can
+      appear in emails, in browser history and in links
+      sent to support. Anyone who obtains that one link
+      should still be refused if the record is not
+      theirs - and with only random numbers standing
+      guard, they are not refused. Sequential numbers
+      do make trying neighbours trivially easy and can
+      even reveal how many orders a business has taken,
+      so replacing them is worth doing. But a site that
+      swaps the numbers and skips the ownership check
+      has hidden the door, not locked it.</p>
+      <h2>The fix that actually works</h2>
+      <p>The real fix is a rule enforced on the server -
+      the website's own computer, not the customer's
+      browser - on every single request that touches a
+      record: before showing, changing, deleting or
+      exporting an object, confirm that the signed-in
+      account owns it or is otherwise allowed to use it,
+      and refuse when it does not. OWASP's testing
+      advice is equally plain: create more than 1 test
+      account, put a real order or file under each, then
+      sign in as the first and try to open the second
+      account's record by changing the reference - in
+      the address, in a form and in a download link.
+      Every attempt should be denied, for reading and
+      for changing alike. That 2-account test is the
+      whole audit for this flaw, and it can be repeated
+      after any rebuild, plugin change or new customer
+      portal is added, because new features are where
+      the check most often gets forgotten.</p>
+      <h2>The sentence to hand whoever runs your website</h2>
+      <p>You do not need to test this yourself - you need
+      the right sentence: 'For every page, download and
+      form that opens a customer record by a number or
+      name, show me where the server checks that the
+      signed-in customer owns that record - and show me
+      a test with 2 accounts where each one is refused
+      the other's orders, files and details.' A good
+      answer names the check and shows the refused test.
+      An answer that says the numbers are too long to
+      guess, or that customers would never try changing
+      them, is describing the hiding place, not the lock
+      - and this flaw is OWASP's number 1 category
+      precisely because trying it takes seconds.</p>
+      <p>Sources for the facts above, checked 2026-12-20:
+      OWASP Foundation, 'Insecure Direct Object
+      Reference (IDOR)' - IDOR occurs when an application
+      exposes internal object references such as database
+      keys, file names or record IDs and fails to verify
+      that the requesting user is authorized to access
+      the referenced object; examples include changing
+      /invoices/1042 to /invoices/1043 and changing an
+      order_id value to the next number; IDOR is
+      classified under Broken Access Control (A01:2025)
+      in the OWASP Top 10. OWASP Cheat Sheet Series,
+      'Insecure Direct Object Reference Prevention' - an
+      IDOR has 3 ingredients: an object, a reference to
+      it (an ID, UUID, account number, token or slug),
+      and a missing object-level authorization check;
+      prevention is to enforce server-side authorization
+      checks on every request for the specific object,
+      to verify access controls using multiple user
+      accounts across read, create, update, delete and
+      export actions, and to treat complex identifiers
+      as defense in depth only, because access control
+      remains crucial even with unguessable identifiers.
+      No statistics are cited: whether your site checks
+      ownership is a fact about your own website, not an
+      average of other businesses. The fix order and the
+      hand-over sentence are our analysis.</p>
+      <p>Related reading: the forged request that rides
+      a real sign-in, in <a href="what-is-cross-site-request-forgery-and-can-a-link-make-a-signed-in-customer-do-something-they-did-not-choose.html">what
+      cross-site request forgery is</a>; the invisible
+      page laid over yours, in
+      <a href="what-is-clickjacking-and-can-someone-put-an-invisible-page-over-mine.html">what
+      clickjacking is</a>; the code a visitor can slip
+      into your pages, in
+      <a href="what-is-cross-site-scripting-and-can-it-steal-from-my-customers.html">what
+      cross-site scripting is</a>; and the missing
+      headers warning, in
+      <a href="my-security-check-says-missing-security-headers-what-does-that-mean.html">what
+      missing security headers mean</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+can+a+customer+see+another+customers+order+by+changing+a+number+in+the+web+address+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
