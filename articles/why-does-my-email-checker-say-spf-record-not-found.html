@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Does My Email Checker Say 'SPF Record Not Found'?</title>
+<meta name="description" content="SPF is one short public list, kept in your domain's records, naming every service allowed to send email for your business. 'Record not found' means that list was never published - or was published under the wrong name - so a receiving server has nothing to check your mail against. What the result 'none' really means, how it differs from a broken record, the 4 places a real record hides, and how to publish one safely.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>Why Does My Email Checker Say 'SPF Record Not Found'?</h1>
+    <p class="lede">Your checker looked in your domain's public records for the one line that lists every service allowed to send email for your business - and found no line there. That is not a failed check. It is a check with nothing to check against, and it has 4 common hiding places before it means the list was never written at all.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-20 against
+      RFC 7208, the published SPF standard, and Google's
+      own SPF setup page and Email sender guidelines - not
+      promises about your domain. The fix order is our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>SPF, short for Sender Policy Framework, is a
+      guest list for your email. It is one short line of
+      text kept in your domain's public records, called
+      DNS, and it names every service allowed to send
+      email for your business: your mailbox provider,
+      your newsletter tool, your invoicing software, your
+      website's contact form. When a message arrives
+      claiming to be from your business, the receiving
+      server looks for that list and checks whether the
+      sending service is on it. 'SPF record not found'
+      means the checker looked for the list and there was
+      no list there. In the standard's own wording the
+      result is called none: no SPF record was found at
+      all. That is not a message failing a check. It is
+      the check having nothing to check against, so the
+      receiving server is left to guess about your mail
+      on other evidence - and a stranger sending forged
+      mail in your name faces no published list that says
+      he is not on it.</p>
+      <h2>None is not broken - the 3 results owners mix up</h2>
+      <p>Three different findings get reported in similar
+      words, and they have different fixes, so it is worth
+      keeping them apart. None means no record: nothing
+      starting with the exact opening tag v=spf1 was found
+      at the name that was checked. Permerror means a
+      record was found but cannot be used - the classic
+      causes are 2 SPF records published at the same name,
+      which the standard forbids, or a record that uses
+      more than the allowed 10 address lookups while it is
+      being checked. Fail means a record exists, was read
+      fine, and the sending server is simply not on the
+      list. Only the first of the 3 is fixed by publishing
+      a record. If your checker says not found but a record
+      was published at some point, do not publish a second
+      one on top of wherever the first is hiding: finding
+      the first one is the job, because the moment a
+      checker can see both, your result changes from none
+      to permerror and the record stops working entirely.</p>
+      <h2>The 4 places a real record hides</h2>
+      <p>Most 'not found' results on a domain that has sent
+      email for years are not a missing record but a record
+      in the wrong place, and the standard explains each
+      hiding place. First, the wrong name: SPF is checked
+      against the domain in the message's Return-Path, the
+      envelope address the mail was actually sent from,
+      which is not always the address your customer sees -
+      a newsletter or billing service may send from a
+      subdomain, and a subdomain does not inherit the main
+      domain's record, so the list has to exist at the name
+      that actually sends. Second, a spelling that quietly
+      disqualifies it: the record must begin with exactly
+      v=spf1, and the standard says a record whose version
+      tag differs is discarded - a record that starts
+      v=spf or v=spf10 reads to a checker as no record at
+      all. Third, the wrong record type: SPF is published
+      as a DNS TXT record only; an old record left in the
+      discontinued SPF record type is not read. Fourth, a
+      move that left it behind: changing your domain host,
+      your DNS provider or your website can leave the
+      record sitting in the old provider's panel while the
+      live records point somewhere new. Each of these is a
+      5-minute look before anyone writes anything new.</p>
+      <h2>What a missing list costs you now</h2>
+      <p>A missing SPF record rarely stops all your mail at
+      once, which is exactly why it survives for years: most
+      messages still arrive, carried by other signals. What
+      it removes is proof. Since 1 February 2024, Google's
+      Email sender guidelines have required every sender to
+      Gmail accounts to set up SPF or DKIM, and senders of
+      about 5,000 or more messages a day to Gmail accounts
+      must have SPF and DKIM plus a DMARC record. Without
+      SPF, your mail leans entirely on DKIM, the signature
+      check, and a service that sends for you without
+      signing properly leaves your message with no passing
+      identity check at all. And the DMARC instruction that
+      tells servers what to do with forged mail in your
+      name can pass on SPF alignment only when an SPF record
+      exists to align. In plain terms: the list is 1 line of
+      text, it costs nothing, and while it is missing every
+      receiving server is grading your email with 1 of its
+      main answer sheets blank.</p>
+      <h2>How to publish one - safely, in order</h2>
+      <p>Google's own setup page puts the step everyone skips
+      first: identify all your email senders before writing
+      anything. List every service that sends email as your
+      business - mailbox, newsletter tool, invoicing,
+      booking confirmations, the website contact form - because
+      the record has to name them all, and a sender left off
+      the list is a sender whose real mail can now fail. Then
+      publish exactly 1 TXT record, at the domain host where
+      your DNS lives, with the host set to @ for the main
+      domain (or the subdomain's own name, if that is the name
+      that sends). If Google Workspace is your only sender,
+      the record Google gives is: v=spf1
+      include:_spf.google.com ~all. Each extra service adds
+      its own include: term inside that same single record -
+      never a second record. Google recommends ending with
+      ~all, which tells receivers to treat unlisted senders
+      as probably unauthorised rather than refusing them
+      outright, the safer setting while you confirm every
+      sender is listed. Keep the total address lookups the
+      record triggers at 10 or under. Then wait: Google warns
+      SPF can take up to 48 hours to start working, so a
+      retest 10 minutes later that still says not found is
+      usually the change still spreading, not a failed fix.</p>
+      <h2>The sentence to hand whoever runs your domain</h2>
+      <p>You do not need to touch DNS yourself for this to get
+      fixed - you need the right sentence: 'Check the TXT
+      records at my domain and at any subdomain we send from,
+      and tell me whether a record beginning exactly v=spf1
+      exists at each one. If none exists, publish one single
+      SPF record listing every service that sends for us, and
+      merge - never add a second record beside one you find.'
+      A good answer comes back as the record itself, shown to
+      you, plus a passing retest after the change has had time
+      to spread. An answer that adds a fresh record without
+      first reporting what was already there is how domains
+      end up with 2 records and a permerror.</p>
+      <p>Sources for the facts above, checked 2026-12-20:
+      RFC 7208 (Sender Policy Framework) - SPF records are
+      published as DNS TXT records only (section 3.1); a
+      domain must not have multiple records that would cause
+      a check to select more than one (section 3.2); the
+      record must begin with exactly v=spf1 and a record with
+      a different version tag is discarded (section 4.5); the
+      result none means no SPF record was found (section
+      2.6.1), while more than one record is a permerror
+      (section 4.5); evaluation is limited to 10 DNS lookups
+      (section 4.6.4). Google Workspace Admin Help, 'Set up
+      SPF' - step 1 is to identify all email senders; for
+      Google Workspace only, the record is v=spf1
+      include:_spf.google.com ~all; enter @ as the host for
+      the root domain; Google recommends ~all; SPF can take
+      up to 48 hours to start working. Google, 'Email sender
+      guidelines' - since 1 February 2024, senders to Gmail
+      accounts need SPF or DKIM, and bulk senders (about
+      5,000 messages a day or more) need SPF, DKIM and a
+      DMARC record. No statistics are cited: whether your
+      domain has an SPF record is a fact about your own DNS,
+      not an average of other businesses. The fix order and
+      the hand-over sentence are our analysis.</p>
+      <p>Related reading: the record that exists but breaks
+      by growing, in <a href="why-does-my-email-checker-say-spf-permerror-too-many-dns-lookups.html">why
+      your checker says SPF PermError: too many DNS
+      lookups</a>; the missing signature key, in
+      <a href="why-does-my-email-checker-say-dkim-record-not-found.html">why
+      your checker says DKIM record not found</a>; the
+      missing instruction that sits on top of both, in
+      <a href="why-does-my-email-checker-say-dmarc-record-not-found.html">why
+      your checker says DMARC record not found</a>; and the
+      general puzzle when all 3 seem set up, in
+      <a href="i-set-up-spf-dkim-and-dmarc-why-does-the-checker-still-say-fail.html">why
+      the checker still says fail after SPF, DKIM and DMARC
+      are set up</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+why+does+my+email+checker+say+spf+record+not+found+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
