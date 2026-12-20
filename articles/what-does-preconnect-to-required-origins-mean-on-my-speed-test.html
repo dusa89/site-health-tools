@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Preconnect to Required Origins' Mean on My Speed Test?</title>
+<meta name="description" content="Preconnect to required origins means your page waits until a file from another server - a font host, a booking tool, a video host - is actually needed before it even starts the handshake with that server. A one-line hint starts that handshake early, while the page is still loading, so the file itself is not stuck behind introductions. What the handshake involves, when the hint helps, when it is wasted, and the sentence to hand whoever runs your site.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Preconnect to Required Origins' Mean on My Speed Test?</h1>
+    <p class="lede">Before your browser can fetch a font, a booking tool or a video from another server, it has to look up that server, open a connection and agree the encryption - mostly waiting. If that handshake only starts when the file is finally needed, the file arrives late for no good reason. That is the line this speed-test warning names.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-19 against
+      the Chrome for Developers Lighthouse page
+      'Preconnect to required origins' - not promises
+      about your website. The fix order is our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>Your website does not live on one server. The
+      page itself comes from your host, but the font may
+      come from a font service, the booking button from
+      a booking company, the video from a video host,
+      and the map from a map provider. Each of those
+      other servers is called an origin. Before your
+      customer's browser can download anything from an
+      origin, it has to set up a connection to it: look
+      up the server's address, open the connection, and,
+      on a secure site, agree the encryption. Chrome's
+      own wording is that establishing a connection can
+      involve address lookups, redirects and several
+      round trips to the final server, and that most of
+      that time is spent waiting, not moving data. The
+      problem this line on your speed test names is
+      timing: on many pages the browser only starts that
+      setup at the moment the file is finally needed, so
+      a font or tool that should appear right away sits
+      behind introductions that could have happened
+      while the page was still loading. Preconnect is
+      the hint that starts the introductions early.</p>
+      <h2>What the hint actually does</h2>
+      <p>A preconnect hint is one short line placed in
+      the page, naming an origin the page is about to
+      need. Chrome describes it plainly: the hint
+      informs the browser that your page intends to
+      establish a connection to another origin, and that
+      you would like the process to start as soon as
+      possible. The browser then does the address lookup
+      and the connection setup in the background, ahead
+      of time. When the real file is requested a moment
+      later, the connection is already open and the file
+      can start moving at once. Notice what the hint
+      does not do: it does not download the file. It
+      opens the door early; the file still walks through
+      it only when the page asks. That is why the hint
+      fits the case Chrome names first for it: you know
+      where a file will come from, but not yet exactly
+      what will be fetched - a font service that picks
+      the exact font file only after it sees the
+      customer's device is the everyday example.</p>
+      <h2>Why the saving is real but small and specific</h2>
+      <p>This fix does not make any file smaller or any
+      server faster. It removes one stretch of pure
+      waiting, and only for origins the page genuinely
+      needs early. That is why your speed test lists
+      specific origins under this heading instead of
+      naming the fix in general: those are the outside
+      servers on your page's critical path, the ones
+      whose files hold up the first screen a customer
+      sees. An origin that only matters after a click, a
+      scroll or a consent choice gains nothing from an
+      early handshake, because the waiting would have
+      finished long before the file was needed anyway.
+      Read the line on your report as a short, exact
+      list: these named servers, start their handshakes
+      early, and no others.</p>
+      <h2>The 10-second catch, and why more hints can hurt</h2>
+      <p>Chrome adds a warning that owners rarely hear.
+      A preconnect hint is cheap, but it can still take
+      valuable processor time, particularly on secure
+      connections - and if the connection is not used
+      within 10 seconds, the browser closes it, wasting
+      all of that early connection work. So a page that
+      preconnects to every outside service it touches,
+      just in case, can end up paying for handshakes
+      that get thrown away, on the customer's phone,
+      while the files that matter wait their turn. The
+      rule that follows is short: preconnect only to
+      the few origins your speed test names, the ones
+      the first screen truly needs, and leave the rest
+      alone. A lighter cousin exists for the maybes:
+      a dns-prefetch hint handles only the address
+      lookup step, costs almost nothing, and has wider
+      browser support, so it can serve as a fallback for
+      origins a page might use later rather than will
+      use at once.</p>
+      <h2>Preconnect or preload - the difference in one breath</h2>
+      <p>Owners often meet this hint next to its bigger
+      sibling, preload, and the two get confused.
+      Preload tells the browser to fetch one exact file
+      early - this font file, this main image - because
+      the page will certainly need it and would
+      otherwise discover it late. Chrome's guidance is
+      that, in general, preload is the more
+      comprehensive tweak, and preconnect belongs in
+      the tool belt for the edge cases preload cannot
+      cover: when you know the server but not the exact
+      file, and for streaming media, where the file is
+      really a continuing feed. If your web person
+      answers this speed-test line by preloading
+      everything, that is the wrong tool wearing the
+      right intention - heavy files fetched early
+      whether or not they were needed. The named fix is
+      the light one: early handshakes to named origins,
+      exact-file preloads only where the file is known
+      and certain.</p>
+      <h2>The sentence to hand whoever runs your site</h2>
+      <p>You cannot add this hint from a settings screen
+      on most sites - it is a one-line change in the
+      page's code or theme, which is exactly why it
+      belongs in a sentence you can hand over word for
+      word: 'Add a preconnect hint for each origin my
+      speed test lists under preconnect to required
+      origins, only those origins, and use dns-prefetch
+      for any outside service the page only uses
+      later.' Then ask for the retest. The line should
+      clear from the report, and nothing on the page
+      should look or behave any differently - this fix
+      is invisible when it works, which is the point.
+      If the line stays, the usual reasons are that the
+      hint was added for a slightly different address
+      than the one the file really comes from, or that
+      it was placed where the browser reads it too late
+      to help. Both are findable in one follow-up look
+      at the same report.</p>
+      <p>Sources for the facts above, checked 2026-12-19:
+      Chrome for Developers, 'Preconnect to required
+      origins' (Lighthouse) - the Opportunities section
+      of a Lighthouse report lists all key requests that
+      are not yet prioritizing fetch requests with
+      preconnect; consider adding preconnect or
+      dns-prefetch resource hints to establish early
+      connections to important third-party origins;
+      preconnect informs the browser that the page
+      intends to establish a connection to another
+      origin and that the process should start as soon
+      as possible; establishing connections often
+      involves significant time on slow networks,
+      particularly for secure connections, as it may
+      involve DNS lookups, redirects and several round
+      trips to the final server; most of the time in
+      establishing a connection is spent waiting rather
+      than exchanging data; while preconnect is cheap,
+      it can take valuable CPU time, particularly on
+      secure connections, and this is especially bad if
+      the connection is not used within 10 seconds, as
+      the browser closes it, wasting the early work; in
+      general, use preload as the more comprehensive
+      performance tweak, keeping preconnect for edge
+      cases such as knowing where from but not what you
+      are fetching, and streaming media; dns-prefetch
+      handles the DNS lookup only and has wider browser
+      support, so it may serve as a fallback. No
+      statistics are cited: which origins your page
+      should greet early is a fact about your page's
+      own requests, not an average of other sites. The
+      fix order and the hand-over sentence are our
+      analysis.</p>
+      <p>Related reading: the font version of late
+      discovery, in <a href="what-does-ensure-text-remains-visible-during-webfont-load-mean-on-my-speed-test.html">what
+      'ensure text remains visible during webfont load'
+      means</a>; the outside code that arrives from
+      those other origins, in
+      <a href="what-does-reduce-the-impact-of-third-party-code-mean-on-my-speed-test.html">what
+      'reduce the impact of third-party code' means</a>;
+      the files that block the first paint while they
+      load, in <a href="what-does-eliminate-render-blocking-resources-mean-on-my-speed-test.html">what
+      'eliminate render-blocking resources' means</a>;
+      and the main image whose timing sets the score
+      customers feel, in
+      <a href="what-does-largest-contentful-paint-mean-on-my-speed-test.html">what
+      largest contentful paint means</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>Our free speed check measures your page the plain way - how long the page code takes to arrive and how heavy it is - and grades it in plain English. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Stylesheet weight is one part of a healthy setup - the full Site Health Watch audit checks your website speed, security, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+preconnect+to+required+origins+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
