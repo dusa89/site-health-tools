@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Avoid an Excessive DOM Size' Mean on My Speed Test?</title>
+<meta name="description" content="Your speed test counted the building blocks on your page and found too many of them. Every element - each box, button, menu item and hidden panel - is 1 block the browser has to build, style and keep track of. What the count means, the roughly 800 and 1,400 lines Google's test draws, where the extra blocks usually hide on a small business site, and how to cut them without cutting content.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Avoid an Excessive DOM Size' Mean on My Speed Test?</h1>
+    <p class="lede">Your speed test counted every building block on your page - each box, button, menu item and hidden panel - and found more than a browser can handle cheaply. The page may look simple. Underneath, it may be built from thousands of pieces, and every visitor's phone pays to assemble all of them on every tap.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-20 against
+      Chrome for Developers' Lighthouse guide to this
+      diagnostic and web.dev's guide to DOM size and
+      interactivity - not promises about your site. Where
+      the extra elements usually hide, and the fix order,
+      are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>DOM is short for Document Object Model, which is
+      the browser's own name for the tree of elements it
+      builds from your page: every heading, paragraph,
+      image, button, menu item and box is 1 element, and
+      the boxes inside boxes are its branches. When your
+      speed test says 'avoid an excessive DOM size,' it
+      has counted those elements and found more than a
+      browser can handle cheaply. Google's Lighthouse
+      test reports 3 numbers for this diagnostic: the
+      total elements on the page, the maximum depth (how
+      many layers of boxes inside boxes the deepest branch
+      reaches), and the maximum child elements (the most
+      elements sitting under any 1 parent). It warns when
+      the page body holds more than about 800 elements
+      and treats more than about 1,400 as an error. The
+      page itself may look simple. The count is about
+      what the browser has to build, not about what the
+      visitor sees.</p>
+      <h2>Why a big count slows the page down</h2>
+      <p>Every element is work, 3 times over. First, the
+      browser has to work out the style of each one -
+      its size, colour, spacing and position - and the
+      Chrome guide warns that a large DOM tree combined
+      with complicated style rules can severely slow down
+      rendering, because changing 1 element can force the
+      browser to recheck many others. Second, more
+      elements mean more memory on the visitor's phone
+      just to hold the page. Third, and most felt by
+      customers: when someone taps a button, opens a menu
+      or types in a form, the browser may have to lay the
+      page out again, and web.dev's guide is explicit
+      that expensive layout work directly worsens
+      Interaction to Next Paint, the measurement of how
+      quickly the page answers a tap. A page can download
+      fast and still feel sticky and unresponsive because
+      its element tree is enormous. That is why this
+      diagnostic sits in the speed report even though it
+      is not about file sizes at all.</p>
+      <h2>Where the extra elements hide on a small
+      business site</h2>
+      <p>This part is our analysis, from the pattern of
+      pages this diagnostic flags. The usual sources:
+      page builders that wrap every block in several
+      layers of container boxes, so 1 visible section may
+      be 6 or 7 nested elements deep; menus that carry
+      every page, sub-page and dropdown item on every
+      screen, including a full second copy built for
+      mobile; long lists shown in full - every product,
+      review, testimonial or gallery photo on 1 page, each
+      one a cluster of elements; hidden panels the visitor
+      never opens, such as every tab's contents and every
+      accordion answer loaded up front; and leftovers -
+      commented-out sections, old banners and duplicate
+      widgets that no longer show but still ship in the
+      page. None of these is a design crime on its own.
+      They add up silently, because nothing about the
+      visible page announces that it is built from 2,000
+      pieces.</p>
+      <h2>How to bring the count down</h2>
+      <p>The Chrome guide's own advice is plain: create
+      elements only when they are needed, and destroy
+      them when they are no longer needed. In owner terms,
+      the order we recommend: first, cut what never shows -
+      delete leftover sections and duplicate widgets
+      outright rather than hiding them. Second, shorten
+      long lists: show the first set of products or
+      reviews with a way to load more, instead of the
+      whole catalogue on 1 page; the guide names the
+      developer version of this (loading list items as
+      the visitor scrolls) for very long lists. Third,
+      flatten the nesting: a builder section wrapped in
+      7 boxes can usually be rebuilt in 2 or 3 with the
+      same look, and depth is 1 of the 3 numbers the test
+      reports. Fourth, load closed panels on demand, so a
+      tab's contents are built when the visitor opens the
+      tab, not before. Then re-run the test on the same
+      page and compare all 3 numbers, not just the total:
+      a page that drops from 1,900 elements to 900 with
+      shallower nesting has genuinely changed how much
+      work every tap causes.</p>
+      <h2>What this diagnostic cannot tell you</h2>
+      <p>The thresholds are the test's own lines, not a
+      law of physics: about 800 is a warning and about
+      1,400 an error, and a page slightly under the line
+      with heavy scripts can still feel slower than a
+      page slightly over it that never changes after
+      loading. The count also says nothing about which
+      elements are the expensive ones - that takes the
+      deeper interaction testing the full audit runs.
+      Treat the number as a smoke alarm for bloat: if
+      your page is far over the line, there is almost
+      certainly material on it that nobody sees and
+      everybody's phone is paying to carry.</p>
+      <h2>The sentence to hand whoever runs your site</h2>
+      <p>'Run the speed test on our homepage and tell me
+      the 3 DOM numbers: total elements, maximum depth
+      and maximum children. If the total is over about
+      1,400, show me where the elements are coming from -
+      builder wrappers, menus, lists or hidden panels -
+      and what you will remove or load on demand to get
+      under it.' A good answer names the biggest source
+      and a smaller count after the fix. An answer that
+      only says 'the site looks fine' has not looked at
+      the thing the test measured.</p>
+      <p>Sources for the facts above, checked 2026-12-20:
+      Chrome for Developers, Lighthouse 'Avoid an
+      excessive DOM size' - Lighthouse reports the total
+      DOM elements, the maximum DOM depth and the maximum
+      child elements; it warns when the body element has
+      more than about 800 nodes and errors above about
+      1,400; a large DOM tree with complicated style rules
+      can severely slow rendering; the recommended
+      approach is to create DOM nodes only when needed
+      and destroy them when no longer needed, and to
+      paginate or virtualize very long lists. web.dev,
+      'How large DOM sizes affect interactivity' - large
+      DOMs raise network, memory and style-calculation
+      costs, and expensive layout work affects
+      Interaction to Next Paint. No other statistics are
+      cited. The list of where bloat hides on small
+      business pages, the fix order and the hand-over
+      sentence are our analysis.</p>
+      <p>Related reading: the work those elements cause
+      on the browser's main thread, in <a href="what-does-minimize-main-thread-work-mean-on-my-speed-test.html">what
+      'minimize main-thread work' means</a>; the code
+      your page downloads but never uses, in
+      <a href="what-does-reduce-unused-javascript-mean-on-my-speed-test.html">what
+      'reduce unused JavaScript' means</a>; the long
+      tasks that freeze the page, in
+      <a href="what-does-avoid-long-main-thread-tasks-mean-on-my-speed-test.html">what
+      'avoid long main-thread tasks' means</a>; and the
+      tap-response measurement itself, in
+      <a href="what-does-interaction-to-next-paint-mean-on-my-speed-test.html">what
+      Interaction to Next Paint means</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>Our free speed check measures your page the plain way - how long the page code takes to arrive and how heavy it is - and grades it in plain English. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Stylesheet weight is one part of a healthy setup - the full Site Health Watch audit checks your website speed, security, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+avoid+an+excessive+dom+size+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
