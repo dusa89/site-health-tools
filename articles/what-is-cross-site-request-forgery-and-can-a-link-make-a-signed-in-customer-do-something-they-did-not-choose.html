@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is Cross-Site Request Forgery - and Can a Link Make a Signed-In Customer Do Something They Did Not Choose?</title>
+<meta name="description" content="Cross-site request forgery means a malicious page tricks a signed-in visitor's browser into sending a real change request to your site - change an email, place an order, alter a setting - and your site accepts it because the browser attached the visitor's sign-in automatically. The attacker never sees the reply and never learns a password. What the trick needs, what stops it, and the questions to ask whoever runs your site.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is Cross-Site Request Forgery - and Can a Link Make a Signed-In Customer Do Something They Did Not Choose?</h1>
+    <p class="lede">A signed-in customer's browser attaches their sign-in to every request it sends your site - including a forged one hidden on a malicious page. That is cross-site request forgery: a real change, sent by a real browser, that the customer never chose. Here is what the trick needs, and the secret token that stops it.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-19 against
+      the OWASP Cross-Site Request Forgery Prevention
+      Cheat Sheet - not promises about your website.
+      The fix order is our analysis.</p>
+      <h2>The short answer</h2>
+      <p>When a customer signs in to your website, their
+      browser keeps a small proof of that sign-in, called
+      a session cookie, and attaches it automatically to
+      every request it sends to your site. That is why
+      they do not have to type a password on every page.
+      Cross-site request forgery, usually shortened to
+      CSRF, abuses that helpful habit. The customer,
+      still signed in to your site in one tab, opens a
+      malicious page in another - a page from a link, an
+      email, a blog or a message. Hidden on that page is
+      an instruction that makes their browser send a
+      request to your site: change the account email,
+      update a setting, place an order, submit a form.
+      The browser attaches the sign-in cookie, exactly as
+      it would for a real click on your own page, so your
+      site sees a request from a signed-in customer and
+      obeys it. The customer never chose that action,
+      never saw it happen, and your site was never broken
+      into. It was handed a forged instruction wearing a
+      genuine sign-in.</p>
+      <h2>What the attacker gets - and what they never get</h2>
+      <p>The forged request can only do what that
+      customer was already allowed to do, and only while
+      they are signed in. A signed-out visitor hands the
+      attacker nothing, because there is no sign-in for
+      the browser to attach. The attacker also cannot
+      read the answer. Browser rules keep the malicious
+      page blind to what your site sends back, so no
+      password, order detail or customer record travels
+      to the attacker through this trick. What they get
+      is the change itself: an email address swapped so
+      a later password reset goes to them, a setting
+      weakened, an order or a transfer set in motion.
+      That is a narrower prize than a break-in, and it
+      is still a real one - the most damaging version is
+      aimed at an admin account, where one forged request
+      can change who controls the site.</p>
+      <h2>Why a simple link can be enough</h2>
+      <p>The oldest form of this attack needs nothing
+      more than a picture tag on a malicious page whose
+      address is really a change request on your site.
+      The browser, trying to load the picture, sends the
+      request - with the sign-in attached. That only
+      works when a site lets a viewing request, the GET
+      kind used to fetch pages and images, also change
+      things. OWASP's rule is blunt: never use GET
+      requests for state-changing operations. A page view
+      should never delete, pay, transfer or update
+      anything. Sites that keep changes behind proper
+      form submissions, the POST kind, close this
+      simplest door - but a hidden auto-submitting form
+      on a malicious page can still forge that kind too,
+      which is why the real fix below exists.</p>
+      <h2>The real fix: a secret the other site cannot know</h2>
+      <p>The defence that actually stops CSRF is a
+      random secret called a CSRF token. When your site
+      shows a signed-in customer a form, it hides a
+      fresh, unpredictable token in that form. When the
+      form comes back, the site checks the token before
+      acting: a genuine form from your own page carries
+      it, a forged request from another site cannot,
+      because the other site is not allowed to read your
+      pages and learn the token. OWASP's order is clear.
+      First, use the CSRF protection built into the
+      platform or framework your site already runs on -
+      most modern ones have it, and it only needs to be
+      switched on and not switched off. If there is no
+      built-in protection, tokens go on every
+      state-changing request and are checked on the
+      server: the synchronizer token pattern for sites
+      that keep session state, double submit cookies for
+      stateless ones, and a custom request header for
+      API-driven sites, which a cross-site form cannot
+      add. A token in a web address is not a token - it
+      leaks into browser history and logs, so it belongs
+      in the form or the header, never the link.</p>
+      <h2>The extra layers, and what each one cannot do alone</h2>
+      <p>Alongside the token, the sign-in cookie itself
+      can carry a setting called SameSite. Set to Lax or
+      Strict, it tells the browser not to send the
+      sign-in along with many requests that start from
+      another site, so a forged request may arrive signed
+      out and harmless. OWASP treats SameSite as one
+      layer to add, not the whole defence: it is scoped
+      to the wider domain rather than the exact site, so
+      a request from a sibling subdomain can still count
+      as same-site, and some legitimate sign-in flows
+      need the cookie sent cross-site, which removes the
+      protection. Two more layers earn their place on
+      sensitive actions. Checking the origin headers -
+      the browser's statement of which site started the
+      request - gives the server a second opinion to
+      reject on. And for the actions that matter most,
+      requiring a fresh interaction, such as re-entering
+      a password or confirming on a second step, defeats
+      a forged request completely, because the trick can
+      deliver a request but not a typed answer. One
+      warning sits above all of it in OWASP's own sheet:
+      cross-site scripting can defeat CSRF protections,
+      because a script running on your own page can read
+      the token. The two fixes are partners, not
+      substitutes.</p>
+      <h2>The 3 questions to ask whoever runs your site</h2>
+      <p>You cannot see a CSRF token from the outside -
+      it lives in the forms a signed-in user receives -
+      so this check is 3 questions, and the answers are
+      either plain or they are a finding. First: 'Is the
+      CSRF protection built into our platform switched
+      on for every form and every change request?' Any
+      answer naming a specific setting is a good sign; a
+      shrug is not. Second: 'Does anything on our site
+      change when someone simply opens a link - a GET
+      request?' The answer should be no, every time.
+      Third: 'For changing an admin email, a password or
+      payment details, does the site ask the person to
+      confirm again?' That second step is what limits
+      the damage even if every other layer fails. Hand
+      over the sentence word for word: 'Turn on the
+      built-in CSRF protection, put a checked token on
+      every state-changing request, and make sure no
+      link alone can change anything on the site.' On a
+      modern platform that is configuration, not a
+      rebuild - and it closes a door that a password
+      change never would.</p>
+      <p>Sources for the facts above, checked 2026-12-19:
+      OWASP, 'Cross-Site Request Forgery Prevention
+      Cheat Sheet' - a CSRF attack occurs when a
+      malicious web site, email, blog, instant message
+      or program tricks an authenticated user's web
+      browser into performing an unwanted action on a
+      trusted site; the recommended order is to use a
+      framework's built-in CSRF protection first, and
+      otherwise add CSRF tokens to all state-changing
+      requests and validate them on the backend, using
+      the synchronizer token pattern for stateful
+      software, double submit cookies for stateless
+      software, and custom request headers where an
+      API-driven site cannot use form tags; the SameSite
+      cookie attribute can be used for session cookies
+      as an added layer; origin verification with
+      standard headers and user-interaction protection
+      for highly sensitive operations are further
+      layers; GET requests must not be used for
+      state-changing operations, and any that do must
+      be protected; and XSS can defeat CSRF mitigation
+      techniques, so tokens remain essential for
+      cookie-authenticated applications. No statistics
+      are cited: whether your forms carry a checked
+      token is a fact about your site's setup, not an
+      average of other sites. The fix order and the
+      3 questions are our analysis.</p>
+      <p>Related reading: the attack that runs code in
+      your customer's browser instead of borrowing their
+      sign-in, in <a href="what-is-cross-site-scripting-and-can-it-steal-from-my-customers.html">what
+      cross-site scripting is</a>; the invisible-page
+      trick that borrows a click the same signed-in way,
+      in <a href="what-is-clickjacking-and-can-someone-put-an-invisible-page-over-mine.html">what
+      clickjacking is</a>; the attack that rewrites your
+      database's questions, in
+      <a href="what-is-sql-injection-and-can-it-steal-my-customer-list.html">what
+      SQL injection is</a>; and the header family that
+      carries several of these settings, in
+      <a href="my-security-check-says-missing-security-headers-what-does-that-mean.html">what
+      'missing security headers' actually means</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+cross+site+request+forgery+and+can+a+link+make+a+signed+in+customer+do+something+they+did+not+choose+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
