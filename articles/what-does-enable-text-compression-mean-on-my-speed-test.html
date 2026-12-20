@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Enable Text Compression' Mean on My Speed Test?</title>
+<meta name="description" content="Your page's words, styling and code are plain text, and text squeezes down a lot before it travels. 'Enable text compression' means your server is sending those files at full size instead of sending a compressed copy your visitor's browser unpacks on arrival. What gzip and Brotli are, which files they help, and how to switch compression on.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Enable Text Compression' Mean on My Speed Test?</h1>
+    <p class="lede">Your page's words, styling and code are plain text, and text squeezes down a lot before it travels. This warning means your server is sending those files at full size instead of a compressed copy the browser unpacks on arrival. What gzip and Brotli are, and the 1 line that proves the squeeze is on.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-19 against
+      web.dev, Google's own web performance guidance - not
+      promises about your website. The fix order is our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>Most of what makes up your website is text: the
+      words on the page, the styling instructions that lay
+      them out, and the code that makes buttons and menus
+      work. Text has a useful property - it repeats itself
+      a lot, so it squeezes down well. Compression is the
+      server squeezing those text files before sending
+      them, and the visitor's browser unpacking them on
+      arrival, the way a suitcase shrinks when the air is
+      pressed out of the clothes. The browser starts by
+      telling the server which squeezing methods it can
+      unpack, in a line called Accept-Encoding. If the
+      server compresses, it labels the reply with a line
+      called Content-Encoding naming the method it used:
+      usually br, which is Brotli, or gzip. This warning
+      means that handshake is not happening on your site:
+      your text files are travelling at full size, every
+      visit, and Google's own guidance puts a number on
+      what that wastes - gzip alone can cut the transfer
+      size of text resources by about 70%.</p>
+      <h2>Which files it helps, and which it does not</h2>
+      <p>Compression helps the text family: the page itself,
+      its CSS styling files, its JavaScript code, and data
+      files and simple graphics drawn from text, such as
+      JSON and SVG. Those are the files this warning lists,
+      with the saving available on each. It does not help
+      your photos, videos or music files, and switching it
+      on for them wastes effort: those formats are already
+      compressed as part of how they are made, so there is
+      almost no air left to press out. That split is why
+      the warning can look strange at first glance - a page
+      can carry a heavy photo that this warning never
+      mentions, while flagging a much smaller code file.
+      The warning is not about which file is biggest. It
+      is about which files are travelling unsqueezed when
+      they did not have to.</p>
+      <h2>Why a working website ships with it off</h2>
+      <p>Nobody turns compression off on purpose. It is a
+      server setting, not a page setting, so it lives one
+      level below the website most owners ever see - in
+      the hosting setup, the server software, or the
+      delivery service in front of the site. It ends up
+      off when a site moves to a new host and the setting
+      does not travel with it, when only some file types
+      were switched on and the rest were missed, or when
+      pages are being served from somewhere that bypasses
+      the service that normally compresses them. The site
+      still works perfectly with it off. Nothing looks
+      broken, nothing errors. Customers simply download
+      several times more than they needed to on every
+      visit, on the connections least able to carry it -
+      which is why this warning so often surprises owners:
+      it is a cost with no visible symptom except the
+      waiting itself.</p>
+      <h2>Gzip or Brotli?</h2>
+      <p>They do the same job. Gzip is the older method,
+      supported everywhere, and the one Google's guidance
+      uses for its about 70% figure. Brotli is the newer
+      method and generally squeezes text a little smaller
+      still. In practice you rarely choose between them:
+      you switch compression on at the server or delivery
+      service, it offers Brotli to browsers that can unpack
+      it and gzip to the rest, and every visitor gets the
+      best copy their browser understands. If a setting
+      forces you to pick one, pick Brotli with gzip as the
+      fallback if that option exists, and plain gzip if it
+      does not - a slightly larger squeeze that reaches
+      everyone beats a perfect squeeze that reaches most.
+      What matters is not which name wins. It is that the
+      Content-Encoding line is there at all.</p>
+      <h2>The fix, and how to check it in 2 minutes</h2>
+      <p>Google's own instruction for this warning is short:
+      use the audit to identify the resources that should
+      be compressed, then enable compression by updating
+      the server configuration. Translated for an owner,
+      that is 1 request to whoever runs your hosting:
+      'turn on gzip and Brotli compression for our text
+      files - the page, CSS, JavaScript, JSON and SVG -
+      on every response.' On many hosts it is a single
+      switch in the hosting panel or a line in the server
+      settings; delivery services in front of a site often
+      compress automatically, so a failure there can also
+      mean your pages are bypassing that service. Then
+      verify it yourself instead of taking the confirmation
+      on faith: open your website, open your browser's
+      developer tools, reload the page, click your page in
+      the Network list, and read its response headers.
+      You are looking for 1 line: Content-Encoding,
+      carrying br or gzip. Present means the squeeze is
+      on. Missing means the full-size files are still
+      travelling, whatever the invoice says was done.
+      Check a styling or code file from the same list too -
+      the page being compressed while its files are not is
+      the half-finished version of this fix.</p>
+      <p>Sources for the facts above, checked 2026-12-19:
+      web.dev, 'Fix an overloaded server' - text-based
+      resources should be compressed using gzip or Brotli;
+      gzip can reduce the transfer size of these resources
+      by about 70%; diagnose with the Lighthouse 'Enable
+      text compression' audit, which identifies resources
+      that should be compressed; fix by enabling compression
+      in the server configuration. The Accept-Encoding and
+      Content-Encoding handshake, and the point that image
+      and video formats are already compressed, are the
+      standard mechanics of how the feature works, stated
+      as mechanics. No other statistics are cited: how
+      much you save depends on your own files, which the
+      audit lists one by one. The fix order is our
+      analysis.</p>
+      <p>Related reading: the warning about total download
+      weight, in <a href="what-does-avoid-enormous-network-payloads-mean-on-my-speed-test.html">what
+      'avoid enormous network payloads' means</a>; the code
+      your page downloads but never uses, in
+      <a href="what-does-reduce-unused-javascript-mean-on-my-speed-test.html">what
+      'reduce unused JavaScript' means</a>; the photo format
+      warning, in <a href="what-does-serve-images-in-next-gen-formats-mean-on-my-speed-test.html">what
+      'serve images in next-gen formats' means</a>; and the
+      wider question of which warnings deserve your worry, in
+      <a href="should-my-website-speed-test-score-worry-me.html">whether
+      your website speed test score should worry you</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>Our free speed check measures your page the plain way - how long the page code takes to arrive and how heavy it is - and grades it in plain English. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Stylesheet weight is one part of a healthy setup - the full Site Health Watch audit checks your website speed, security, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+enable+text+compression+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
