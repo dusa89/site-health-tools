@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'DMARC Policy: None' Mean - and Is My Business Email Actually Protected?</title>
+<meta name="description" content="Your DMARC record exists, so the checker passes - but p=none tells mail servers to do nothing with messages that fail in your name. It is a monitoring setting, not protection. What none, quarantine and reject each ask servers to do, why a record at none still sends you reports, and the safe order for turning the setting up without losing your own real mail.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'DMARC Policy: None' Mean - and Is My Business Email Actually Protected?</h1>
+    <p class="lede">Your checker found a DMARC record, so the box looks ticked - but the record's own policy tag says none, which asks mail servers to do nothing at all with messages that fail in your name. You get reports about forged mail. You do not get protection from it, and the fix is a setting, not a rebuild.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-20 against
+      RFC 9989, the current DMARC standard, and Google's
+      own DMARC setup guidance - not promises about your
+      domain. The rollout order is our analysis.</p>
+      <h2>The short answer</h2>
+      <p>DMARC is the instruction, published in your
+      domain's public records, that tells a receiving mail
+      server what to do with a message that claims to be
+      from your business but fails the identity checks.
+      The heart of the record is 1 short tag: p=, short
+      for policy. There are 3 settings. p=reject asks the
+      server to refuse failing mail. p=quarantine asks it
+      to treat failing mail as suspicious, which in
+      practice usually means the spam folder. p=none asks
+      it to do nothing at all. A checker that reports
+      'DMARC policy: none' is telling you the record
+      exists and is set to the third of those: monitoring
+      only. Forged mail in your name that fails the checks
+      is delivered exactly as it would be if you had no
+      DMARC record, because your own published instruction
+      asks for no action. The standard is blunt about it:
+      a p=none policy must not change how a receiver
+      handles mail. So the honest answer to the title is:
+      you are watched, not protected.</p>
+      <h2>What still works at none - the reports</h2>
+      <p>None is not useless, and it was never meant to be
+      a final setting. If your record carries a reporting
+      address (the rua= tag), receiving servers send you
+      aggregate reports at every policy level, none
+      included: which services sent mail using your
+      domain, from which addresses, and whether each
+      stream passed or failed. That is the whole point of
+      starting at none - Google's own DMARC setup guidance
+      recommends beginning there, then moving up as your
+      authentication coverage improves. The reports are
+      how you find every legitimate sender first: the
+      newsletter tool, the invoicing service, the booking
+      system, the website contact form. A domain that sits
+      at none while someone reads the reports is mid-job.
+      A domain that sits at none for years with nobody
+      reading them has a smoke alarm with the sound off:
+      the sensor works, and nothing happens when it
+      triggers.</p>
+      <h2>When the policy even applies - both checks must fail</h2>
+      <p>One detail keeps owners calm in the right places
+      and worried in the right places: the p= setting is
+      only consulted after a message has failed DMARC,
+      and a message fails DMARC only when both of its
+      aligned identity checks fail. If either SPF, the
+      allowed-senders list, passes with a domain that
+      matches the address your customer sees, or DKIM,
+      the cryptographic signature, passes and matches,
+      the message passes DMARC and your policy never comes
+      into it. So turning the policy up does not gamble
+      with all your mail - only with mail where neither
+      check lines up. For your real senders, that should
+      never happen once each one is set up properly. For
+      a stranger forging your domain, neither check can
+      line up, which is exactly the mail you want the
+      policy to act on. That is also why the order matters:
+      enforcement is safe only after the reports show
+      every real sender passing with an aligned check,
+      because a forgotten sender is indistinguishable
+      from a forger at that point.</p>
+      <h2>A request, not a command - the honest limit</h2>
+      <p>Even at reject, DMARC is a published request, not
+      a switch you control on someone else's server. The
+      standard says final handling is always the
+      receiver's own local policy: a server may accept
+      failing mail under p=reject, and may filter mail
+      that passes. In practice the large mailbox providers
+      do act on enforcement policies, so quarantine and
+      reject change real outcomes - but no setting
+      guarantees a forged message can never land, and
+      none guarantees it will. Two more facts worth
+      knowing before you judge your own setup. First, the
+      big providers' bulk-sender minimums are met by any
+      DMARC record, p=none included, so passing a checker
+      or meeting a sender requirement is not evidence of
+      protection. Second, some extras owners ask about,
+      such as getting a brand logo shown beside mail in
+      supporting inboxes (BIMI), require an enforcement
+      policy - quarantine or reject, not none. The gap
+      between 'has DMARC' and 'is protected by DMARC' is
+      exactly this 1 tag.</p>
+      <h2>The safe order for turning it up</h2>
+      <p>First, stay at none on purpose for 1 full business
+      cycle - long enough for the monthly invoice run and
+      the occasional newsletter to appear in the reports,
+      not just a quiet week. Second, fix every legitimate
+      stream the reports show failing: each sender gets a
+      passing, aligned SPF or DKIM result, and any sender
+      nobody recognises gets investigated, not waved
+      through. Third, move to p=quarantine, which sends
+      failing mail to spam rather than refusing it - real
+      mail from a sender you missed is recoverable from a
+      spam folder, while a bounce at reject is final.
+      Fourth, after a clean stretch at quarantine with no
+      real sender failing, move to p=reject. Jumping
+      straight from none to reject in 1 edit is the only
+      genuinely risky path here, because the first mail it
+      refuses may be your own. Creeping for years at none
+      is the other failure: every month there is a month a
+      forger had a free run at your customers with your
+      own record asking servers to stand aside.</p>
+      <h2>The sentence to hand whoever runs your domain</h2>
+      <p>'Show me my DMARC record and tell me which policy
+      it publishes. If it says p=none, show me the last
+      reports and walk me through every sender in them -
+      then move us to quarantine once every real sender
+      passes, and to reject after a clean stretch.' A good
+      answer names the current policy, lists your senders
+      from the reports, and gives a date for each step. An
+      answer that says 'DMARC is set up' without naming
+      the policy has told you the record exists and nothing
+      about whether it protects you.</p>
+      <p>Sources for the facts above, checked 2026-12-20:
+      RFC 9989 (Domain-based Message Authentication,
+      Reporting, and Conformance - the current DMARC
+      standard, which obsoletes RFC 7489) - the p= tag
+      states the domain owner's requested handling for
+      mail that fails DMARC; p=none requests no specific
+      action and must not change receiver handling
+      (section 5.4); p=quarantine marks failing mail as
+      suspicious; p=reject states failing mail is not a
+      valid use of the domain and receivers can refuse it
+      during the SMTP session; final handling is always
+      local policy, so the policy is a request, not a
+      command; a message passes DMARC when either aligned
+      SPF or aligned DKIM passes, so the policy applies
+      only when both fail; aggregate reports are produced
+      at every policy level when a rua address is
+      published. Google Admin Help, 'Set up DMARC' -
+      Google recommends starting at p=none and moving to
+      quarantine or reject as authentication improves.
+      Google, Yahoo and Microsoft bulk-sender requirements
+      are met by a DMARC record at any policy, including
+      none. No statistics are cited: which policy your
+      domain publishes is a fact about your own DNS, not
+      an average of other businesses. The rollout order
+      and the hand-over sentence are our analysis.</p>
+      <p>Related reading: the record that is missing
+      entirely, in <a href="why-does-my-email-checker-say-dmarc-record-not-found.html">why
+      your checker says DMARC record not found</a>; the
+      subtler failure where both checks pass but point at
+      the wrong name, in
+      <a href="what-does-dmarc-alignment-mean-and-why-does-dmarc-fail-when-spf-and-dkim-pass.html">what
+      DMARC alignment means and why DMARC fails when SPF
+      and DKIM pass</a>; the reports themselves, in
+      <a href="i-keep-getting-dmarc-report-emails-what-are-they.html">why
+      you keep getting DMARC report emails</a>; and the
+      general puzzle when all 3 seem set up, in
+      <a href="i-set-up-spf-dkim-and-dmarc-why-does-the-checker-still-say-fail.html">why
+      the checker still says fail after SPF, DKIM and DMARC
+      are set up</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+dmarc+policy+none+mean+and+is+my+business+email+actually+protected+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
