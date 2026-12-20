@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is Directory Traversal - and Can a Stranger Read Files That Are Not Pages on My Website?</title>
+<meta name="description" content="Some pages and downloads on your site open a file by name. If that name can be edited to climb out of its folder with ../ steps, a stranger can ask your server for files that were never pages: configuration files with passwords, source code, system files. How the walk works, why deleting the dots does not stop it, and the fix order that does.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is Directory Traversal - and Can a Stranger Read Files That Are Not Pages on My Website?</h1>
+    <p class="lede">Some pages and downloads on your site open a file by a name that arrives in the address. If that name is not fenced in, 2 dots and a slash - repeated - walk the request up out of its folder and into files that were never pages: your configuration, with its passwords, sitting 1 edited address away from anyone.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-20 against
+      the OWASP Foundation's path traversal reference -
+      not promises about your website. The fix order for
+      your own site is our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Yes, on a site with this flaw, and the files at
+      risk are the ones you would least want read. Many
+      websites open files by name: a download link that
+      serves an invoice, a page that loads a template, a
+      viewer that shows a document. The address carries
+      the name, something like download.php?file=invoice.pdf,
+      and the server opens that file from one fixed folder
+      and sends it back. Directory traversal - also called
+      path traversal, dot-dot-slash, directory climbing or
+      backtracking - is what happens when that name is not
+      fenced in. In every folder system, the 2 dots '..'
+      mean 'go up 1 level.' An attacker edits the name to
+      ../../../../etc/passwd - each ../ climbs 1 folder -
+      until the request walks out of the download folder,
+      out of the website folder, and lands on a file that
+      was never meant to be a page at all. OWASP, the web
+      security standards body, describes the aim exactly:
+      to access files and directories stored outside the
+      web root folder, including application source code,
+      configuration files and critical system files.</p>
+      <h2>What a stranger can actually reach</h2>
+      <p>The classic demonstration target is the system
+      password file, because it sits at a known address on
+      almost every server. The files that matter more to a
+      small business are its own. A configuration file for
+      a site like WordPress holds the database password in
+      plain text. An environment file can hold the keys to
+      the email service, the payment account and the backups.
+      Source code shows an attacker exactly how the rest of
+      the site is built, which turns 1 hole into a map of
+      every other hole. And the same walk works in the other
+      direction on an upload or save feature: a file name
+      that climbs out of its folder can write a file where
+      it does not belong. None of this needs the attacker to
+      log in, guess a password or break encryption. The
+      server itself does the walking, because the server is
+      the one opening the file - it was simply handed a name
+      it should never have accepted.</p>
+      <h2>Why deleting the dots does not fix it</h2>
+      <p>The first fix most people reach for is a filter:
+      find '../' in the name and remove it. OWASP's guidance
+      warns against building the defence that way, and the
+      reason is that the dots have disguises. Web addresses
+      encode characters, so %2e%2e%2f is the same '../'
+      written in code - and if the filter runs before the
+      decoding, it sees harmless-looking text that becomes
+      '../' afterwards. Double encoding hides it 1 layer
+      deeper still. A doubled pattern like ....// collapses
+      back into ../ after a single removal pass. On Windows
+      servers the backslash form ..\ walks the same stairs
+      while a filter watching only for '/' sees nothing.
+      Older systems could even be fooled by a null byte that
+      ended the name early, so the checker and the file
+      system read 2 different names. A filter playing
+      spot-the-dots has to win against every disguise, every
+      time. The attacker has to find 1 disguise the filter
+      missed, once.</p>
+      <h2>The fix order that actually holds</h2>
+      <p>Our recommended order, following OWASP's guidance.
+      First, take the name away from the visitor where you
+      can: the strongest version never accepts a file path
+      from the browser at all - the address carries a number
+      or a short code, and the server looks up which file
+      that code means from its own list. There is nothing to
+      climb with, because the raw path never comes from
+      outside. Second, where a name must be accepted, accept
+      only known-good names: a fixed list of allowed files,
+      matched exactly - validate against the list rather
+      than trying to clean a bad name into a good one.
+      Third, as a backstop, have the server work out the
+      full final address of the file it is about to open and
+      refuse the request unless that address still sits
+      inside the 1 folder the feature is allowed to touch;
+      that check runs after all decoding, on the address the
+      file system will really use. Fourth, shrink what a
+      successful walk could reach: keep configuration and
+      key files outside the folders the website can serve,
+      and run the site with file permissions - or a jailed
+      folder, in OWASP's terms a chroot jail and code access
+      policies - so the website's own account can only read
+      the files it genuinely needs. Each layer assumes the
+      one before it might fail, which is the point.</p>
+      <h2>How to ask your web person the right question</h2>
+      <p>You cannot see this flaw from the front of your
+      site; a page with the hole looks identical to a page
+      without it. So the check is a question, and it has a
+      right-shaped answer. Ask: 'Where on my site does an
+      address, a download or a form decide which file to
+      open - and what stops that name from climbing out of
+      its folder with dot-dot steps?' A good answer names
+      the features that open files, says the visitor supplies
+      a code or a name from a fixed list rather than a path,
+      and describes the final-address check and the file
+      permissions behind it. An answer that says 'we have a
+      filter for that' is the dots filter above, with every
+      disguise still available against it. An answer that
+      says 'nobody would try that on a site our size' has
+      not answered at all: these probes are automated, they
+      are run against small sites in bulk, and the file they
+      want most - your configuration, with its passwords -
+      is the same size on a 5-page site as on a bank's.</p>
+      <p>Sources for the facts above, checked 2026-12-20:
+      OWASP Foundation, 'Path Traversal' - the attack aims
+      to access files and directories stored outside the web
+      root folder; by manipulating variables that reference
+      files with dot-dot-slash (../) sequences and its
+      variations, or by using absolute file paths, it may be
+      possible to access arbitrary files and directories on
+      the file system, including application source code,
+      configuration and critical system files; the attack is
+      also known as dot-dot-slash, directory traversal,
+      directory climbing and backtracking. The same reference
+      lists the encoding variations attackers use (percent
+      encoding such as %2e%2e%2f for ../, double encoding,
+      overlong and backslash forms, and null-byte injection
+      that can make a name end differently for the checker
+      than for the operating system) and gives the defences:
+      prefer working without user input when using file
+      system calls; use indexes rather than actual portions
+      of file names; ensure the user cannot supply all parts
+      of the path; validate input by only accepting known
+      good - do not sanitize the data; normalize input before
+      using file system APIs; and use chrooted jails and code
+      access policies to restrict where files can be obtained
+      or saved to. No statistics are cited: whether your
+      site's file-opening features fence their names in is a
+      fact about your own build, not an average of other
+      businesses. The fix order and the question to ask are
+      our analysis.</p>
+      <p>Related reading: the close cousin where your server
+      is talked into fetching an address for the attacker, in
+      <a href="what-is-server-side-request-forgery-and-can-a-stranger-make-my-server-fetch-an-internal-address.html">what
+      server-side request forgery is</a>; the flaw where
+      changing a number in an address opens another customer's
+      record, in
+      <a href="can-a-customer-see-another-customers-order-by-changing-a-number-in-the-web-address.html">whether
+      a customer can see another customer's order</a>; what
+      uploaded files can do to a site, in
+      <a href="can-customers-uploading-files-to-my-website-get-me-hacked.html">whether
+      customer uploads can get you hacked</a>; and the script
+      injection that steals from visitors in their browser, in
+      <a href="what-is-cross-site-scripting-and-can-it-steal-from-my-customers.html">what
+      cross-site scripting is</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+directory+traversal+and+can+a+stranger+read+files+that+are+not+pages+on+my+website+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
