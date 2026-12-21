@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Doesn't My Logo Show Next to My Emails in Gmail? (BIMI, Explained)</title>
+<meta name="description" content="Some businesses show their logo in a circle beside every email in Gmail, Apple Mail and Yahoo. That is BIMI, and it never switches on by itself: your domain needs DMARC actually enforced, your logo rebuilt in a strict format most design tools cannot export, a certificate proving the logo is yours, and 1 small DNS record. The 4 pieces, in order, and why a perfect setup can still take time to appear.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>Why Doesn't My Logo Show Next to My Emails in Gmail? (BIMI, Explained)</h1>
+    <p class="lede">The logo in the circle beside some businesses' emails is BIMI, and it is not a setting you switch on. It needs 4 pieces in place first: DMARC actually enforced, your logo rebuilt in a strict format, a certificate proving the logo is yours, and 1 small DNS record. Here is each piece and the order that works.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-21 against
+      Google's own BIMI setup guidance for Google
+      Workspace and the BIMI specification itself - not
+      promises about your email. The order to do the
+      work in is our analysis.</p>
+      <h2>The short answer</h2>
+      <p>The logo is called BIMI, short for Brand
+      Indicators for Message Identification. It is not a
+      Gmail setting, a profile picture, or something you
+      upload to your email account. It is a small record
+      in your domain's public settings - the same place
+      your SPF, DKIM and DMARC records live - that tells
+      an inbox where your logo is and where the proof
+      lives that the logo is really yours. When a
+      customer opens your email, a supporting inbox such
+      as Gmail, Apple Mail or Yahoo can look that record
+      up, confirm the message genuinely came from your
+      domain, and draw your logo in the circle beside
+      your name. If any 1 of the 4 pieces below is
+      missing, the inbox quietly shows the plain initial
+      letter instead, and nothing anywhere tells you
+      why. Most small businesses are missing at least 2
+      of the 4.</p>
+      <h2>Piece 1: DMARC that actually enforces</h2>
+      <p>This is where most BIMI projects stop before
+      they start. Your DMARC record - the one that tells
+      inboxes what to do with email that pretends to be
+      you - must be set to enforce: a policy of
+      quarantine or reject, applied to all of your mail.
+      A policy of none, the monitoring setting many
+      businesses were told to start with and never moved
+      past, does not qualify at all, and a subdomain
+      policy of none blocks it too. The reasoning is
+      fair: an inbox will only put your logo next to a
+      message when your own settings say impostor mail
+      should be blocked or junked, because otherwise the
+      logo could end up decorating a scammer's message.
+      Getting to enforcement safely means first knowing
+      every service that sends as your domain - your
+      mailboxes, your invoicing tool, your booking
+      system, your newsletter service - and making sure
+      each one passes its checks, so real mail is not
+      caught when the policy tightens.</p>
+      <h2>Piece 2: your logo, rebuilt in a strict
+      format</h2>
+      <p>The logo file is not the PNG or ordinary SVG on
+      your website. BIMI accepts 1 format only: SVG Tiny
+      PS, a restricted version of SVG built so a logo
+      file can carry nothing but the picture - the file
+      declares version 1.2 and the tiny-ps profile,
+      carries a title naming your brand, and contains no
+      scripts, no animation, no links and no references
+      to outside files. It must be square, with the mark
+      centred on a solid background, because inboxes crop
+      it into a circle or a rounded square, and Google
+      asks for it at 96 by 96 pixels or larger, set as
+      fixed sizes in the file, at 32 KB or smaller,
+      hosted at a public HTTPS address. Here is the part
+      that surprises people: standard design tools do not
+      export this format cleanly, so the file usually
+      needs hand-finishing by someone who knows the
+      rules. A logo that looks perfect and fails the
+      format check displays exactly nowhere.</p>
+      <h2>Piece 3: a certificate proving the logo is
+      yours</h2>
+      <p>Gmail requires 1 more thing the other pieces do
+      not: a mark certificate, a document issued by a
+      certificate authority that ties the logo to your
+      business, hosted as a PEM file at an HTTPS address.
+      It comes in 2 kinds. A Verified Mark Certificate,
+      or VMC, is the full version: your logo must be a
+      registered trademark, and in return Gmail also
+      shows its verified checkmark beside your mail.
+      Registering a trademark is its own project - Google
+      itself notes it can take 6 to 12 months - so this
+      is the slow lane. A Common Mark Certificate, or
+      CMC, covers a logo that is not trademarked but has
+      been in use on your own website, on your own
+      domain, for at least 12 months; the logo shows, but
+      there is no checkmark. Yahoo, for contrast, does
+      not require a certificate at all. Without 1 of the
+      2 certificates, Gmail shows no logo no matter how
+      perfect everything else is - this is the piece most
+      'we set up BIMI and nothing happened' stories are
+      actually about.</p>
+      <h2>Piece 4: the record itself</h2>
+      <p>The record that ties it together is 1 line of
+      text in your domain's DNS settings, a TXT record at
+      the name default._bimi followed by your domain. It
+      opens with v=BIMI1, exactly that, first. Then l=
+      gives the HTTPS address of the logo file, and a=
+      gives the HTTPS address of the certificate file.
+      Two details matter: there must be only 1 such
+      record - publish 2 and inboxes use neither - and
+      both addresses must open publicly, with no login,
+      no block and no redirect maze, because the inbox
+      fetches them on its own schedule, not while you are
+      watching. Of the 4 pieces this is the only quick
+      one, and it only works when the other 3 are already
+      true.</p>
+      <h2>Why a finished setup can still show nothing
+      for a while</h2>
+      <p>BIMI promises eligibility, never display. Each
+      inbox provider decides for itself which senders get
+      the logo treatment, checks records on its own
+      timetable, and caches what it finds, so a correct
+      setup can take time to appear and can appear in 1
+      inbox before another. It also only ever applies to
+      mail that passes DMARC from your own domain: a
+      newsletter sent through a service that sends under
+      its own domain, or mail from a personal address,
+      will never carry your logo. And BIMI does nothing
+      for delivery itself - it is a trust badge on mail
+      that already arrives, not a way into the inbox.
+      Anyone who sells it as a spam-folder fix is selling
+      the wrong thing.</p>
+      <h2>The order to do it in</h2>
+      <p>Our recommended order. First, finish DMARC:
+      inventory every sender on your domain, fix each
+      one's alignment, then step the policy from none to
+      quarantine and on to reject, watching the DMARC
+      reports as you go - this is weeks of careful work,
+      and it protects you whether or not you ever add a
+      logo. Second, decide the certificate route honestly:
+      registered trademark already in hand means VMC;
+      no trademark but a logo your website has carried
+      for a year or more means CMC; neither means the
+      logo waits while the trademark or the clock does
+      its work, and knowing that now beats paying for a
+      setup that cannot display. Third, have the logo
+      rebuilt to the SVG Tiny PS rules and test it at
+      small size - if it is not readable as a tiny circle,
+      simplify the mark before anything is filed.
+      Fourth, host both files over HTTPS and publish the
+      single record. Fifth, send test mail to Gmail,
+      Apple Mail and Yahoo accounts you control and check
+      each one, then give it time before judging it.</p>
+      <h2>The sentence to hand whoever runs your
+      email</h2>
+      <p>'Tell me which of the 4 BIMI pieces we already
+      have: is our DMARC at quarantine or reject, do we
+      qualify for a VMC or a CMC, is our logo converted
+      to SVG Tiny PS, and is there exactly 1 record at
+      default._bimi?' A good answer walks the 4 pieces
+      one by one and names the gap plainly. The common
+      answer to be wary of is 'we added the record' on
+      its own - the record is the last and smallest piece,
+      and on a domain still sitting at DMARC none it
+      changes nothing at all.</p>
+      <p>Sources for the facts above, checked 2026-12-21:
+      Google Workspace Admin Help, 'Set up BIMI' - BIMI
+      shows a brand logo beside authenticated mail; the
+      DMARC policy must be quarantine or reject with the
+      policy applied to all mail (pct 100, or pct absent,
+      which defaults to 100); p=none is not supported;
+      the logo must be SVG Tiny PS, at least 96 by 96
+      pixels in absolute sizes, 32 KB or smaller, hosted
+      over HTTPS; Gmail requires a Verified Mark
+      Certificate or a Common Mark Certificate in PEM
+      form, recommends the VMC, ties the verified
+      checkmark to the VMC, and notes trademark
+      registration can take 6 to 12 months. The BIMI
+      specification draft - the record is a single TXT
+      record at default._bimi, opening v=BIMI1, with l=
+      for the logo address and a= for the certificate
+      address; a subdomain policy of sp=none blocks BIMI;
+      the SVG Tiny PS profile requires version 1.2,
+      baseProfile tiny-ps and a title element, and bars
+      scripts, animation and external references; the CMC
+      route rests on a logo in use on the sender's own
+      domain for at least 12 months. Yahoo's BIMI
+      guidance does not require a certificate. No other
+      statistics are cited: whether your domain qualifies
+      is read off your own records, not estimated from
+      other businesses. The work order and the hand-over
+      sentence are our analysis.</p>
+      <p>Related reading: the enforcement setting BIMI
+      refuses to work without, in
+      <a href="what-does-dmarc-policy-none-mean-and-is-my-business-email-actually-protected.html">what
+      DMARC policy none really means</a>; the missing
+      record that stops everything earlier, in
+      <a href="why-does-my-email-checker-say-dmarc-record-not-found.html">why
+      your checker says DMARC record not found</a>; the
+      alignment test every sender on your domain must
+      pass first, in
+      <a href="what-does-dmarc-alignment-mean-and-why-does-dmarc-fail-when-spf-and-dkim-pass.html">what
+      DMARC alignment means</a>; and the other trust mark
+      your customers already see, in
+      <a href="is-my-business-email-private-what-the-gmail-lock-icon-means.html">what
+      the Gmail lock icon means</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+why+doesnt+my+logo+show+next+to+my+emails+in+gmail+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
