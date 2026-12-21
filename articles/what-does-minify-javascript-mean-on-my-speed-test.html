@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Minify JavaScript' Mean on My Speed Test?</title>
+<meta name="description" content="Your speed test found JavaScript files - the code that makes menus, sliders, forms and booking buttons work - shipped in the roomy form written for humans to read, full of spaces, line breaks and notes. Minifying strips what the browser does not need, so the same code arrives smaller and is read faster. What the warning means, how it differs from deleting unused code, and the fix order.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Minify JavaScript' Mean on My Speed Test?</h1>
+    <p class="lede">Your JavaScript shipped in its working draft. The code behind your menus, forms and booking buttons was sent to every visitor in the roomy form written for humans to read - spaces, line breaks and notes included - instead of the compact form a browser prefers. Here is what minifying changes and what it does not.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-21 against
+      Chrome for Developers, Google's own documentation
+      for the Lighthouse speed test - not promises about
+      your website. The fix order for your own page is
+      our analysis.</p>
+      <h2>The short answer</h2>
+      <p>JavaScript is the code behind the moving and
+      clickable parts of your site: the menu that opens,
+      the slider, the contact form checks, the booking
+      button, the chat box. That code is written by
+      people, for people, in a roomy form - spread over
+      many lines, padded with spaces so it lines up,
+      sprinkled with notes the writer left for the next
+      person, and using long descriptive names so a
+      human can follow it. A browser needs none of that
+      presentation. It reads the instructions, not the
+      layout. Minifying is the step that converts each
+      file into the compact form before it is put on
+      your live site: the whitespace and the code that
+      is not necessary come out, and what remains is,
+      in Chrome's own words, a smaller but perfectly
+      valid code file that does exactly the same job.
+      This warning means that step never happened on
+      some of your files - your visitors are being sent
+      the working draft instead of the finished copy.</p>
+      <h2>Why the roomy form costs your visitors twice</h2>
+      <p>Chrome states the 2 gains plainly: minifying
+      reduces payload sizes and script parse time. The
+      payload is the download. Every space, line break
+      and note is a character the visitor's phone has
+      to fetch, on whatever connection it happens to
+      have, before the page can finish. The parse time
+      is the reading: when a script arrives, the browser
+      has to work through it before it can run it, and a
+      longer file is a longer read even on a fast
+      connection. Neither cost buys the visitor
+      anything. The notes were never written for them,
+      the spacing does not change what the code does,
+      and the long names matter only to the person who
+      maintains the file. Your customers are paying, in
+      waiting time, for a courtesy that was only ever
+      meant for your web person.</p>
+      <h2>What the number next to the warning means</h2>
+      <p>The report does not just name the problem, it
+      prices it file by file. Chrome's documentation
+      says the report lists all unminified JavaScript
+      files, along with the potential savings in
+      kibibytes, shortened to KiB, when those files are
+      minified. Read that list the way you would read a
+      quote: the biggest saving at the top is where the
+      fix pays first, and a file with a saving of next
+      to nothing is not worth an argument with anyone.
+      One caution about that list: it can include files
+      that do not belong to you at all - code loaded
+      from an outside service, like a review widget or
+      a booking tool. You cannot minify someone else's
+      file on someone else's server. Those lines are
+      information about what that tool costs your page,
+      not tasks for your web person, and they belong in
+      a different conversation: whether the tool earns
+      its keep.</p>
+      <h2>Minifying is not deleting, and it is not
+      squeezing</h2>
+      <p>Three different fixes get mixed up under this
+      one warning, so here is the split. Minifying keeps
+      every instruction your page uses and removes only
+      the presentation around them - same code, smaller
+      parcel. Removing unused JavaScript is a different
+      job: whole sections of code your page loads but
+      never runs, which is a deletion decision, not a
+      formatting one, and it has its own warning.
+      Compression is a third thing again: the delivery
+      squeeze applied to a file as it travels, which
+      works on minified and unminified files alike.
+      The order matters because the fixes stack. A file
+      that is minified first and compressed second
+      travels at its smallest; a file that is only
+      compressed is still carrying its spaces and notes
+      inside the squeeze; and no amount of either fix
+      helps code that should not have been loaded at
+      all. When a report shows all 3 warnings, they are
+      3 separate jobs, not 1 job described 3 times.</p>
+      <h2>Why a normal site fails it</h2>
+      <p>Usually because the compact step lives in a
+      build process that never ran, or ran once and was
+      forgotten. Chrome names the usual machinery:
+      Terser is a popular tool built for exactly this
+      conversion, and the widely used webpack build
+      system, version 4, includes a plugin for it by
+      default, so many sites are minified automatically
+      without anyone choosing it. The failures come from
+      the gaps around that machinery. A site assembled
+      by hand, or by an older tool, may have no build
+      step at all. A framework site can be running its
+      practice build instead of its finished one -
+      Chrome's guidance for React sites is to make sure
+      the production build is the one actually deployed,
+      because the development build is the roomy one.
+      And a plugin, theme or add-on can ship its own
+      scripts in working-draft form no matter what the
+      rest of the site does, which is why the warning
+      often names 1 or 2 files instead of all of them.</p>
+      <h2>The fix order</h2>
+      <p>Our recommended order. First, work from the
+      report's own list, biggest saving first, and split
+      it into files that are yours and files loaded from
+      outside services; only yours can be fixed. Second,
+      minify through the build, not by hand: use the
+      tool your setup already has, or a standard one
+      like Terser, so every future update comes out
+      compact automatically. Hand-editing a live file
+      buys the saving once and loses it at the next
+      update. Third, if your site is built with a
+      framework, confirm the production build is what is
+      deployed before touching anything else - that 1
+      check can clear the whole warning. Fourth, on a
+      WordPress site, Chrome notes that plugins exist
+      that concatenate, minify and compress scripts, and
+      that a build process can do the minification up
+      front where possible; either way, test the moving
+      parts afterwards - menus, forms, booking, checkout
+      - because a script setting that is too aggressive
+      can break the very features the code exists to
+      run. Fifth, re-run the test and keep the before
+      and after lists: the warning should be gone or
+      down to the outside files you do not control, and
+      the saved KiB is the proof the work happened.</p>
+      <h2>The sentence to hand whoever runs your
+      website</h2>
+      <p>'Show me which JavaScript files the speed test
+      listed, how many KiB minifying each one saves, and
+      what in our setup does the minifying - and if the
+      answer is nothing, show me the plan to add it to
+      the build so it stays done.' A good answer names
+      the tool or the plugin, separates your files from
+      the outside ones, and shows a fresh test with the
+      warning cleared. A vague answer about the site
+      being fast enough misses what the warning actually
+      is: not a complaint that your code is bad, but a
+      note that your visitors are downloading the draft
+      copy of it, spaces, notes and all, on every single
+      visit.</p>
+      <p>Sources for the facts above, checked 2026-12-21:
+      Chrome for Developers, 'Minify JavaScript' -
+      minifying JavaScript files can reduce payload
+      sizes and script parse time; the report lists all
+      unminified JavaScript files along with the
+      potential savings in kibibytes (KiB) when those
+      files are minified; minification is the process of
+      removing whitespace and any code that is not
+      necessary to create a smaller but perfectly valid
+      code file; Terser is a popular JavaScript
+      compression tool, and webpack v4 includes a plugin
+      for this library by default to create minified
+      build files; React guidance is to ensure the
+      production build of the application is deployed if
+      the build system minifies automatically; WordPress
+      guidance is that a number of plugins can
+      concatenate, minify and compress scripts, and a
+      build process can do the minification up front if
+      possible. No other statistics are cited: how much
+      your own files would shrink is printed next to
+      your own warning, not estimated from other
+      businesses. The fix order and the hand-over
+      sentence are our analysis.</p>
+      <p>Related reading: the same job on the styling
+      files, in
+      <a href="what-does-minify-css-mean-on-my-speed-test.html">what
+      Minify CSS means</a>; the deletion decision this
+      warning is not, in
+      <a href="what-does-reduce-unused-javascript-mean-on-my-speed-test.html">what
+      Reduce Unused JavaScript means</a>; the delivery
+      squeeze that stacks on top, in
+      <a href="what-does-enable-text-compression-mean-on-my-speed-test.html">what
+      Enable Text Compression means</a>; and what all
+      that code costs once it arrives, in
+      <a href="what-does-minimize-main-thread-work-mean-on-my-speed-test.html">what
+      Minimize Main-Thread Work means</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>Our free speed check measures your page the plain way - how long the page code takes to arrive and how heavy it is - and grades it in plain English. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Stylesheet weight is one part of a healthy setup - the full Site Health Watch audit checks your website speed, security, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+minify+javascript+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
