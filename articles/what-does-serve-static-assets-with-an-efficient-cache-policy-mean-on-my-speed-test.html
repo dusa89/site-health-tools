@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Serve Static Assets With an Efficient Cache Policy' Mean on My Speed Test?</title>
+<meta name="description" content="Your speed test found files your visitors download again on every visit because nothing told their browser it was allowed to keep them. What a cache policy is, the Cache-Control instruction and the max-age number that carry it, why 31,536,000 means 1 year, the stale-file trap that makes owners afraid of caching, and the per-file fix order that is safe.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Serve Static Assets With an Efficient Cache Policy' Mean on My Speed Test?</h1>
+    <p class="lede">Your regulars are downloading your logo, your style sheet and your scripts again on every single visit - not because the files changed, but because nobody ever told their browsers they were allowed to keep them.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-20 against
+      Chrome for Developers' Lighthouse guide to this
+      diagnostic - not promises about your website. The
+      fix order for your own files is our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Every page on your site is assembled from files:
+      your logo, your photos, the style sheet that lays the
+      page out, the scripts that run the menu and the booking
+      form. A first-time visitor's browser downloads all of
+      them. A returning visitor's browser could simply reuse
+      the copies it already has - but only if your server
+      told it how long it is allowed to keep them. That
+      instruction is the cache policy, and it travels in a
+      line called the Cache-Control header, sent with each
+      file. Inside it, max-age is the lifetime in seconds:
+      max-age=31536000 means 'keep this file for 31,536,000
+      seconds,' which is 1 year. When your speed test says
+      'serve static assets with an efficient cache policy' -
+      newer versions of the test call the same check 'use
+      efficient cache lifetimes' - it is saying some of your
+      files arrive with no lifetime, or one so short that
+      your regulars download the same logo, the same style
+      sheet and the same scripts again on every visit, over
+      the network, while identical copies sit on their own
+      device being ignored.</p>
+      <h2>Exactly what the test flags</h2>
+      <p>Google's guide is specific about the net it casts.
+      The test treats a file as cacheable when it is a font,
+      an image, a media file, a script or a style sheet,
+      when the server answered it normally (a 200, 203 or
+      206 status), and when the file does not carry an
+      explicit instruction not to cache it. Files that meet
+      those conditions but arrive with no useful lifetime
+      are what gets flagged. The report lists each one in a
+      table with 3 columns: the file's address, its current
+      cache TTL - TTL is short for time to live, the
+      lifetime it has now - and an estimate of the data your
+      visitors would save if that file had been cached. That
+      third column is the honest way to read the finding:
+      not as a grade, but as a pile of repeat downloads,
+      sized in data, that did not need to happen.</p>
+      <h2>Why this one is about your regulars, not strangers</h2>
+      <p>Most speed findings punish the first visit. This
+      one mostly punishes the fifth. A new customer has an
+      empty cache either way, so the test itself, which
+      measures a fresh visit, barely rewards fixing this -
+      and that is exactly why owners leave it at the bottom
+      of the list. But a business like yours lives on repeat
+      visitors: the customer checking your hours again, the
+      patient re-opening the booking page, the regular
+      following your email link for the third time this
+      month. For them, every uncached file is a fresh wait
+      on a phone connection, for bytes they already had.
+      Cached files are served from the visitor's own device,
+      which is the fastest server your site will ever have.
+      The files that change least - a logo, a font, the
+      style sheet behind a design you settled months ago -
+      are usually the ones being re-downloaded most
+      pointlessly.</p>
+      <h2>The trap that makes owners afraid of caching</h2>
+      <p>There is a real risk on the other side, and it is
+      the reason this fix is per-file rather than one big
+      switch. If a file is cached for a year and then you
+      change what is inside it while keeping the same name
+      and address, visitors' browsers have no reason to fetch
+      the new version - they were told their copy is good
+      for a year. That is how a site ends up showing last
+      season's prices or the old logo to its most loyal
+      visitors while the owner, whose own browser happened
+      to fetch fresh, sees the new one and cannot reproduce
+      the complaint. Google's guide carries the same caution
+      in plain terms: a longer cache duration is not always
+      better, and the right lifetime is a decision per
+      resource. The safe pattern, and the one professional
+      builds use, is to pair the long lifetime with a name
+      that changes when the file changes: the style sheet is
+      renamed, or given a new version tag, every time it is
+      edited, so the year-long instruction can never serve
+      stale content - a changed file is simply a new file,
+      downloaded once and then kept.</p>
+      <h2>The fix order that is safe</h2>
+      <p>Our recommended order. First, sort your files by
+      how they behave, not by type. Files whose name or
+      version changes whenever their content changes - most
+      modern site builders and content systems already do
+      this for style sheets and scripts - get the long
+      lifetime: Google's guide says immutable static assets,
+      files that will not change, should be cached for a
+      long time, a year or longer. Second, files that keep
+      one fixed name but change rarely, like a logo or a
+      team photo, get a middle lifetime measured in weeks:
+      long enough to spare your regulars the repeat download,
+      short enough that a replacement shows up on its own
+      without anyone having to think about it. Third, files
+      where freshness matters more than speed get the
+      instruction Google describes as no-cache: the browser
+      still stores the file, so you keep some of the speed
+      benefit, but it checks with your server that its copy
+      is still current before using it. Fourth, leave your
+      pages themselves - the HTML a visitor reads - on short
+      or check-first settings, so a price change or a new
+      phone number is never the thing stuck in a cache.
+      Fifth, after the change, revisit your own site twice
+      and confirm the second visit is visibly faster, and
+      ask your web person to confirm the Cache-Control
+      headers match the plan file by file.</p>
+      <h2>How to ask your web person the right question</h2>
+      <p>Ask: 'Which of my files are my returning visitors
+      downloading again on every visit, what lifetime does
+      each one carry today, and which files get a long
+      lifetime because their name changes when they change?'
+      A good answer comes back as a short list - the flagged
+      files from the test, a lifetime for each, and the
+      naming habit that makes the long ones safe. An answer
+      of 'caching is turned on' has not answered anything:
+      a cache plugin switched on with everything set to a
+      day, or to a year including the pages themselves, can
+      leave this finding in place or create the stale-price
+      problem above. The finding is never really about
+      whether caching exists on your site. It is about
+      whether each file's lifetime matches how that file
+      actually lives.</p>
+      <p>Sources for the facts above, checked 2026-12-20:
+      Chrome for Developers, Lighthouse, 'Serve static
+      assets with an efficient cache policy' - HTTP caching
+      means the browser uses its local copy of a resource
+      rather than getting it from the network; Lighthouse
+      considers a resource cacheable if it is a font, image,
+      media file, script or style sheet, has a 200, 203 or
+      206 HTTP status code, and does not have an explicit
+      no-cache policy; a failed audit lists each resource
+      with its URL, its current cache TTL and an estimate of
+      the data users would save if it had been cached; the
+      server returns the Cache-Control header, max-age tells
+      the browser how long to cache the resource in seconds,
+      and 31536000 corresponds to 1 year (60 seconds x 60
+      minutes x 24 hours x 365 days); immutable static assets
+      should be cached for a long time, such as a year or
+      longer; no-cache resources are still cached but the
+      browser checks with the server that the resource is
+      still current before using it; and a longer cache
+      duration is not always better - the optimal duration
+      is the site owner's decision per resource. No
+      statistics are cited: your flagged files and their
+      lifetimes are listed in your own test result, not an
+      average of other businesses. The fix order and the
+      question to ask are our analysis.</p>
+      <p>Related reading: the files themselves can also be
+      made smaller before they are ever cached, in
+      <a href="what-does-enable-text-compression-mean-on-my-speed-test.html">what
+      enabling text compression means</a>; the total weight
+      a first visit still has to carry, in
+      <a href="what-does-avoid-enormous-network-payloads-mean-on-my-speed-test.html">what
+      an enormous network payload means</a>; photos shipped
+      bigger than the space they fill, in
+      <a href="what-does-properly-size-images-mean-on-my-speed-test.html">what
+      properly sizing images means</a>; and code your pages
+      download but never run, in
+      <a href="what-does-reduce-unused-javascript-mean-on-my-speed-test.html">what
+      reducing unused JavaScript means</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>Our free speed check measures your page the plain way - how long the page code takes to arrive and how heavy it is - and grades it in plain English. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Stylesheet weight is one part of a healthy setup - the full Site Health Watch audit checks your website speed, security, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+serve+static+assets+with+an+efficient+cache+policy+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
