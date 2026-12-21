@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Does Forwarding Break My Business Email's DMARC Check?</title>
+<meta name="description" content="A customer forwards your email, or it passes through a mailing list, and suddenly a perfectly real message fails DMARC. Nothing about your setup changed - the road the message travelled did. Why SPF fails on almost every forward, why DKIM is the part that can survive, and what ARC can and cannot do about it.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>Why Does Forwarding Break My Business Email's DMARC Check?</h1>
+    <p class="lede">Your email can pass every check at the first mailbox and fail DMARC at the next one, simply because someone forwarded it. Here is what the road does to SPF and DKIM, and what ARC can and cannot rescue.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-21 against
+      the standards that define these checks - RFC 8617
+      for ARC and RFC 7960 for DMARC's problems with
+      forwarded mail - not promises about your website.
+      The fix order for your own setup is our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>DMARC does not grade your message once, for
+      life. Every mailbox that receives it runs the
+      checks again, on the message as it arrives there -
+      and forwarding changes what arrives. When a
+      customer forwards your email, or a mailing list
+      passes it on, the last leg of the journey is made
+      by a server that is not yours. The first check,
+      SPF, asks whether that delivering server is on
+      your domain's approved list. It is not, and it
+      cannot be - you cannot list every server in the
+      world that might one day forward your mail. So
+      SPF fails, through no fault in your setup. From
+      that moment your whole DMARC result rides on the
+      second check, DKIM: a signature attached to the
+      message itself. If nobody changed the message on
+      the way, that signature still verifies and DMARC
+      still passes. If a mailing list added a tag to
+      the subject line or a footer to the bottom, or a
+      security service rewrote the links inside it, the
+      signature no longer matches the message - and
+      now both checks have failed on a message that was
+      completely genuine when it left you.</p>
+      <h2>Why SPF fails on almost every forward</h2>
+      <p>SPF was built for a direct trip: your server
+      hands the message to the customer's server, and
+      the receiving side checks the handing-over
+      server's address against your published list. A
+      forward inserts a middle server. Your message
+      arrives at an old address, a university address, a
+      list address - and that server sends it onward
+      from its own machines. The final mailbox dutifully
+      checks the machine that actually delivered it,
+      finds a stranger, and records an SPF fail. Some
+      forwarders use a rewriting trick called SRS, which
+      replaces the return address with one on the
+      forwarder's own domain so SPF can pass - but it
+      passes for the forwarder's domain, not yours, and
+      DMARC needs the passing domain to line up with the
+      name in the From line. Either way, after a forward
+      the SPF road to a DMARC pass is closed. That is
+      working as designed, not a sign your record is
+      broken.</p>
+      <h2>Why DKIM is the check that can survive</h2>
+      <p>DKIM works differently: instead of approving
+      servers, it signs the message. Your mail system
+      stamps a cryptographic signature over the body and
+      the important headers, and any later mailbox can
+      verify that the signed parts are exactly as they
+      left. Servers can change along the road without
+      touching that. So a plain forward - message
+      untouched - normally keeps a valid signature, and
+      because the signing domain is yours, it lines up
+      with your From address and DMARC passes on DKIM
+      alone. This is why signing every message with DKIM
+      is the single strongest protection a sender has
+      against forwarding failures. The weakness is
+      change: anything that edits the signed parts
+      breaks the stamp. Mailing lists are the classic
+      case - a bracketed list name added to the subject,
+      an unsubscribe footer added to the bottom,
+      attachments stripped. Security gateways that
+      rewrite every link for scanning do the same
+      damage. When that happens to a message whose SPF
+      already failed on the forward, nothing aligned is
+      left standing.</p>
+      <h2>What ARC is - and what it is not</h2>
+      <p>ARC, the Authenticated Received Chain, was
+      created for exactly this dead end. It is defined
+      in RFC 8617, published in July 2019 with
+      Experimental status. The idea: the intermediary
+      that is about to change your message first writes
+      down what it saw when the message arrived - the
+      SPF, DKIM and DMARC results at that moment - in a
+      header called ARC-Authentication-Results. It then
+      signs the message as it leaves, in
+      ARC-Message-Signature, and seals the whole chain
+      so far in ARC-Seal, so nobody can quietly rewrite
+      that testimony later. When several intermediaries
+      handle the message in a row, each adds its own
+      numbered set, forming the chain in the name. The
+      final mailbox can then read the sealed testimony:
+      this message passed, back before the list added
+      its footer. Two limits matter more than the
+      mechanism. First, ARC never turns a fail into a
+      pass by itself - the final receiver decides
+      whether it trusts that particular intermediary's
+      seal, and a receiver that does not know or trust
+      the sealer can ignore the chain completely.
+      Second, ARC is something the forwarder or list
+      operator adds, not something you can switch on for
+      your own domain to rescue mail other people
+      forward. It helps where big, known intermediaries
+      seal honestly; it is not a repair you control.</p>
+      <h2>What you can actually fix, in order</h2>
+      <p>Our recommended order. First, sign everything
+      with DKIM, using your own domain: your mailbox
+      provider, your newsletter tool, your invoicing
+      system, your website's contact form - every sender
+      that puts your name in the From line. An unsigned
+      sender has no surviving check after any forward.
+      Second, read your DMARC reports looking for exactly
+      this pattern - failures from servers you do not
+      recognise, on messages you know were real. That
+      pattern is forwarded or list mail, not a break-in,
+      and it tells you which of your audiences travel
+      that road before you tighten anything. Third,
+      tighten your DMARC policy with that knowledge in
+      hand: a strict reject policy protects your name
+      best, but on a domain whose people post to mailing
+      lists it will also destroy some genuine list mail
+      that no setting of yours can save, so the move
+      from monitoring to enforcement should be made
+      knowing which flows will pay for it. Fourth, if
+      you run the forward or the list yourself - an old
+      business address forwarding to a new one, a group
+      your customers post to - choose a service that
+      rewrites the return address with SRS, avoids
+      editing message bodies where it can, and adds ARC
+      seals. Those are the forwarder-side choices that
+      give your recipients' mailboxes something to
+      trust.</p>
+      <h2>The sentence to hand whoever runs your
+      email</h2>
+      <p>'If a customer forwards one of our emails, what
+      still proves it came from us?' A good answer is
+      'our DKIM signature, on every system that sends as
+      us.' The answer to be wary of is 'our SPF record
+      covers it' - no SPF record can cover a stranger's
+      forwarding server, and anyone relying on SPF alone
+      has left your forwarded mail with no proof at
+      all.</p>
+      <p>Sources for the facts above, checked 2026-12-21:
+      RFC 8617, 'Authenticated Received Chain (ARC)
+      Protocol', July 2019, Experimental status (each
+      participating intermediary adds an
+      ARC-Authentication-Results header recording the
+      results it observed on arrival, an
+      ARC-Message-Signature over the message as it
+      leaves, and an ARC-Seal over the chain, each set
+      sharing one instance number); RFC 7960,
+      'Interoperability Issues between DMARC and Indirect
+      Email Flows' (forwarding and mailing lists commonly
+      break SPF alignment and, when they modify signed
+      content, DKIM); and the DMARC alignment model
+      (DMARC passes when SPF or DKIM passes for a domain
+      aligned with the visible From domain; SPF evaluates
+      the delivering server against the envelope sender
+      domain; SRS rewriting makes SPF pass for the
+      forwarder's domain, which does not align). No
+      statistics are cited: whether your own mail
+      survives forwarding is read off your own DMARC
+      reports and message headers, not estimated from
+      other businesses. The forwarding explanation for
+      owners, the fix order and the hand-over sentence
+      are our analysis.</p>
+      <p>Related reading: the alignment rule underneath
+      all of this, in
+      <a href="what-does-dmarc-alignment-mean-and-why-does-dmarc-fail-when-spf-and-dkim-pass.html">what
+      DMARC alignment means</a>; the reports that show
+      you the forwarding failures, in
+      <a href="i-keep-getting-dmarc-report-emails-what-are-they.html">what
+      DMARC report emails are</a>; the policy setting
+      that decides what a failure costs, in
+      <a href="what-does-dmarc-policy-none-mean-and-is-my-business-email-actually-protected.html">what
+      DMARC policy none means</a>; and the checker result
+      this article started from, in
+      <a href="i-set-up-spf-dkim-and-dmarc-why-does-the-checker-still-say-fail.html">why
+      the checker still says fail after you set up SPF,
+      DKIM and DMARC</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+why+does+forwarding+break+my+business+emails+dmarc+check+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
