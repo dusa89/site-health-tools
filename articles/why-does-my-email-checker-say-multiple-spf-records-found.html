@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Does My Email Checker Say 'Multiple SPF Records Found'?</title>
+<meta name="description" content="Your domain has 2 or more TXT records starting with v=spf1, and the SPF standard does not let a mail server pick one - the check ends in a permanent error and SPF fails for every sender you have, even the ones listed correctly. Why a second record appears, what does not count as a second record, and the safe merge order that leaves exactly 1 record standing.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>Why Does My Email Checker Say 'Multiple SPF Records Found'?</h1>
+    <p class="lede">Your domain is allowed exactly 1 SPF record, and right now it has 2 or more. Mail servers are not allowed to pick the one you meant, so the check fails outright - for every sender you have, even the ones listed correctly. Here is how the duplicate got there and how to merge it away safely.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-20 against
+      RFC 7208, the SPF standard, and Google's own SPF
+      setup guidance - not promises about your domain.
+      The merge order for your own records is our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>SPF is your domain's published list of the servers
+      allowed to send mail in its name, and the standard
+      allows exactly 1 list per name. The list lives in a
+      DNS text record - DNS is the internet's address book,
+      and a text record is a note published in it - and it
+      always begins with the marker v=spf1. Your checker
+      counted the text records at your domain that begin
+      with that marker and found 2 or more. That is not a
+      small technicality. Section 3.2 of the standard says
+      a domain name must not have multiple records that an
+      SPF check would select, and section 4.5 says what
+      happens when it does anyway: the receiving server
+      does not choose the better record, does not combine
+      them, and does not use the first one it finds. It
+      stops and returns a result called permerror, a
+      permanent error. SPF then fails for every message
+      sent in your domain's name - including mail from the
+      sender listed correctly in the first record.</p>
+      <h2>How the second record usually got there</h2>
+      <p>Almost nobody publishes 2 records on purpose. The
+      usual story is a new tool. You set up your mailboxes
+      and published the record your provider gave you.
+      Months later you add a newsletter service, an
+      invoicing tool or a booking system, and its setup
+      page says 'add this text record to your domain.' Its
+      record also starts with v=spf1, because it is a
+      complete SPF record for a domain that sends only
+      through that service. Added as a new record instead
+      of merged into the existing one, it quietly breaks
+      the check for both services from that moment on.
+      Nothing bounces and no warning arrives, because the
+      error happens on the receiving side, in a check your
+      customers' mail servers run and yours never shows
+      you. The first sign is usually this checker message,
+      or mail that has started landing in spam for no
+      obvious reason.</p>
+      <h2>What does not count as a second record</h2>
+      <p>Three things that look like duplicates are fine,
+      and deleting them would cause real damage. First,
+      your domain normally holds several text records at
+      once: site-verification notes for Google or
+      Microsoft, and other services' proof-of-ownership
+      strings. Only records that begin with v=spf1 are
+      counted by an SPF check; the rest are ignored by it
+      and should be left exactly where they are. Second,
+      one SPF record can be stored as several quoted
+      strings inside a single text record - long records
+      are often split that way, and the standard treats
+      the joined result as 1 record. The problem is 2
+      separate records each starting with v=spf1, not 1
+      record in several pieces. Third, the rule applies
+      per name: a record on a subdomain, such as the one
+      your newsletter tool uses on its own sending name,
+      stands on its own and does not conflict with the
+      record on your main domain. Count only the v=spf1
+      records published on the exact name being checked.</p>
+      <h2>Why receivers refuse to just pick one</h2>
+      <p>It feels like a server could use the first record
+      and move on, but the standard deliberately gives it
+      no way to know which record you meant. Two records
+      can authorise different senders and end with
+      different instructions - one ending in ~all, the
+      soft ending, the other in -all, the strict one.
+      Picking either could authorise a sender you meant
+      to exclude, or block one you meant to allow. So the
+      check is defined to fail closed with permerror
+      instead of guessing. There is a second consequence
+      worth knowing: DMARC, the policy layer that sits on
+      top of SPF, counts SPF only when it passes from a
+      matching domain. A permerror is not a pass, so while
+      the duplicate stands, your DMARC protection is
+      riding entirely on DKIM, the signature check. If a
+      message's DKIM does not pass and align either, DMARC
+      fails it - which is how a leftover duplicate record
+      turns into invoices landing in spam.</p>
+      <h2>The safe merge order</h2>
+      <p>Our recommended order. First, write down every
+      v=spf1 record on the name, in full, before changing
+      anything - you need the complete list of what each
+      one authorises, and a copy to fall back on. Second,
+      list every service that still sends mail as your
+      domain and mark which record each one came from;
+      drop services you no longer use instead of carrying
+      their entries into the merged record. Third, build
+      the merged record: 1 v=spf1 at the start, then every
+      still-needed entry from both records - each include,
+      address and mechanism once, with duplicates removed -
+      and exactly 1 ending: if the old records disagree
+      between ~all and -all, choose deliberately, and stay
+      with ~all until you are sure every sender is listed.
+      Fourth, count the lookups before you publish: the
+      standard caps an SPF check at 10 DNS lookups, and a
+      merged record that crosses that line trades this
+      permerror for the too-many-lookups permerror.
+      Fifth, publish by editing 1 of the existing records
+      to hold the merged value, then delete the other, so
+      exactly 1 v=spf1 record remains. Google notes SPF
+      changes can take up to 48 hours to take effect
+      everywhere, so re-run the checker after the change
+      has had time to spread before judging it.</p>
+      <h2>The sentence to hand whoever runs your domain</h2>
+      <p>'Show me every text record on our domain that
+      starts with v=spf1. If there is more than 1, show me
+      the single merged record you will leave standing,
+      which services each entry in it belongs to, and the
+      lookup count of the merged record.' A good answer is
+      1 record, a named owner for every entry in it, and a
+      number under 10. An answer of 'I added the record
+      the new tool gave us' - without touching the old
+      one - is exactly how the duplicate got there, and it
+      will happen again with the next tool unless the rule
+      is stated plainly: new senders are merged into the
+      1 record, never added as a second one.</p>
+      <p>Sources for the facts above, checked 2026-12-20:
+      RFC 7208 (Sender Policy Framework) - section 3.2
+      states a domain name must not have multiple records
+      that would cause an authorization check to select
+      more than one record; section 4.5 states the
+      receiver discards records not beginning with v=spf1,
+      produces the 'none' result when no record remains
+      and the 'permerror' result when more than 1 remains;
+      section 3.3 covers a single record carried in
+      several character strings, joined and treated as 1
+      record; section 4.6.4 limits the DNS-querying terms
+      in one check to 10, with exceeding the limit also
+      producing permerror. Google Workspace Admin Help,
+      'Set up SPF' - a domain can have only 1 SPF record,
+      multiple records should be consolidated into a
+      single record, Google gives merged examples
+      combining its own include with another service's in
+      1 record ending in a single ~all, and SPF changes
+      can take up to 48 hours to start working. DMARC
+      (RFC 9989) counts SPF only on an aligned pass, so a
+      permerror leaves DMARC dependent on aligned DKIM.
+      No statistics are cited: how many v=spf1 records
+      your domain publishes is a fact about your own DNS,
+      not an average of other businesses. The merge order
+      and the hand-over sentence are our analysis.</p>
+      <p>Related reading: the record that was never
+      published at all, in <a href="why-does-my-email-checker-say-spf-record-not-found.html">why
+      your checker says SPF record not found</a>; the
+      other permerror, the one a merged record can walk
+      into, in <a href="why-does-my-email-checker-say-spf-permerror-too-many-dns-lookups.html">why
+      your checker says SPF PermError: too many DNS lookups</a>;
+      the 1-character ending to choose when you merge, in
+      <a href="what-does-spf-softfail-mean-and-is-my-business-email-only-half-protected.html">what
+      SPF softfail means</a>; and the wider puzzle when
+      the records look right but the verdict is still
+      fail, in <a href="i-set-up-spf-dkim-and-dmarc-why-does-the-checker-still-say-fail.html">why
+      the checker still says fail after SPF, DKIM and
+      DMARC are set up</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+why+does+my+email+checker+say+multiple+spf+records+found+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
