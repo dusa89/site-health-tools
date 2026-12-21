@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Efficiently Encode Images' Mean on My Speed Test?</title>
+<meta name="description" content="Your speed test says 'efficiently encode images' when your photos carry more bytes than anyone's eye can see - the right size, the right format, but saved at a quality setting far higher than a screen needs. What the checker actually measured, and how the fix differs from resizing or reformatting.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Efficiently Encode Images' Mean on My Speed Test?</h1>
+    <p class="lede">Your speed test's 'efficiently encode images' warning means your photos were saved at a quality setting far higher than any screen can show - right size, right format, still too heavy. Here is what the checker measured and how the fix works.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-21 against
+      Chrome for Developers' Lighthouse guide to the
+      'Efficiently encode images' audit - not promises
+      about your website. The fix order for your own
+      setup is our analysis.</p>
+      <h2>The short answer</h2>
+      <p>It means your photos are heavier than they need
+      to be - not because they are too big on the page,
+      and not because they use an old format, but because
+      of how they were saved. Every JPEG photo carries a
+      quality setting chosen at the moment it was saved
+      or exported. Save at the top of that scale and the
+      file keeps detail so fine that no phone or laptop
+      screen can actually show it - while every visitor
+      still downloads all of it, byte by byte, before
+      the page feels finished. A photo uploaded straight
+      from a camera or a designer's export folder is
+      usually saved exactly that way, because for print
+      or for editing later, maximum quality is the right
+      call. On a web page it is dead weight: the picture
+      looks identical at a sensible setting and arrives
+      noticeably sooner. 'Efficiently encode' is the
+      speed test asking for that re-save - same photo,
+      same dimensions, same format, less invisible
+      excess.</p>
+      <h2>What the checker actually did</h2>
+      <p>This is one of the few speed warnings you can
+      re-create by hand, because Google publishes the
+      recipe. Lighthouse, the engine behind the report,
+      collects all the JPEG or BMP images on the page,
+      sets each image's compression level to 85, and
+      then compares that compressed version with your
+      original. If the potential saving on an image is
+      4 kibibytes or more - a kibibyte is 1,024 bytes -
+      the image is flagged as optimizable, and the
+      report's Opportunities section lists every flagged
+      image with its potential saving in KiB. Two things
+      follow from that recipe. First, the number next to
+      each photo is not a guess or a grade: it is the
+      measured difference between your file and the same
+      photo re-saved at level 85. Second, the audit only
+      looks at JPEG and BMP images, so a page built
+      entirely of newer formats will never trigger it -
+      silence here is not proof your other images are
+      lean, only that this particular test had nothing
+      to measure.</p>
+      <h2>Encode, resize, reformat: 3 different warnings
+      that get mixed up</h2>
+      <p>Image warnings arrive in a family, and fixing
+      the wrong member wastes the effort. 'Properly size
+      images' is about dimensions: a photo shown small on
+      the page but stored at full camera width. 'Serve
+      images in next-gen formats' is about the format
+      itself: JPEG or PNG where WebP or AVIF would carry
+      the same picture in less. 'Efficiently encode
+      images' is the third and quietest one: the
+      dimensions are already right, the format is
+      already JPEG, and the only thing wrong is the
+      quality setting the file was saved at. The tell is
+      in the report itself - if the same photo appears
+      under more than one of the 3 warnings, it needs
+      more than one fix, and a tool that only compresses
+      will not shrink an oversized photo's dimensions,
+      just as a resizer will not fix a maximum-quality
+      save. Read the 3 lists separately and hand each
+      photo the fix its own line asks for.</p>
+      <h2>Why level 85 does not wreck your photos</h2>
+      <p>The fear that stops owners acting on this
+      warning is that compression means visibly worse
+      pictures - blurry product shots, a smeared
+      storefront photo. The checker's own choice of
+      level answers it: Lighthouse benchmarks against
+      85 precisely because that setting is the industry's
+      working definition of 'smaller without noticeably
+      compromising quality' - the phrase Google's guide
+      uses for what a good optimizer does. The detail
+      removed above that line is detail screens do not
+      render and eyes do not catch at page-viewing
+      distance; the detail a customer actually judges -
+      sharpness at the size the photo is displayed,
+      colour, contrast - survives. The honest test is
+      your own eyes: re-save 1 hero photo at the
+      suggested setting, view both at the exact size your
+      page shows them, on a phone, and try to pick which
+      is which. Owners who run that test stop worrying;
+      owners who skip it keep shipping the heavy file on
+      a feeling.</p>
+      <h2>The fix, in the order that sticks</h2>
+      <p>Our recommended order. First, fix the source,
+      not just today's files: whatever uploads photos to
+      your site should compress them as they arrive, so
+      next month's new photo does not quietly re-create
+      the warning. Google's stack guidance points the
+      same way - a WordPress image optimization plugin,
+      a Drupal module, a Joomla plugin or a Magento
+      extension that compresses images on upload while
+      retaining quality. Second, run the existing library
+      through once: if your site is small enough to
+      handle by hand, Google names 2 free-standing tools
+      - ImageOptim, where you drag and drop images and it
+      compresses them automatically, and Squoosh, the
+      browser-based tool maintained by Google's Web
+      DevRel team, which lets you watch the quality
+      slider and the file size move together. Third, if
+      your traffic justifies it, an image CDN - a service
+      that stores your photos and serves each visitor a
+      version prepared for their device - does the
+      encoding, the resizing and the reformatting in one
+      place; it is the heaviest option and the last one a
+      small site needs. Fourth, re-run the speed test and
+      confirm the flagged list actually emptied: a plugin
+      installed but set to lossless-only, or one that
+      never processed the older uploads, leaves the
+      warning standing while everyone believes it was
+      handled.</p>
+      <h2>The sentence to hand whoever runs your
+      website</h2>
+      <p>'When a new photo goes on our site, what
+      compresses it, and to what quality setting?' A good
+      answer names a tool and a number, or an automatic
+      step in the upload path. The answer to be wary of
+      is 'the photos come straight from my camera, they
+      look great' - that is exactly the workflow this
+      warning exists to catch, because a camera saves for
+      printing and editing, not for a customer's phone on
+      a weak signal.</p>
+      <p>Sources for the facts above, checked 2026-12-21:
+      Chrome for Developers, Lighthouse, 'Efficiently
+      encode images' - the Opportunities section of the
+      Lighthouse report lists all unoptimized images with
+      potential savings in kibibytes (KiB); optimize
+      these images so the page loads faster and consumes
+      less data; Lighthouse collects all the JPEG or BMP
+      images on the page, sets each image's compression
+      level to 85, and compares the original version with
+      the compressed version; if the potential savings
+      are 4 KiB or greater, Lighthouse flags the image as
+      optimizable; the steps named for optimizing include
+      using image CDNs, compressing images, replacing
+      animated GIFs with video, lazy loading images,
+      serving responsive images, serving images with
+      correct dimensions and using WebP images; GUI
+      optimizers named are ImageOptim (drag and drop,
+      automatically compresses without noticeably
+      compromising quality; probably good enough for a
+      small site optimized by hand) and Squoosh
+      (maintained by the Google Web DevRel team);
+      stack-specific guidance names an image optimization
+      plugin for WordPress, a module for Drupal, a plugin
+      for Joomla and a third-party extension for Magento
+      that compress images while retaining quality. No
+      other statistics are cited: how much your own
+      photos can save is read off your own report, line
+      by line, not estimated from other businesses. The
+      encode-resize-reformat split, the level-85
+      explanation for owners, the fix order and the
+      hand-over sentence are our analysis.</p>
+      <p>Related reading: the format member of the
+      family, in
+      <a href="what-does-serve-images-in-next-gen-formats-mean-on-my-speed-test.html">what
+      'serve images in next-gen formats' means</a>; the
+      dimensions member, in
+      <a href="what-does-properly-size-images-mean-on-my-speed-test.html">what
+      'properly size images' means</a>; the photo that
+      decides your biggest speed score, in
+      <a href="what-does-preload-largest-contentful-paint-image-mean-on-my-speed-test.html">what
+      'preload largest contentful paint image' means</a>;
+      and the well-meant trick that backfires on that
+      same photo, in
+      <a href="is-lazy-loading-my-hero-image-slowing-down-my-website.html">whether
+      lazy loading your hero image is slowing you
+      down</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>Our free speed check measures your page the plain way - how long the page code takes to arrive and how heavy it is - and grades it in plain English. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Stylesheet weight is one part of a healthy setup - the full Site Health Watch audit checks your website speed, security, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+efficiently+encode+images+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
