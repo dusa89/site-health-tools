@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is DNS Spoofing - and Can Someone Send My Customers to a Fake Copy of My Website Without Touching My Website?</title>
+<meta name="description" content="DNS spoofing, also called cache poisoning, plants a false address in the internet's directory, so a customer who types your real website address can be sent to a fake copy - while your own website was never touched. How the trick works, why it is hard but not impossible, and what actually protects you.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is DNS Spoofing - and Can Someone Send My Customers to a Fake Copy of My Website Without Touching My Website?</h1>
+    <p class="lede">DNS spoofing plants a false address in the internet's directory, so a customer who types your real address can land on a fake copy while your own website was never touched. Here is how it works, why it is hard, and what actually protects you.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-21 against
+      Cloudflare's Learning Center guide to DNS cache
+      poisoning - not promises about your website. The
+      fix order for your own setup is our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Yes - and your website itself can be completely
+      untouched while it happens. Every website address,
+      yours included, is really a name that has to be
+      translated into a numbered server address before a
+      browser can visit it. That translation is done by
+      services called DNS resolvers, the internet's
+      directory. DNS spoofing - also called cache
+      poisoning - is the act of entering false
+      information into that directory's memory, so that
+      queries for a name return an incorrect response
+      and users are directed to the wrong websites. A
+      customer types your address exactly right, the
+      directory hands back the attacker's number instead
+      of yours, and the browser loads a fake copy of
+      your site from the attacker's server. Nothing on
+      your real site was hacked, no password of yours
+      was guessed, and if you visit your own site through
+      a different network you may see everything working
+      perfectly - which is what makes this one so hard
+      to spot from the inside.</p>
+      <h2>Why the directory can be fooled at all</h2>
+      <p>The directory was built for a much smaller
+      internet, on a principle of trust. When a resolver
+      asks for the number behind your name, it saves the
+      answer in its cache - its memory - for as long as
+      a setting called the time to live, or TTL, allows,
+      so the next customer gets a fast answer without
+      asking again. The problem Cloudflare names
+      plainly: there is typically no way for a resolver
+      to verify the data in its cache. The questions and
+      answers travel using a fast, lightweight method
+      called UDP, which skips the handshake - the
+      back-and-forth identity check - that other
+      connections use. With no handshake and no
+      verification, an attacker can send a message that
+      pretends to be a response from a legitimate
+      server, forging the header data, and a resolver
+      that receives a forged response accepts and caches
+      the data uncritically, because it has no way to
+      check whether the information is accurate or came
+      from a legitimate source. One accepted forgery
+      then answers every customer who asks that
+      resolver, until the TTL expires or someone removes
+      the bad entry by hand.</p>
+      <h2>How the trick works, step by step</h2>
+      <p>The attacker impersonates a nameserver - one of
+      the servers that holds the real answers for a
+      domain. First they make a request that pushes a
+      resolver to look up a name that is not already in
+      its cache. While the resolver asks the real
+      nameserver, the attacker fires back a forged reply
+      carrying their own server's number for your name.
+      If the forgery is accepted, it is written into the
+      cache, and from that moment the directory itself
+      does the attacker's work: every later customer
+      using that resolver is sent to the fake copy, for
+      as long as the poisoned entry lives. The fake copy
+      can be a pixel-perfect clone of your homepage with
+      a payment form or login box that harvests whatever
+      customers type. Your real site keeps running the
+      whole time, serving the customers whose resolvers
+      were never poisoned.</p>
+      <h2>Why this is hard - and why hard is not
+      impossible</h2>
+      <p>Cloudflare is equally plain that these attacks
+      are not easy. The resolver does ask the real
+      nameserver, so the attacker has only a few
+      milliseconds to land the fake reply before the
+      real one arrives. The attacker also has to know or
+      guess several things at once: which queries are
+      not already cached, which authoritative nameserver
+      the query will go to, the request ID number, and
+      which port the resolver is sending from - and
+      resolvers used to use the same port for every
+      query, but now use a different, random port each
+      time, which multiplied the guessing enormously.
+      That is why mass poisoning of a major resolver is
+      rare in practice, and why the everyday version of
+      this risk for a small business is more often a
+      small, local resolver - an internet provider's, a
+      coffee-shop router's, a cheap office router's -
+      that is old, unpatched or run by the attacker
+      themselves. Anyone who controls or compromises the
+      resolver your customers happen to use does not
+      need to win the guessing race at all.</p>
+      <h2>Spoofing is not hijacking, and the difference
+      decides the fix</h2>
+      <p>Two different attacks get mixed up under this
+      name, and they live in different places. Spoofing
+      and cache poisoning forge an answer on its way to
+      a resolver: your own domain settings stay exactly
+      as you left them, and the lie lives in someone
+      else's memory until it expires. Hijacking changes
+      the real records at the source - usually through a
+      stolen password on the account where your domain
+      is registered - so every resolver everywhere gets
+      the wrong answer honestly, and it stays wrong
+      until you take the account back. The defences are
+      different too. Poisoning is fought with signed,
+      verifiable answers and well-run resolvers.
+      Hijacking is fought with account security: a
+      strong unique password and two-factor sign-in on
+      your domain registrar account, and a registrar
+      lock where one is offered. A business that only
+      ever checks its own website will miss both, because
+      in neither case does the website itself change.</p>
+      <h2>What actually protects you</h2>
+      <p>Our recommended order. First, turn on DNSSEC
+      for your domain if your registrar and DNS host
+      offer it. DNSSEC, short for Domain Name System
+      Security Extensions, signs your domain's answers
+      using public-key cryptography - the same family of
+      proof as the padlock system - so a validating
+      resolver can check that an answer genuinely came
+      from you and was not altered on the way. It was
+      published in 2005 and, in Cloudflare's words, is
+      not yet mainstream, which is a reason to switch
+      yours on, not a reason to skip it: signing protects
+      your customers on every resolver that validates.
+      Second, lock down the registrar account as if it
+      were your bank account, because for this class of
+      attack it is one - unique password, two-factor
+      sign-in, transfer lock on. Third, keep your site
+      on HTTPS everywhere, with no plain-HTTP version
+      answering: a fake server cannot present a valid
+      certificate for your real domain name, so a
+      poisoned customer who is forced onto HTTPS meets a
+      loud browser warning instead of a quiet fake -
+      that safety net only exists if your real site
+      never trains customers to click through warnings.
+      Fourth, if customers report reaching a strange
+      copy of your site, believe the report even when
+      your own visit looks fine, and check from a
+      different network before concluding anything: a
+      poisoned cache affects one resolver's customers,
+      not everyone's, and it clears when the TTL expires
+      or the operator flushes it.</p>
+      <h2>The sentence to hand whoever runs your
+      domain</h2>
+      <p>'Is DNSSEC switched on for our domain, is the
+      registrar account protected with two-factor
+      sign-in and a transfer lock, and does our site
+      force HTTPS on every page?' A good answer is 3
+      plain yeses, shown in the settings, not asserted
+      from memory. The answer to be wary of is 'our
+      website has an SSL certificate, so we are covered'
+      - the certificate protects the connection to
+      whichever server the customer reaches; DNSSEC and
+      the registrar lock are what protect which server
+      that turns out to be.</p>
+      <p>Sources for the facts above, checked 2026-12-21:
+      Cloudflare Learning Center, 'What is DNS cache
+      poisoning? | DNS spoofing' - DNS cache poisoning
+      is the act of entering false information into a
+      DNS cache so queries return an incorrect response
+      and users are directed to the wrong websites, and
+      it is also known as DNS spoofing; resolvers
+      translate domain names into IP addresses and save
+      responses in cache for the time to live (TTL)
+      associated with the address; because there is
+      typically no way for resolvers to verify cached
+      data, incorrect information remains until the TTL
+      expires or it is removed manually; attackers
+      poison caches by impersonating DNS nameservers and
+      forging the reply when the resolver queries a
+      nameserver, possible because DNS servers use UDP
+      instead of TCP and there is no verification for
+      DNS information; UDP carries no handshake, so an
+      attacker can pretend a message is a response from
+      a legitimate server by forging header data, and a
+      resolver receiving a forged response accepts and
+      caches it uncritically; the attacks are not easy -
+      the attacker has a few milliseconds before the
+      real reply arrives and must know or guess which
+      queries are uncached, the port (once the same for
+      every query, now random each time), the request ID
+      and the authoritative nameserver; a party that
+      operates, hacks or gains physical access to a
+      resolver can alter cached data more easily; DNSSEC
+      verifies DNS data integrity and origin using
+      public-key cryptography, much like TLS, was
+      published in 2005, and has not been widely adopted.
+      No other statistics are cited: whether your domain
+      is signed and your registrar locked is read off
+      your own accounts, not estimated from other
+      businesses. The spoofing-versus-hijacking split,
+      the fix order and the hand-over sentence are our
+      analysis.</p>
+      <p>Related reading: the cousin attack that lives
+      in your own settings, in
+      <a href="what-is-a-subdomain-takeover-and-can-a-stranger-put-their-page-on-my-address.html">what
+      a subdomain takeover is</a>; the warning customers
+      see when the certificate side breaks, in
+      <a href="my-websites-security-certificate-expired-what-are-customers-seeing.html">what
+      customers see when your certificate expires</a>;
+      the pages that quietly drop the padlock, in
+      <a href="why-does-my-website-say-not-fully-secure-even-though-i-have-ssl.html">why
+      your website says not fully secure even though you
+      have SSL</a>; and the link trick that borrows your
+      address honestly, in
+      <a href="what-is-an-open-redirect-and-can-a-link-on-my-own-website-send-customers-to-a-scam-site.html">what
+      an open redirect is</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+dns+spoofing+and+can+someone+send+my+customers+to+a+fake+copy+of+my+website+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
