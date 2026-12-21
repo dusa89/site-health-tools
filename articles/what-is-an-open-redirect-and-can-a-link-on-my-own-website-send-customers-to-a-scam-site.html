@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is an Open Redirect - and Can a Link on My Own Website Send Customers to a Scam Site?</title>
+<meta name="description" content="Some links on a website carry their destination inside the address itself. If your site never checks that destination, a scammer can build a link that starts with your real domain - the part customers trust - and lands them on a fake page built to steal logins and card details. Where these links hide, why the trick works, and the fix order.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is an Open Redirect - and Can a Link on My Own Website Send Customers to a Scam Site?</h1>
+    <p class="lede">Some links on your website carry their destination inside the address - and if nobody checks it, a scammer can keep your real domain at the front, the part customers trust, and swap the landing page at the end for a fake built to steal logins and card details. Your site does the delivering.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-20 against
+      the OWASP Foundation's guidance on unvalidated
+      redirects - not promises about your website. The fix
+      order for your own links is our analysis.</p>
+      <h2>The short answer</h2>
+      <p>A redirect is your website telling a visitor's
+      browser 'go over there instead.' Websites do this
+      honestly all day: after a customer signs in, the site
+      sends them on to the page they were heading for; after
+      a form is sent, it sends them to a thank-you page. The
+      problem starts when the destination - the 'over
+      there' - is taken from the address itself, from a
+      piece of the link that anyone can edit, and the site
+      uses it without checking it. OWASP, the web security
+      standards group, calls that an unvalidated redirect,
+      and the open form of it an open redirect. A scammer
+      takes one of those links, keeps the first part - your
+      real domain, the part a careful customer checks - and
+      swaps the destination at the end for a fake page that
+      copies your sign-in or payment screen. Your own
+      website then hand-delivers your customer to the scam,
+      and your good name is what got them to click.</p>
+      <h2>Why the trick works on careful people</h2>
+      <p>The standard advice given to customers is 'check
+      the address before you click.' An open redirect
+      defeats exactly that advice. The link genuinely does
+      begin with your domain, because it genuinely is a page
+      on your site - your site is what performs the jump.
+      OWASP makes the same point: the server name in the
+      doctored link is identical to the real site's, so the
+      link passes the glance test that people, and some
+      email filters, apply. The destination hides after
+      words most customers have learned to ignore, in the
+      part of the address after the question mark, where
+      links normally carry harmless tracking codes. By the
+      time the browser lands on the fake page, the moment
+      of checking has already passed - the customer checked,
+      saw your name, and trusted the rest of the trip.</p>
+      <h2>Where these links usually hide</h2>
+      <p>OWASP names the usual hiding places, and they are
+      worth recognising because none of them look like
+      security features. The first is the sign-in flow: a
+      link that says 'sign in, then continue to this page'
+      often carries that next page inside the address, in a
+      piece labelled next or return. The second is the
+      after-action return: 'go back to where you were,'
+      carried the same way after a sign-out, a saved form
+      or a completed step. The third is the leftover
+      tracking endpoint: a short link on your own domain,
+      built for marketing or click counting, that forwards
+      to whatever address it is handed. Any of the 3 can be
+      a genuine feature that works exactly as designed -
+      right up until someone hands it a destination its
+      designer never imagined. If your site has links whose
+      address contains another full web address, or words
+      like next, return, url or redirect followed by a
+      destination, those are the links to ask about.</p>
+      <h2>It is not only a phishing trick</h2>
+      <p>Phishing - tricking a customer into typing real
+      details into a fake page - is the most common use,
+      and for a small business it is the one that matters
+      most, because the customer blames the name they
+      trusted: yours. But OWASP flags 2 heavier uses worth
+      knowing. Sign-in systems that hand a visitor back to
+      an approved address after proving who they are check
+      that the address belongs to a trusted domain; an open
+      redirect on that trusted domain can pass the check
+      and then forward the visitor - and the code that
+      proves the sign-in - to the attacker's server. And a
+      site protection that refuses to fetch untrusted
+      addresses can be slipped past the same way, when the
+      trusted address it allows quietly forwards somewhere
+      it would have refused. OWASP files the weakness,
+      catalogued as CWE-601, under Broken Access Control in
+      its current Top 10 - the family of flaws where a site
+      lets someone, or something, go where it was never
+      cleared to go.</p>
+      <h2>The fix order</h2>
+      <p>Our recommended order, following OWASP's own
+      defences. First, ask whether each redirect needs to
+      take its destination from the address at all: a fixed
+      destination written into the site cannot be edited by
+      a stranger, and most after-sign-in and thank-you jumps
+      can be fixed. Second, where the destination must
+      vary, never accept a full address as input: hand the
+      link a short name or number, and keep the list that
+      turns names into real destinations on the server, so
+      only destinations on that list can ever be reached.
+      Third, where the point is simply 'back to the page
+      you were on,' allow only addresses inside your own
+      site - a path, never a full external address. Fourth,
+      if a link truly must send people off your site, put a
+      warning page in between that shows the full
+      destination and asks them to confirm: it breaks the
+      trick, because the scam depends on the jump being
+      invisible. One warning from OWASP to pass on exactly
+      as given: do not settle for a blocklist of bad words
+      or bad sites. Encoding tricks, addresses that hide the
+      real destination behind your domain's name, and
+      protocol-relative addresses all slip past string
+      matching. A list of what is allowed holds; a list of
+      what is banned does not.</p>
+      <h2>The sentence to hand whoever runs your website</h2>
+      <p>'Show me every link on our site whose address
+      carries a destination - next, return, url, redirect,
+      anything like them - and show me, for each one, what
+      stops it being pointed at a site that is not ours.'
+      A good answer names each redirect, says its
+      destination is fixed, chosen from a server-side list,
+      or restricted to pages inside your own site. An answer
+      of 'nobody would bother with a site our size' is not
+      a defence: the scammer is not attacking your site for
+      its own sake, they are renting your customers' trust
+      in it, and that trust is worth exactly as much on a
+      small site as on a famous one.</p>
+      <p>Sources for the facts above, checked 2026-12-20:
+      OWASP Cheat Sheet Series, 'Unvalidated Redirects and
+      Forwards' - unvalidated redirects and forwards are
+      possible when a web application accepts untrusted
+      input that could cause it to redirect the request to
+      a URL contained within that input; a malicious user
+      can craft a hyperlink to an unvalidated malicious
+      website, and the server name in the modified link is
+      identical to the original site's; the defences given
+      are to avoid redirects and forwards, to not allow the
+      URL as user input for the destination, and to map
+      inputs to destinations on the server. OWASP community
+      page, 'Open Redirect' - the most common use is
+      phishing; open redirects appear in login flows,
+      post-action redirects and generic redirect endpoints;
+      they can be chained to defeat domain checks on
+      authorisation flows and to bypass server-side fetch
+      protections; the weakness is CWE-601 and is
+      classified under Broken Access Control (A01:2025);
+      blocklists and string matching are unreliable against
+      encoding, userinfo and protocol-relative tricks, and
+      a warning page is advised before external redirects.
+      No statistics are cited: whether your site's links
+      check their destinations is a fact about your own
+      build, not an average of other businesses. The fix
+      order and the hand-over sentence are our analysis.</p>
+      <p>Related reading: the invisible page laid over
+      yours, in <a href="what-is-clickjacking-and-can-someone-put-an-invisible-page-over-mine.html">what
+      clickjacking is</a>; the flaw where your server is
+      talked into fetching an internal address, in
+      <a href="what-is-server-side-request-forgery-and-can-a-stranger-make-my-server-fetch-an-internal-address.html">what
+      server-side request forgery is</a>; the signed-in
+      action a crafted link can trigger, in
+      <a href="what-is-cross-site-request-forgery-and-can-a-link-make-a-signed-in-customer-do-something-they-did-not-choose.html">what
+      cross-site request forgery is</a>; and the copycat
+      site this trick usually delivers people to, in
+      <a href="someone-copied-my-entire-website.html">what
+      to do when someone copies your entire website</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+an+open+redirect+and+can+a+link+on+my+own+website+send+customers+to+a+scam+site+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
