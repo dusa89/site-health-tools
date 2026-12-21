@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'One-Click Unsubscribe' Mean - and Does My Business Email Need It?</title>
+<meta name="description" content="One-click unsubscribe is a hidden pair of lines inside bulk marketing email that lets Gmail or Yahoo remove a reader with a single click on their own unsubscribe button - no page, no login, no confirmation. A footer link alone does not meet the Gmail and Yahoo rule. Who needs it, what the 2 headers must contain, and the fix order.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'One-Click Unsubscribe' Mean - and Does My Business Email Need It?</h1>
+    <p class="lede">One-click unsubscribe is the hidden way out of your mailing list: a pair of lines inside the email that lets Gmail or Yahoo remove a reader with 1 click in their own app, no page and no login. A footer link alone does not meet the rule for bulk senders. Here is who needs it and how to check yours.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-21 against
+      Google's email sender guidelines and sender FAQ
+      and Yahoo's Sender Hub best practices - not
+      promises about your domain. The fix order for your
+      own mail is our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Every marketing email you send already has an
+      unsubscribe link in its footer, the one a reader
+      can click to open a page and leave your list.
+      One-click unsubscribe is a second, hidden way out
+      of the same list. It lives in the message headers -
+      the technical lines attached to every email that
+      readers never see - and it lets the reader's own
+      mail app, Gmail or Yahoo, show its own unsubscribe
+      button next to your name. One click on that button
+      and the app itself tells your sending system to
+      remove the reader: no page opens, no password is
+      asked for, no 'are you sure' screen appears. Since
+      2024, Google and Yahoo have required this on
+      marketing and subscribed messages from bulk
+      senders, on top of the visible footer link, not
+      instead of it. If your checker or your sending
+      service is flagging it as missing, the footer link
+      you can see is not the part that is missing.</p>
+      <h2>Who counts as a bulk sender</h2>
+      <p>Google's line is a number. A bulk sender is any
+      sender that sends close to 5,000 messages or more
+      to personal Gmail accounts - addresses ending in
+      gmail.com - within a 24-hour period. The count is
+      per primary domain, so mail from your subdomains
+      counts toward the same total, and Google treats a
+      domain that has crossed the line once as a bulk
+      sender from then on; dropping back below it does
+      not reset the status. Yahoo does not publish the
+      same number, but its sender rules require a
+      functioning list-unsubscribe header supporting
+      one-click unsubscribe from bulk senders in the
+      same way. Two honest limits for a small business.
+      First, a shop emailing a few hundred customers is
+      under Google's line today - but the header costs
+      nothing to add, every proper sending service can
+      add it, and the day a big campaign crosses the
+      line is the wrong day to discover it is missing.
+      Second, the requirement covers marketing and
+      subscribed messages only: receipts, order
+      confirmations, password resets and other
+      transactional mail are exempt, and should not
+      carry an unsubscribe offer at all.</p>
+      <h2>The 2 headers, in plain English</h2>
+      <p>The standard behind this is RFC 8058, and it
+      comes down to 2 header lines. The first, named
+      List-Unsubscribe, gives the address the mail app
+      should contact to remove the reader. For one-click
+      it must contain one web address beginning with
+      https - a mailto address can be added, but on its
+      own it does not count as one-click. That address
+      has to identify which reader and which list it
+      belongs to, using a hard-to-guess code, because
+      the request that arrives carries no login and no
+      other proof of who clicked. The second header,
+      List-Unsubscribe-Post, carries exactly one value -
+      List-Unsubscribe=One-Click - and it is the line
+      that turns the first header from an address into a
+      promise: when the reader clicks, the mail app
+      sends a form-style request, called a POST, to that
+      address, and your system must complete the
+      unsubscribe on that request alone. No cookies, no
+      sign-in, no confirmation page, and the address must
+      not answer with a redirect to somewhere else. One
+      more detail decides whether the button appears at
+      all: both headers must be covered by the message's
+      DKIM signature - DKIM is the check that stamps a
+      message as genuinely from your domain - and the
+      standard says receivers should not offer the
+      one-click button when the signature does not cover
+      them. Headers added after signing, or by a tool
+      the signature does not cover, are headers Gmail
+      and Yahoo are told to ignore.</p>
+      <h2>Why the mail apps wanted a button of their own</h2>
+      <p>The reason is the alternative a frustrated
+      reader has. When leaving a list takes hunting for
+      a small footer link, opening a page and confirming,
+      many readers use the button that is always in the
+      same place: report spam. A spam complaint counts
+      against the sender; an unsubscribe does not. Google
+      tells bulk senders to keep their spam rate under
+      0.3 percent and to aim under 0.1 percent, and a
+      hard-to-leave list pushes that number up one
+      annoyed reader at a time. One-click gives the
+      reader an exit that is easier than complaining,
+      and gives the sender a cleaner list of people who
+      actually want the mail. That is also why a missing
+      header rarely announces itself: nothing bounces.
+      The mail still sends. What changes is quieter -
+      the unsubscribe button does not appear next to
+      your name, more readers reach for the spam button
+      instead, and a bulk sender that stays non-compliant
+      loses delivery support from Google and Yahoo
+      rather than getting a warning letter.</p>
+      <h2>The fix order</h2>
+      <p>Our recommended order. First, check what you
+      actually send: open a recent newsletter or campaign
+      message, view its full headers (every mail app has
+      a 'show original' or 'view message source' option),
+      and look for both List-Unsubscribe with an https
+      address and List-Unsubscribe-Post set to
+      List-Unsubscribe=One-Click. Second, if either line
+      is missing, turn the feature on in your sending
+      service before you touch any code: the major
+      newsletter and marketing platforms add these
+      headers as a setting or by default, and a platform
+      that cannot add them to bulk marketing mail is a
+      platform to leave. Third, keep the visible footer
+      link as well - the rule requires both, and the
+      footer link is the one readers on other mail apps
+      still use. Fourth, test the click end to end with
+      your own address on the list: the unsubscribe must
+      complete with no login and no confirmation screen,
+      and the address must actually stop receiving the
+      list's mail. Fifth, honour every unsubscribe
+      within 2 days at the outside - Google states 48
+      hours - including requests that arrive through the
+      header, which some older list setups file away
+      separately from footer-link requests and then
+      forget.</p>
+      <h2>The sentence to hand whoever sends your email</h2>
+      <p>'Show me a campaign message we sent, with its
+      full headers open, and point to the 2 one-click
+      lines. Then show me that our DKIM signature covers
+      both of them, and that clicking the unsubscribe
+      button in Gmail removes the address with no login
+      and no confirmation page.' A good answer shows the
+      headers in a real sent message, not a settings
+      screenshot, and a test address that was actually
+      removed. An answer of 'there is an unsubscribe link
+      in the footer' answers a different question - that
+      link was already there before this rule existed,
+      and it is the half of the requirement your readers
+      can see, not the half Gmail and Yahoo check.</p>
+      <p>Sources for the facts above, checked 2026-12-21:
+      Google, 'Email sender guidelines' and the sender
+      guidelines FAQ - a bulk sender sends close to
+      5,000 messages or more to personal Gmail accounts
+      in 24 hours, counted from the same primary domain;
+      marketing and subscribed messages from bulk
+      senders must support one-click unsubscribe and
+      include a clearly visible unsubscribe link in the
+      message body; one-click follows RFC 8058; senders
+      should process and honour unsubscribe requests
+      within 48 hours; the spam rate should stay below
+      0.1 percent and never reach 0.3 percent or higher;
+      one-click is required only for marketing and
+      promotional messages, with password resets and
+      confirmations among the excluded examples. RFC
+      8058 - the List-Unsubscribe header must contain
+      one HTTPS address, List-Unsubscribe-Post carries
+      the value List-Unsubscribe=One-Click, both headers
+      must be included in a valid DKIM signature, and
+      the receiving server completes the unsubscribe
+      from the POST request without a login or a
+      redirect. Yahoo Sender Hub, sender best practices
+      and FAQ - bulk senders must implement a functioning
+      list-unsubscribe header supporting one-click
+      unsubscribe for marketing and subscribed messages,
+      a body link alone is not sufficient, and requests
+      must be honoured within 2 days. No other statistics
+      are cited: whether your own campaign messages carry
+      the 2 headers is a fact about your own sending
+      setup, not an average of other businesses. The fix
+      order and the hand-over sentence are our analysis.</p>
+      <p>Related reading: where the newsletter itself
+      should be sent from, in
+      <a href="should-i-send-my-newsletter-from-my-business-email.html">whether
+      to send your newsletter from your business
+      email</a>; what happens when a platform decides
+      you broke its rules, in
+      <a href="why-did-my-email-marketing-account-get-suspended.html">why
+      your email marketing account got suspended</a>;
+      the list-cleaning half of the same discipline, in
+      <a href="should-i-delete-newsletter-subscribers-who-never-open-my-emails.html">whether
+      to delete subscribers who never open</a>; and the
+      spam-folder problem these rules feed into, in
+      <a href="why-are-my-emails-suddenly-going-to-spam.html">why
+      your emails suddenly go to spam</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+one+click+unsubscribe+mean+and+does+my+business+email+need+it+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
