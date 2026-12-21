@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Preload Largest Contentful Paint Image' Mean on My Speed Test?</title>
+<meta name="description" content="Your speed test found your main image - usually the big photo at the top of the page - but your browser found it late. The image was hidden where the browser's early scan cannot see it, told to wait its turn, or given no priority, so the part of the page customers look at first arrived last. What the warning means, where the delay hides, and the fix order.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Preload Largest Contentful Paint Image' Mean on My Speed Test?</h1>
+    <p class="lede">Your main image was found late. If the big photo at the top of your page is hidden in a background, added by a script, lazy-loaded, or given no priority, the browser only starts downloading it after other work is done - so the first thing customers look at is the last thing to arrive.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-20 against
+      Chrome for Developers, Google's own documentation
+      for the Lighthouse speed test - not promises about
+      your website. The fix order for your own page is
+      our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Largest Contentful Paint, shortened to LCP, is
+      the moment the biggest thing on the first screen -
+      on most small business sites, the large photo at
+      the top of the page - finishes appearing. This
+      warning is not about the size of that image. It is
+      about when the browser found it. A browser scans
+      the page's code early, before the page is fully
+      built, looking for the important files so it can
+      start fetching them at once. If your main image is
+      not visible to that early scan - because it is set
+      as a background picture, added later by a script,
+      or marked to load lazily - the browser only
+      discovers it after other work is done, and the
+      download starts late. The warning, and its newer
+      name 'LCP request discovery' in current reports,
+      is the test telling you: the picture your
+      customers look at first was found last.</p>
+      <h2>The 4 parts of the wait, and the one this
+      warning names</h2>
+      <p>Chrome's documentation splits the wait for that
+      main image into 4 parts, in order. First, time to
+      first byte: how long until the browser receives
+      the first piece of the page itself. Second, load
+      delay: the gap between that moment and the moment
+      the browser actually starts fetching the main
+      image. Third, load time: how long the image itself
+      takes to download. Fourth, render delay: the gap
+      between the download finishing and the image
+      appearing on screen. Most owners assume a slow
+      main image means part 3, a file that is too big.
+      This warning is about part 2. A small, perfectly
+      sized image can still arrive late if nothing told
+      the browser to go and get it early - the queue was
+      the problem, not the picture.</p>
+      <h2>The 3 checks inside the warning</h2>
+      <p>Chrome states the 3 conditions plainly. First,
+      the image should carry a marker that raises its
+      priority - in the page code it is written as
+      fetchpriority set to high - either on the image
+      itself or on a preload instruction, a line in the
+      page head that names the file and tells the
+      browser to fetch it before almost everything else.
+      Second, the image must be discoverable from the
+      main document: present in the page's own code, or
+      named by that preload instruction, so the early
+      scan can see it. Third, the image must not be
+      lazy-loaded. Lazy loading is a correct setting for
+      pictures further down the page, where waiting saves
+      the visitor's data; on the first-screen image it
+      backfires, and Chrome's own release notes warn
+      that the browser may put that image in a queue and
+      fetch other resources first. Current versions of
+      the test fold the older separate warnings -
+      'preload the LCP image' and 'LCP image was lazily
+      loaded' - into this one discovery check, which is
+      why the wording on your report may differ from the
+      wording here while meaning the same thing.</p>
+      <h2>Why a well-built site still fails it</h2>
+      <p>The usual causes are design choices that look
+      harmless. A page builder that places the top photo
+      as a background image - common, because backgrounds
+      are easy to crop for phones - hides it from the
+      early scan entirely. A slider or a script that
+      swaps the top photo in after the page loads adds
+      the image too late for the scan to matter. A
+      speed plugin that lazy-loads every image on the
+      site, with no exception for the first one, quietly
+      demotes the most important picture on the page.
+      And a page where nothing is marked as the priority
+      leaves the browser to guess the order, and browsers
+      guess conservatively: code and styling first, the
+      big photo when its turn comes. None of these is a
+      broken site. All of them mean the first thing a
+      customer sees is scheduled like an afterthought.
+      For scale, Chrome scores a phone LCP of 2.5
+      seconds or under as fast and over 4 seconds as
+      slow - and a late start spends that budget before
+      the download even begins.</p>
+      <h2>The fix order</h2>
+      <p>Our recommended order. First, take lazy loading
+      off the first-screen image only, and leave it on
+      everything below: this is the cheapest fix and the
+      one Chrome flags most directly. Second, mark that
+      one image as the priority, with the high-priority
+      marker on the image itself: 1 image per page gets
+      this treatment, never all of them, because a page
+      where everything is the priority has no priority.
+      Third, if the top photo is a background image or
+      arrives by script, add the preload instruction in
+      the page head naming that exact file, so the early
+      scan can find what the layout hides. Fourth, only
+      after the image is being found early, work on the
+      download itself - its size and format - because
+      shrinking a file the browser still finds late
+      fixes the smaller half of the wait. One caution:
+      do not preload images the page does not show
+      first. Every preload jumps the queue ahead of
+      something else, and preloading the wrong file
+      makes the real main image later, not earlier.</p>
+      <h2>The sentence to hand whoever runs your
+      website</h2>
+      <p>'Show me our main top-of-page image in the page
+      code, and show me what tells the browser to fetch
+      it first: is it in the code itself or preloaded,
+      is it marked high priority, and is it the one image
+      on the page that is not lazy-loaded?' A good answer
+      shows the image in the code or names the preload,
+      points to the priority marker, and confirms the
+      lazy-load exception. An answer of 'the site loads
+      fine on my computer' misses the point of the
+      warning: the test is timed on a phone, and the
+      delay it found happens before the picture starts
+      downloading at all - which no amount of looking at
+      the finished page will ever show you.</p>
+      <p>Sources for the facts above, checked 2026-12-20:
+      Chrome for Developers, 'LCP request discovery' -
+      to pass, use fetchpriority=high on the image
+      element or its preload directive, ensure the image
+      is discoverable from the main document (directly
+      in the HTML, or preloaded), and avoid loading=lazy
+      for the image. Chrome for Developers, 'What's new
+      in Lighthouse 13' - the lcp-discovery-insight
+      replaces the prioritise-LCP-image and
+      lcp-lazy-loaded audits. Chrome for Developers,
+      'What's new in Lighthouse 8.4' - if a page's LCP
+      element is an image, lazy-loading it can have a
+      significant negative effect, because the browser
+      may queue it and fetch other resources first.
+      Chrome for Developers, 'Largest Contentful Paint' -
+      for an image, LCP timing breaks into time to first
+      byte, load delay, load time and render delay; the
+      mobile score bands are 0 to 2.5 seconds fast, 2.5
+      to 4 moderate, over 4 slow. No other statistics
+      are cited: when your browser finds your main image
+      is a fact about your own build, not an average of
+      other businesses. The fix order and the hand-over
+      sentence are our analysis.</p>
+      <p>Related reading: the measure itself, in
+      <a href="what-does-largest-contentful-paint-mean-on-my-speed-test.html">what
+      Largest Contentful Paint means</a>; the same
+      mistake made on purpose, in
+      <a href="is-lazy-loading-my-hero-image-slowing-down-my-website.html">whether
+      lazy-loading your hero image is slowing you
+      down</a>; the download half of the wait, in
+      <a href="what-does-properly-size-images-mean-on-my-speed-test.html">what
+      properly sized images means</a>; and the file
+      format half, in
+      <a href="what-does-serve-images-in-next-gen-formats-mean-on-my-speed-test.html">what
+      next-gen image formats means</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Paste the URL of the page your ads send people to. Ten seconds later you get one verdict in plain English - how fast it really is on a typical phone, and the three biggest slowdowns translated out of jargon.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>A slow main photo is one leak - most sites have more, in places an owner never sees. The full Site Health Watch audit covers 40 checks across your website's speed, security, mobile experience, SEO, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+preload+largest+contentful+paint+image+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
