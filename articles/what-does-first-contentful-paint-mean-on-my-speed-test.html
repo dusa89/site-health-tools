@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'First Contentful Paint' Mean on My Speed Test?</title>
+<meta name="description" content="First Contentful Paint is the moment the first piece of your page - a headline, a picture, anything - actually appears on a visitor's screen. What it measures, what the green, orange and red bands mean on mobile and desktop, and what to fix first when yours is slow.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'First Contentful Paint' Mean on My Speed Test?</h1>
+    <p class="lede">First Contentful Paint is the wait for the first thing - any text, any picture - to appear on your visitor's screen. Here is what it measures, the phone and desktop bands, and what to fix first when it is slow.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-21 against
+      the Chrome for Developers Lighthouse page on First
+      Contentful Paint and the web.dev metric guide for
+      it - the documentation of the team that builds the
+      test itself - not promises about your website. The
+      explanation for owners and the fix order are our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>First Contentful Paint, shortened to FCP on your
+      report, is the time from the moment a visitor asks
+      for your page to the moment the first piece of real
+      content appears on their screen. Content here means
+      the things a person can actually see: text, images
+      (including background images), drawings made with
+      the page's graphics elements. Until that moment,
+      your visitor is looking at a blank white screen -
+      and a blank screen is the one experience no
+      business can afford, because the visitor cannot
+      tell whether your page is loading or broken. FCP
+      does not measure when your page is finished, or
+      when the main headline and photo are up. It
+      measures the first sign of life. Everything else on
+      the report - the biggest content appearing, the
+      page settling down, the page answering a tap -
+      happens after this moment or not at all.</p>
+      <h2>What counts as the first paint, and what does
+      not</h2>
+      <p>The definition is narrower than most owners
+      expect. Lighthouse counts the first rendered piece
+      of the page's own content: text, an image, a
+      graphic. Anything inside an embedded frame - a
+      video player, a map, a booking widget loaded from
+      another company - does not count, because that
+      content is not part of your page itself. So a page
+      whose first visible thing is an embedded video can
+      show a worse FCP than the owner expects: the test
+      is waiting for your page's own first words or
+      pictures, not the widget's. The score next to the
+      time is also worth understanding: Lighthouse
+      compares your FCP time against the FCP times of
+      real websites, using data from the HTTP Archive,
+      which crawls the live web. Sites in the 99th
+      percentile render their first content in about 1.2
+      seconds. Your score is where your page lands in
+      that real-world field, not a grade against a
+      perfect page that does not exist.</p>
+      <h2>The bands: green, orange and red</h2>
+      <p>On a phone, which is how the standard report is
+      run, Lighthouse colours FCP like this: 0 to 1.8
+      seconds is green, fast; 1.8 to 3 seconds is orange,
+      moderate; over 3 seconds is red, slow. The web.dev
+      guidance matches: sites should strive for a First
+      Contentful Paint of 1.8 seconds or less, measured
+      across real visitors at the 75th percentile - in
+      plain terms, at least 3 out of 4 of your visitors
+      should see first content inside 1.8 seconds. On a
+      desktop computer the bands are stricter, because a
+      desktop on a fast connection should do better: 0 to
+      0.9 seconds green, 0.9 to 1.6 orange, over 1.6 red.
+      That is why the same page can look fine in a
+      desktop test and poor in the phone test your
+      customers are effectively running every day. Judge
+      your number by the phone bands; most of your
+      visitors are on phones.</p>
+      <h2>Fast first paint, slow page: the trap</h2>
+      <p>FCP has one blind spot every owner should know.
+      It only times the FIRST thing that appears. A page
+      can paint a small logo or a line of text quickly -
+      a good FCP - while the big photo, the headline that
+      matters and the button a customer needs take
+      several more seconds. That later moment is a
+      different measure, Largest Contentful Paint, and a
+      page can pass one and fail the other. So a green
+      FCP is good news but not the whole story: it means
+      visitors see signs of life fast, not that they see
+      the point of the page fast. The reverse is also
+      common and worse: when FCP itself is red, nothing
+      at all appears for 3-plus seconds, and most owners
+      who test their own site on fast office Wi-Fi never
+      see that blank wait their phone visitors get.</p>
+      <h2>What slows the first paint down, in fix
+      order</h2>
+      <p>Our recommended order, following the improvement
+      guides the Chrome team lists for this metric.
+      First, the server's first answer: nothing can paint
+      until the browser receives the page itself, so a
+      slow initial server response pushes FCP out by the
+      same amount - this is the floor under the whole
+      number. Second, render-blocking files: the style
+      and script files the browser insists on loading
+      before it will draw anything; removing or deferring
+      the ones the first screen does not need is usually
+      the biggest single win, and it is why the report
+      lists eliminating render-blocking resources first
+      among its opportunities. Third, fonts: the Chrome
+      documentation calls font load time particularly
+      important for FCP, because text cannot appear until
+      its font arrives unless the page is set to show
+      text in a fallback font meanwhile. Fourth, the
+      supporting list from the same guides: trim unused
+      style and script code, warm up connections to
+      other servers early, avoid chains of redirects
+      before the page even starts, and cache the files
+      that do not change so returning visitors skip
+      downloading them again.</p>
+      <h2>The sentence to hand whoever runs your
+      website</h2>
+      <p>'On a phone, how long does a first-time visitor
+      stare at a blank screen before anything from our
+      page appears?' A good answer gives you the FCP
+      number and what is blocking it. The answer to be
+      wary of is a desktop screenshot of a fast score -
+      your customers are not on your web person's
+      computer.</p>
+      <p>Sources for the facts above, checked 2026-12-21:
+      the Chrome for Developers Lighthouse page 'First
+      Contentful Paint' (FCP measures how long the
+      browser takes to render the first piece of DOM
+      content after navigation; images, non-white canvas
+      elements and SVGs count as DOM content, anything
+      inside an iframe is not included; the score
+      compares your time with real websites using HTTP
+      Archive data, 99th-percentile sites rendering FCP
+      in about 1.2 seconds; mobile bands 0-1.8 seconds
+      green, 1.8-3 orange, over 3 red; desktop bands
+      0-0.9 green, 0.9-1.6 orange, over 1.6 red; font
+      load time singled out as particularly important
+      for FCP) and the web.dev First Contentful Paint
+      metric guide (content defined as text, images
+      including background images, SVG and non-white
+      canvas elements; sites should strive for FCP of
+      1.8 seconds or less at the 75th percentile of page
+      loads across mobile and desktop; improvement guides
+      listed include eliminating render-blocking
+      resources, minifying and removing unused CSS and
+      JavaScript, preconnect, reducing server response
+      times, avoiding multiple redirects, preloading key
+      requests, efficient cache policy and ensuring text
+      remains visible during webfont load). No other
+      statistics are cited: your own number is read off
+      your own report, not estimated from other
+      businesses. The owner explanation, the FCP-versus-
+      LCP split, the fix order and the hand-over sentence
+      are our analysis.</p>
+      <p>Related reading: the later moment that usually
+      matters more, in
+      <a href="what-does-largest-contentful-paint-mean-on-my-speed-test.html">what
+      Largest Contentful Paint means on your speed
+      test</a>; the files that block the first paint, in
+      <a href="what-does-eliminate-render-blocking-resources-mean-on-my-speed-test.html">what
+      'eliminate render-blocking resources' means</a>;
+      the floor under the whole number, in
+      <a href="what-does-reduce-initial-server-response-time-mean-on-my-speed-test.html">what
+      'reduce initial server response time' means</a>;
+      and the font setting that lets text show while the
+      real font loads, in
+      <a href="what-does-ensure-text-remains-visible-during-webfont-load-mean-on-my-speed-test.html">what
+      'ensure text remains visible during webfont load'
+      means</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>Our free speed check measures your page the plain way - how long the page code takes to arrive and how heavy it is - and grades it in plain English. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Stylesheet weight is one part of a healthy setup - the full Site Health Watch audit checks your website speed, security, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+first+contentful+paint+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
