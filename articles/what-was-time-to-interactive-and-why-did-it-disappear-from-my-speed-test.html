@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Was 'Time to Interactive' - and Why Did It Disappear From My Speed Test?</title>
+<meta name="description" content="Time to Interactive was the speed number that timed when your page could actually respond to a tap, not just look ready. Why Google retired it in 2023, how to read it in old reports, and the two numbers that replaced it.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Was 'Time to Interactive' - and Why Did It Disappear From My Speed Test?</h1>
+    <p class="lede">Your old report grades a number today's test does not even show. Here is what Time to Interactive measured, why Google retired it, and the 2 numbers that took its place.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-22 against
+      the Chrome for Developers Lighthouse page on Time
+      to Interactive, the web.dev guide to the metric,
+      and Google's Lighthouse 10 announcement - the
+      documentation of the team that built the test and
+      then retired this number. The explanation for
+      owners, the old-report reading routine and what to
+      watch instead are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Time to Interactive, usually shortened to TTI,
+      timed the moment your page stopped merely looking
+      ready and could actually respond. A page can paint
+      a beautiful, complete screen while the browser is
+      still too busy behind the scenes to react when a
+      customer taps the menu, the phone number or the buy
+      button - the tap lands, and nothing happens. TTI
+      was built to catch exactly that gap: it measured
+      the time from when the page starts loading to when
+      its main files have loaded and it can reliably
+      respond to a visitor's input quickly. If you have
+      an old speed report, a saved screenshot from your
+      web person, or a how-to guide from a few years ago,
+      TTI sits in it as one of the headline numbers. Run
+      the same test today and it is simply gone - not
+      renamed, not moved, retired. Nothing about your
+      website changed when it vanished. Google changed
+      the ruler.</p>
+      <h2>What 'fully interactive' meant</h2>
+      <p>Lighthouse called a page fully interactive when
+      3 things were all true. The page displays useful
+      content, which the test measured with First
+      Contentful Paint, the first text or image on
+      screen. The page has registered its event handlers
+      - the behind-the-scenes instructions that make
+      buttons, menus and forms do something - for most of
+      its visible elements. And the page responds to a
+      visitor's actions within 50 milliseconds, a
+      twentieth of a second, fast enough that a tap feels
+      instant. The working-out behind the number shows
+      why it was strict: starting at First Contentful
+      Paint, the test searched forward for a quiet window
+      of at least 5 seconds with no long tasks - any
+      single piece of browser work lasting over 50
+      milliseconds - and no more than 2 file downloads
+      still in flight. TTI was the end of the last long
+      task before that quiet window began. One chatty
+      script that kept waking up every few seconds could
+      push the number far out, because the 5 quiet
+      seconds could never start.</p>
+      <h2>How the old scores were graded</h2>
+      <p>Like the other Lighthouse numbers, the score was
+      a comparison against real websites, using data from
+      the HTTP Archive: a site at the 99th percentile
+      reached TTI in about 2.2 seconds, so a 2.2-second
+      TTI scored 99. The colour bands were 0 to 3.8
+      seconds green for fast, 3.9 to 7.3 seconds orange
+      for moderate, and over 7.3 seconds red for slow.
+      Google's own guidance at the time was to aim for a
+      TTI of under 5 seconds on average mobile hardware.
+      Two cautions for reading an old report today.
+      First, those bands graded the test phone and test
+      connection Lighthouse used, not your customers'
+      phones, so an old orange TTI was a warning light,
+      not a measurement of any real visitor's wait.
+      Second, TTI was never a Core Web Vital and never
+      one of the numbers Google uses to rank pages - it
+      was a lab diagnostic, useful for finding heavy
+      scripts, and that is all it ever claimed to be.</p>
+      <h2>Why Google retired it</h2>
+      <p>Lighthouse 10, released in February 2023, removed
+      TTI from the Performance score and moved its 10%
+      share of the score to Cumulative Layout Shift, the
+      number that grades whether page elements jump
+      around while loading, which rose to 25%. Google's
+      stated reason was that TTI was too sensitive to
+      outlier network requests and long tasks: because
+      the number hung on finding 5 fully quiet seconds, a
+      single stray download or one late script could
+      swing it wildly between 2 runs of the same test on
+      the same page, and a number that jumps around that
+      much cannot be trusted to grade anyone. The raw
+      value is still calculated inside Lighthouse's
+      machine-readable output with a score weight of
+      zero, so old automated systems that ask for it do
+      not break - but the human report no longer shows
+      it, and it counts for nothing in the score. So if
+      your overall score changed around an upgrade of the
+      test and nobody touched your website, this reshuffle
+      is the likeliest explanation: the weights moved,
+      not your page.</p>
+      <h2>What replaced it - watch these 2 instead</h2>
+      <p>Our recommended reading. The problem TTI was
+      pointing at - a page that looks ready but ignores
+      taps - is real, and it did not retire with the
+      metric. In the lab test, its job passed to Total
+      Blocking Time, which adds up how long the browser
+      was too busy to respond during loading; it uses the
+      same long-task idea without demanding 5 quiet
+      seconds, so it holds still between runs. For real
+      visitors, the job passed to Interaction to Next
+      Paint, which times how long your actual customers
+      wait after a tap or click for the screen to react,
+      and which is a Core Web Vital - one of the numbers
+      that does feed into how Google judges a page. So
+      the routine for an owner holding an old report is:
+      do not ask your web person to 'fix the TTI', because
+      there is nothing left to fix it in; ask instead what
+      the page's Total Blocking Time is in a fresh test and
+      what its Interaction to Next Paint is for real
+      visitors, and have the old TTI line translated into
+      those 2. A heavy chat widget, booking tool or
+      tracking script that was inflating TTI in 2022 is
+      very likely still the thing inflating both of its
+      replacements today - the name died, the weight did
+      not.</p>
+      <p>Sources for the facts above, checked 2026-12-22:
+      Chrome for Developers, 'Time to Interactive'
+      (a page is fully interactive when it displays useful
+      content measured by First Contentful Paint, event
+      handlers are registered for most visible page
+      elements, and the page responds to user interactions
+      within 50 milliseconds; the score compares the page's
+      TTI with real websites based on HTTP Archive data,
+      the 99th percentile being about 2.2 seconds for a
+      score of 99; bands 0-3.8 seconds green, 3.9-7.3
+      orange, over 7.3 red); web.dev, 'Time to Interactive'
+      (the metric measures the time from when the page
+      starts loading to when its main sub-resources have
+      loaded and it is capable of reliably responding to
+      user input quickly; calculated from First Contentful
+      Paint by searching forward for a quiet window of at
+      least 5 seconds with no long tasks and no more than
+      2 in-flight network GET requests, TTI being the end
+      of the last long task before that window, and a long
+      task being any task over 50 milliseconds; guidance
+      of under 5 seconds on average mobile hardware); and
+      the Lighthouse 10 announcement and follow-on
+      documentation (TTI removed from the Performance score
+      in Lighthouse 10 in February 2023 for being too
+      sensitive to outlier network requests and long tasks,
+      its 10% weight moved to Cumulative Layout Shift at
+      25%, the raw value retained in the JSON output at
+      weight 0, and TTI never a Core Web Vital). No other
+      statistics are cited: what your own page scores now
+      is read off a fresh test of your page, not estimated
+      from other businesses. The owner explanation, the
+      old-report reading routine and the replacement pair
+      are our analysis.</p>
+      <p>Related reading: the lab replacement, in
+      <a href="what-does-total-blocking-time-mean-on-my-speed-test.html">what
+      Total Blocking Time means on your speed test</a>;
+      the real-visitor replacement, in
+      <a href="what-does-interaction-to-next-paint-mean-on-my-speed-test.html">what
+      Interaction to Next Paint means</a>; the starting
+      point TTI was counted from, in
+      <a href="what-does-first-contentful-paint-mean-on-my-speed-test.html">what
+      First Contentful Paint means</a>; and the work that
+      created the long tasks, in
+      <a href="what-does-minimize-main-thread-work-mean-on-my-speed-test.html">what
+      'minimize main-thread work' means</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>Our free speed check measures your page the plain way - how long the page code takes to arrive and how heavy it is - and grades it in plain English. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Stylesheet weight is one part of a healthy setup - the full Site Health Watch audit checks your website speed, security, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+was+time+to+interactive+and+why+did+it+disappear+from+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
