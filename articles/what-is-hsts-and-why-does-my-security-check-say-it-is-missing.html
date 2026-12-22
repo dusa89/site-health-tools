@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is HSTS - and Why Does My Security Check Say It Is Missing?</title>
+<meta name="description" content="Your site has the padlock, so why does the check still complain? Because a padlock a browser may use is not the same as a padlock it must use. HSTS is the one-line header that tells browsers 'HTTPS only, no exceptions' - what it stops, the 3 parts of the line, and the careful order to turn it on in.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is HSTS - and Why Does My Security Check Say It Is Missing?</h1>
+    <p class="lede">Your padlock is available on every page, but nothing forces a browser to use it - the first request can still leave the insecure way and be caught there. Here is the 1-line header that makes HTTPS the only door, and the careful order to switch it on in.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-22 against
+      the OWASP cheat sheets on HTTP Strict Transport
+      Security and HTTP headers, the Mozilla web security
+      guidelines, and MDN's reference for the header
+      itself - the guidance of the people who build and
+      test browsers - not promises about your website.
+      The explanation for owners and the order to turn
+      it on in are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>HSTS stands for HTTP Strict Transport Security.
+      It is a single line your website can send back to
+      a visitor's browser, called the
+      Strict-Transport-Security header, and it says one
+      thing: 'from now on, only ever reach this site the
+      secure way.' The secure way is HTTPS, the address
+      that starts https:// and shows the padlock. The
+      insecure way is plain HTTP, the same address with
+      no padlock, where anything typed or shown can be
+      read or changed on its way across the network.
+      Most sites today will accept either door. HSTS
+      locks the insecure door for that browser: once it
+      has seen the line, it quietly rewrites every
+      attempt to reach you over HTTP into HTTPS before
+      the request even leaves the machine, for as long
+      as the line says to remember. It was published as
+      the internet standard RFC 6797 at the end of
+      2012, and every modern browser follows it.</p>
+      <h2>What it actually stops: the downgrade</h2>
+      <p>The attack it exists for is simple. A customer
+      on coffee-shop Wi-Fi types your name without the
+      https part, the way everyone does, and the first
+      request leaves their phone the insecure way. Your
+      site would normally bounce that request to the
+      secure address a split second later - but in that
+      split second, someone sitting between the customer
+      and your site can catch the insecure request and
+      answer it themselves, keeping the customer on a
+      fake insecure copy while passing everything back
+      and forth, reading passwords and card numbers as
+      they go. Security people call that a downgrade or
+      SSL-stripping attack. HSTS removes the split
+      second for every returning visitor: the browser
+      never sends the insecure request at all, so there
+      is nothing to catch. It adds a second protection
+      owners rarely hear about: on a site with HSTS, if
+      the security certificate is invalid, the browser
+      does not offer the usual 'proceed anyway' button.
+      The customer cannot click through the warning and
+      hand their details to whoever is on the other
+      side of a broken padlock.</p>
+      <h2>The 3 parts of the line</h2>
+      <p>The line has 1 required part and 2 optional
+      parts, separated by semicolons. The required part
+      is max-age: how many seconds the browser should
+      remember the rule. The numbers look odd until you
+      do the maths - 31536000 seconds is 1 year, and
+      63072000 is 2 years. Mozilla's guidelines set the
+      floor at 6 months, 15768000 seconds, and OWASP's
+      recommended line uses the full 2 years. Every
+      fresh visit restarts the clock, so regular
+      customers never reach the end of it. The first
+      optional part, includeSubDomains, extends the rule
+      to every address under yours - the shop., booking.
+      or mail. versions - instead of only the exact
+      address that sent it. The second, preload, asks
+      for your domain to be baked into the browsers
+      themselves, which is covered below. And there is
+      an off switch with the same shape: a line with
+      max-age=0 tells a browser, on its next secure
+      visit, to forget the rule at once.</p>
+      <h2>The honest limit: the first visit</h2>
+      <p>HSTS has a gap, and a straight guide should name
+      it. The browser can only follow a rule it has
+      already been given, and it will only accept the
+      line when it arrives over a secure connection -
+      sent over plain HTTP, the header is ignored on
+      purpose, so an attacker cannot set or cancel it.
+      That means a brand-new visitor's very first trip
+      to your site still starts the insecure way, and
+      so does a visit after the remembered period has
+      run out. Testers call this trust on first use: the
+      first knock is unprotected, every knock after it
+      is not. The preload list is the patch. Browsers
+      ship with a built-in list of domains that are
+      HTTPS-only from the very first visit; the list is
+      maintained by Google and used by all the major
+      browsers. Getting on it is a formal step, not a
+      setting: your site must serve a valid certificate,
+      redirect every insecure request to the secure
+      address on the same host, serve every subdomain
+      over HTTPS, and send a header with a max-age of
+      at least 1 year plus both includeSubDomains and
+      preload.</p>
+      <h2>Why you turn it on in small steps</h2>
+      <p>Here is the part that makes this header
+      different from the others your check lists: it
+      cannot be taken back quickly. If the rule is live
+      with a 2-year memory and your certificate then
+      expires or a subdomain turns out to still need the
+      insecure door, OWASP warns that legitimate
+      visitors can be locked out for the whole
+      remembered period - the browser is doing exactly
+      what you told it to do. So the safe order, the one
+      MDN lays out, is a ramp. Start with max-age=300,
+      5 minutes, with includeSubDomains: long enough to
+      prove nothing breaks, short enough that a mistake
+      costs minutes. Then a week, 604800. Then a month,
+      2592000. Only when every stage has passed clean -
+      every page, every subdomain, the certificate
+      renewing itself properly - raise it to a year or
+      2 years. And treat preload as the last step, not
+      the first: OWASP warns that the preload flag can
+      have permanent consequences if you later find you
+      need to go back, because your domain now ships
+      inside the browsers themselves. Preload is for a
+      site that is certain it will never need the
+      insecure door again, on any subdomain, ever.</p>
+      <h2>The sentence to hand whoever runs your site</h2>
+      <p>'Confirm the whole site, including every
+      subdomain, works over HTTPS, then add HSTS on the
+      5-minute setting and show me it live, and we will
+      raise it stage by stage.' A good answer names the
+      current max-age, or says plainly there is none
+      yet, and shows the ramp plan. The answers to be
+      wary of are 'we have SSL, so we are covered' - a
+      certificate makes the secure door available, HSTS
+      is what makes it the only door - and 'I set it to
+      2 years with preload on day one,' which skips every
+      safety stage this guide just walked through. Your
+      security check flags the missing header because it
+      is checking the lock, not the door.</p>
+      <p>Sources for the facts above, checked 2026-12-22:
+      OWASP HTTP Strict Transport Security Cheat Sheet
+      (HSTS is an opt-in enhancement delivered through a
+      special response header; once received, the browser
+      prevents any communication over HTTP to the domain;
+      the specification was published at the end of 2012
+      as RFC 6797; HSTS does not allow a user to override
+      an invalid certificate message; recommended example
+      max-age=63072000; includeSubDomains; preload, with
+      a warning that the preload flag can have permanent
+      consequences); OWASP HTTP Headers Cheat Sheet
+      (the same recommended value, with the warning that
+      a misconfigured header or an expired or revoked
+      certificate can leave legitimate users unable to
+      access the site until the duration expires);
+      Mozilla Web Security guidelines (max-age must be
+      at least 6 months, 15768000 seconds, with longer
+      periods such as 2 years recommended; preload
+      inclusion requires includeSubDomains); MDN
+      Strict-Transport-Security reference, via the
+      sources above (max-age is the time in seconds the
+      browser remembers the host is HTTPS-only;
+      31536000 is 1 year; max-age=0 deletes the policy;
+      the header is honoured only over HTTPS and ignored
+      over HTTP; each receipt refreshes the expiry; the
+      staged rollout of 300, 604800 and 2592000 seconds
+      before a year or more; the preload list is
+      maintained by Google, used by all major browsers,
+      and is not part of the HSTS specification, with
+      submission requiring a valid certificate, an
+      HTTP-to-HTTPS redirect on the same host, HTTPS on
+      all subdomains, and a base-domain header of at
+      least 31536000 with includeSubDomains and preload);
+      OWASP WSTG HSTS test guide (trust on first use:
+      the first visit, or any visit after the policy
+      expires, is still made over plain HTTP unless the
+      host is preloaded). No other statistics are cited.
+      The owner framing and the ramp order as advice are
+      our analysis.</p>
+      <p>Related reading: the full set this header
+      belongs to, in
+      <a href="my-security-check-says-missing-security-headers-what-does-that-mean.html">what
+      'missing security headers' means</a>; the sibling
+      header that guards what a page may load, in
+      <a href="what-is-a-content-security-policy-and-why-does-my-security-check-say-mine-is-missing.html">what
+      a Content Security Policy is</a>; the half-secure
+      pages HSTS cannot fix for you, in
+      <a href="why-does-my-website-say-not-fully-secure-even-though-i-have-ssl.html">why
+      a site with SSL still says 'not fully secure'</a>;
+      and the certificate failure HSTS makes impossible
+      to click past, in
+      <a href="my-websites-security-certificate-expired-what-are-customers-seeing.html">what
+      customers see when a certificate expires</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+hsts+and+why+does+my+security+check+say+it+is+missing+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
