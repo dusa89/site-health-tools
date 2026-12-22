@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Reduce JavaScript Execution Time' Mean on My Speed Test?</title>
+<meta name="description" content="Your page can look loaded and still ignore every tap, because its scripts are busy running on the one thread that also answers taps. What JavaScript execution time measures, the 2-second warning and 3.5-second fail lines, and how to read the per-file list to find the script eating your page.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Reduce JavaScript Execution Time' Mean on My Speed Test?</h1>
+    <p class="lede">Your page can look loaded and still ignore every tap while its scripts finish running. Here is what execution time measures, the 2 and 3.5 second lines, and how the per-file list names the script to fix first.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-22 against
+      the Chrome for Developers Lighthouse page on
+      reducing JavaScript execution time - the
+      documentation of the team that builds the test
+      itself - not promises about your website. The
+      explanation for owners and the fix order are our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>JavaScript is the code that makes your page do
+      things: open the menu, run the slider, load the
+      chat box, check the booking form. Before any of it
+      can run, the visitor's browser has to read it and
+      translate it, a step called parsing and compiling,
+      and then it runs on the browser's main thread - the
+      single worker that also draws the page and answers
+      taps and clicks. Execution time is how long that
+      worker spends on your scripts while the page loads.
+      While it is busy running code, it cannot answer a
+      tap. So a page can look finished and still feel
+      dead under a customer's finger: the picture arrived,
+      but the worker is still working through the scripts
+      that came with it. Google's own page on this audit
+      puts it plainly: run a lot of code before it is
+      really needed and you delay the moment the page
+      becomes truly usable, which is how visitors judge
+      your speed no matter what the download time said.</p>
+      <h2>The 2 lines: warning at 2 seconds, fail at 3.5</h2>
+      <p>This is one of the few speed lines with hard
+      numbers published by the test maker itself.
+      Lighthouse shows a warning when JavaScript execution
+      takes longer than 2 seconds, and the audit fails
+      when execution takes longer than 3.5 seconds. Those
+      seconds are not download seconds. A script can
+      arrive quickly, even from the browser's own stored
+      copy, and still cost real time, because reading it,
+      translating it and running it is work the phone's
+      processor has to do every visit. That is why this
+      line hits phone visitors hardest: the mid-range
+      phone most of your customers carry does this work
+      far more slowly than the office computer your web
+      person tested on, and the report is measured the
+      phone's way, not the office's.</p>
+      <h2>How to read the per-file list</h2>
+      <p>The useful part of this audit is not the total,
+      it is the list under it. To help you find the
+      biggest contributors, Lighthouse reports, for each
+      script file your page loads, the time spent
+      executing it, evaluating it and parsing it. Read it
+      top down: the first 1 or 2 files are usually most
+      of the cost, and each name tells a story. A file
+      named after your page builder or your theme is your
+      own site's machinery. A file named after a company
+      you recognise - a chat widget, an analytics tool, a
+      reviews badge, an advertising pixel - is a guest you
+      invited, and its cost is being paid by your
+      customers' phones. A file you do not recognise at
+      all is the first question for whoever runs your
+      site: nothing should be running on your page that
+      nobody can explain. The question is never just 'how
+      much code is there?' It is 'what is each big script
+      doing for a customer in the first seconds, and what
+      could wait, shrink, or leave?'</p>
+      <h2>The 4 fixes the test maker names</h2>
+      <p>Google's page names 4 routes, and they are worth
+      hearing in owner order. One, send only the code
+      users need, by splitting the code: the page a
+      customer lands on should not carry the scripts for
+      every other page and feature on the site, loaded
+      just in case. Two, remove unused code - the leftover
+      scripts from the old booking plugin, the test widget
+      and last year's promotion that nobody switched off.
+      Three, minify and compress what remains, so the
+      file the phone has to read is the small machine
+      version, not the roomy human version. And four,
+      reduce repeat trips by caching the code properly,
+      the pattern Google calls PRPL, so returning visitors
+      are not paying the full fetching cost again. Notice
+      what is not on the list: a faster hosting package.
+      Execution happens on the visitor's phone, after the
+      file arrives. A bigger server cannot do the phone's
+      reading and running for it, which is why sites on
+      expensive hosting still fail this line.</p>
+      <h2>The sentence to hand whoever runs your website</h2>
+      <p>'Show me the execution list, file by file, and
+      tell me what the top 2 scripts do.' A good answer
+      names each one, says what breaks if it waits until
+      after the page is usable, and has already removed
+      the ones with no answer. The answer to be wary of
+      is 'every website has that warning' - at under 2
+      seconds there is no warning to explain away, and
+      the gap between your total and that line is time
+      your customers spend tapping a page that has not
+      started listening yet.</p>
+      <p>Sources for the facts above, checked 2026-12-22:
+      the Chrome for Developers Lighthouse page 'Reduce
+      JavaScript execution time' (JavaScript is parsed
+      and compiled before use; JavaScript is executed on
+      the main thread; running a lot of code before it is
+      really needed delays Time To Interactive, one of
+      the key metrics for how users perceive page speed;
+      Lighthouse shows a warning when JavaScript
+      execution takes longer than 2 seconds and the audit
+      fails when it takes longer than 3.5 seconds; to
+      identify the biggest contributors, Lighthouse
+      reports the time spent executing, evaluating and
+      parsing each JavaScript file the page loads; the
+      named fixes are code splitting so only the code
+      users need is sent, minifying and compressing code,
+      removing unused code, and reducing network trips by
+      caching code with the PRPL pattern). No other
+      statistics are cited: your execution time is read
+      off your own page's report, file by file, not
+      estimated from other businesses. The phone-versus-
+      office framing, the guest-script reading of the
+      list and the fix order are our analysis.</p>
+      <p>Related reading: the wider worker these scripts
+      are queuing for, in
+      <a href="what-does-minimize-main-thread-work-mean-on-my-speed-test.html">what
+      'minimize main-thread work' means</a>; the dead
+      seconds this work creates, in
+      <a href="what-does-total-blocking-time-mean-on-my-speed-test.html">what
+      Total Blocking Time means</a>; the code that loads
+      but never runs, in
+      <a href="what-does-reduce-unused-javascript-mean-on-my-speed-test.html">what
+      'reduce unused JavaScript' means</a>; and the
+      shrinking step from the fix list, in
+      <a href="what-does-minify-javascript-mean-on-my-speed-test.html">what
+      'minify JavaScript' means</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>Our free speed check measures your page the plain way - how long the page code takes to arrive and how heavy it is - and grades it in plain English. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Stylesheet weight is one part of a healthy setup - the full Site Health Watch audit checks your website speed, security, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+reduce+javascript+execution+time+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
