@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is MTA-STS - and Can Someone Read My Business Email on Its Way to Me?</title>
+<meta name="description" content="SPF, DKIM and DMARC check who email is from. MTA-STS protects the trip itself: it tells other mail servers to deliver to you only over an encrypted connection to your real mail servers. What it is, the testing and enforce modes, and the safe order to turn it on.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is MTA-STS - and Can Someone Read My Business Email on Its Way to Me?</h1>
+    <p class="lede">SPF, DKIM and DMARC check who an email is from. MTA-STS protects the trip itself - encrypted delivery, to your real mail servers only. Here is what it is, and the safe order to switch it on.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-21 against
+      RFC 8461, the standard that defines MTA-STS, RFC
+      8460 on TLS reporting, and Google Workspace Admin
+      Help - the primary sources, not promises about your
+      website. The explanation for owners and the rollout
+      order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>When an email travels to your business, it hops
+      from the sender's mail server to yours. That hop is
+      normally encrypted, but on most of the internet the
+      encryption is optional: if the connection cannot be
+      encrypted, many servers quietly deliver the message
+      unencrypted rather than not deliver it at all. A
+      snooper sitting on that path - or an attacker who
+      tricks the sending server - can push the connection
+      down to plain text and read or copy the message on
+      its way past. MTA-STS is a published rule from your
+      domain that closes that gap. It says, in effect:
+      these are my real mail servers, they support
+      encrypted delivery, and if you cannot reach one of
+      them over a properly encrypted connection, do not
+      deliver to me at all. It is the missing fourth piece
+      next to the three checks most owners have heard of:
+      SPF, DKIM and DMARC prove who a message is from.
+      MTA-STS protects the road the message travels on.</p>
+      <h2>What you actually publish: 2 pieces</h2>
+      <p>Unlike the other email settings, which are single
+      lines in your domain's settings, MTA-STS has 2
+      parts. The first is a short announcement record at
+      the address _mta-sts in front of your domain. It
+      reads like v=STSv1 followed by an id, a version
+      label you change every time the policy changes, so
+      sending servers know to fetch the fresh copy. The
+      second part is the policy itself: a small plain
+      text file your domain serves over a secure web
+      connection at a fixed address beginning
+      mta-sts dot your domain, in a folder named
+      .well-known, in a file named mta-sts.txt. Serving
+      it over HTTPS matters: the policy arrives through a
+      channel an attacker on the mail path cannot quietly
+      rewrite. Inside the file are 4 kinds of lines. The
+      version, always STSv1. The mode, explained below.
+      One mx line for each server allowed to receive your
+      mail. And max_age, how many seconds senders may
+      keep a copy of the policy before checking again -
+      the standard caps it at 31,557,600 seconds, about 1
+      year, and expects values of weeks or more once the
+      policy is settled.</p>
+      <h2>The 3 modes: testing, enforce, none</h2>
+      <p>The mode line decides what a sending server does
+      when a delivery check fails. In enforce mode, the
+      strong setting, it must not deliver to a server that
+      is not on your mx list, does not offer encrypted
+      delivery, or whose security certificate does not
+      properly match its name. The message waits and is
+      retried rather than travelling unprotected. In
+      testing mode, the sender runs the same checks but
+      delivers the message anyway, and reports what failed
+      - nothing is blocked, you just get to see the
+      problems. In none mode, the policy is switched off
+      cleanly. That middle mode is why turning MTA-STS on
+      is safe when done in the right order: you watch
+      first, and only enforce once you know legitimate
+      mail will pass.</p>
+      <h2>The reports that make testing mode useful</h2>
+      <p>Testing mode only tells you something if you also
+      turn on its companion, TLS reporting, defined in
+      RFC 8460. That is 1 more record, at _smtp._tls in
+      front of your domain, starting v=TLSRPTv1 and naming
+      an email address of yours where reports should go.
+      Sending servers then send you daily reports about
+      their connections to your mail servers: how many
+      deliveries were encrypted cleanly, and what failed -
+      an expired certificate, a server name that is not on
+      your list, a connection with no encryption offered.
+      Google's own setup guidance puts this record first,
+      before MTA-STS itself, so the reports are already
+      flowing when the policy goes live. Think of it as
+      the email version of the DMARC reports you may
+      already get: same idea, aimed at the transport
+      instead of the sender.</p>
+      <h2>The safe order to turn it on</h2>
+      <p>Our recommended order, following Google's
+      documented sequence. First, list every server that
+      genuinely receives your mail, including any filtering
+      service in front of your mailbox provider - a server
+      missing from the mx lines is the classic self-inflicted
+      wound here. Second, publish TLS reporting and give it
+      a real mailbox someone checks. Third, publish the
+      policy file and the announcement record in testing
+      mode with a short max_age, around a day, so a mistake
+      is not cached for long. Fourth, read the daily
+      reports for a couple of weeks and fix what they show.
+      Fifth, switch the file to enforce, change the id in
+      the announcement record to a new value, and lengthen
+      max_age in steps toward weeks. Skipping straight to
+      enforce is the 1 way this setting can actually lose
+      you mail, which is why no careful setup guide
+      recommends it.</p>
+      <h2>What MTA-STS does not do</h2>
+      <p>Three honest limits. It protects mail sent TO your
+      domain; the mail you send out is protected only if
+      the person you are writing to has published their own
+      policy. It only binds sending servers that support
+      MTA-STS - the big mailbox providers do, plenty of
+      smaller servers do not yet, and those keep delivering
+      the old way, so publishing a policy never makes your
+      mail less safe than today. And it is not a spam or
+      spoofing fix: a message can arrive over a perfectly
+      encrypted connection and still be a forgery, which is
+      what DMARC is for. The 4 settings are a set, each
+      covering a different failure.</p>
+      <h2>The sentence to hand whoever runs your email</h2>
+      <p>'Do we have MTA-STS, and is it in testing or
+      enforce?' A good answer names the mode and where the
+      TLS reports go. The answer to be wary of is 'our
+      email is encrypted' with nothing behind it - without
+      a published policy, that encryption is a preference
+      the sending server can drop, not a rule it has to
+      follow.</p>
+      <p>Sources for the facts above, checked 2026-12-21:
+      RFC 8461, SMTP MTA Strict Transport Security (the
+      policy is announced by a TXT record at _mta-sts
+      beginning v=STSv1 with an id senders compare to
+      refetch on change; the policy file is served over
+      HTTPS at the .well-known/mta-sts.txt address on the
+      mta-sts subdomain; policy lines are version, mode,
+      mx and max_age; modes are enforce, testing and none;
+      in enforce mode senders must not deliver to a host
+      that fails the MX match, certificate validation or
+      STARTTLS; max_age is in seconds, maximum 31557600,
+      with values of weeks or more expected) and RFC 8460
+      on SMTP TLS reporting, with Google Workspace Admin
+      Help, 'About MTA-STS and TLS reporting' and 'Turn on
+      MTA-STS and TLS reporting' (MTA-STS requires
+      authentication checks and encryption for email sent
+      to your domain; add the TLS reporting record at
+      _smtp._tls, v=TLSRPTv1 with a rua mailbox, before
+      the _mta-sts record; change the id to a new unique
+      value every time the policy changes; set the policy
+      to testing first, check the daily reports, then
+      change to enforce). No statistics are cited: whether
+      you have this setting is read off your own domain,
+      not estimated from other businesses. The downgrade
+      explanation, the 4-settings framing and the rollout
+      order are our analysis.</p>
+      <p>Related reading: what the padlock on an email
+      actually promises, in
+      <a href="is-my-business-email-private-what-the-gmail-lock-icon-means.html">what
+      the Gmail lock icon means for your business
+      email</a>; why the sender checks still matter, in
+      <a href="do-i-need-dmarc-if-i-already-have-spf-and-dkim.html">whether
+      you need DMARC if you already have SPF and
+      DKIM</a>; the report emails explained, in
+      <a href="i-keep-getting-dmarc-report-emails-what-are-they.html">what
+      those DMARC report emails are</a>; and the missing
+      signing record, in
+      <a href="why-does-my-email-checker-say-dkim-record-not-found.html">why
+      your checker says DKIM record not found</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+mta+sts+and+can+someone+read+my+business+email+on+its+way+to+me+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
