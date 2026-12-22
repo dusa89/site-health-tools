@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is TLS-RPT - and Why Am I Getting Report Files About My Business Email?</title>
+<meta name="description" content="TLS-RPT is the one DNS record that makes other mail servers send you a daily report on whether email arrived encrypted or something went wrong on the way. What the record says, what the JSON report files contain, and what to do when one shows a failure.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is TLS-RPT - and Why Am I Getting Report Files About My Business Email?</h1>
+    <p class="lede">A daily report on whether email reached you encrypted - that is what this 1 record asks the world's mail servers to send you. Here is what it says, what the report files contain, and what a failure is telling you.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-22 against
+      RFC 8460, the standard that defines SMTP TLS
+      reporting, and Google Workspace Admin Help on TLS
+      reporting - the primary sources, not promises about
+      your website. The explanation for owners and the
+      triage advice are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Most email settings are silent. You publish them,
+      other mail servers read them, and you never hear
+      whether they worked. TLS-RPT is the setting that
+      talks back. It is 1 small record in your domain's
+      settings that tells every sending mail server:
+      when you deliver email to me, send a daily report
+      to this address saying how the encrypted connection
+      went. How many deliveries arrived over a properly
+      encrypted connection. How many failed, and why -
+      an expired security certificate, a server name that
+      does not match, no encryption offered at all. If
+      strange report files about your business email have
+      started landing in an inbox, this record is almost
+      certainly why: somebody - you, your web person, or
+      your email provider during setup - turned the
+      reporting on, and the reports are doing exactly
+      what they were asked to do.</p>
+      <h2>The record itself: 2 parts, exactly 1 record</h2>
+      <p>The record is a single text record at a fixed
+      address: _smtp._tls in front of your domain name.
+      Inside it are just 2 required pieces. It must
+      start with the version tag, v=TLSRPTv1 - a record
+      that does not start that way is not a TLS-RPT
+      record at all. Then comes the rua tag, which names
+      where the reports go: an email address after
+      mailto:, or a web address after https: where the
+      report is posted automatically. You can list more
+      than 1 destination, separated by commas, so the
+      reports can go to you and to a reporting service at
+      the same time. And you publish exactly 1 of these
+      records: 2 competing records leave sending servers
+      guessing which address you meant, the same class of
+      problem as having 2 SPF records. That is the whole
+      setup. There is no policy file and nothing to host -
+      of all the email settings in this series, this is
+      the simplest one to switch on.</p>
+      <h2>What is inside a report file</h2>
+      <p>The reports arrive as JSON files - text written
+      for computers to read, often squeezed into a
+      compressed attachment - 1 report per sending
+      provider per day, covering a full day counted in
+      UTC time. Each report names who sent it, the day it
+      covers, and then the part that matters: for each of
+      your mail servers, a count of sessions that
+      succeeded and sessions that failed, and for the
+      failures, a reason code in plain categories - the
+      certificate could not be validated, the certificate
+      had expired, the connection never got encrypted,
+      the server reached was not a server your policy
+      allows. A report where every count sits under
+      successful is a quiet all-clear: it looks like
+      paperwork, and that is all it is. A report with
+      failures is not an accusation and not a hack alert.
+      It is a delivery diary saying: on this day, this
+      many senders could not reach you the encrypted way,
+      and here is the exact step where it broke.</p>
+      <h2>Why it exists: it is the eyes for MTA-STS</h2>
+      <p>On its own, TLS-RPT changes nothing about how
+      your email is delivered. It blocks nothing and
+      encrypts nothing - it only reports. Its real job is
+      as the companion to MTA-STS, the setting that can
+      require senders to deliver to you only over an
+      encrypted connection to your real mail servers.
+      Switching a rule like that straight to enforce,
+      blind, is how legitimate mail gets refused. So the
+      documented order - Google's own setup guidance
+      included - is reporting first: publish the TLS-RPT
+      record before the MTA-STS policy, run the policy in
+      testing mode, and read these daily reports for a
+      while. The reports show you every failure while
+      failures are still harmless. Only when the reports
+      come back clean do you move the policy to enforce,
+      knowing real senders will pass. The same reports
+      also cover DANE, the other encrypted-delivery
+      system, where one is in use. Think of the pairing
+      this way: MTA-STS is the lock, TLS-RPT is the log
+      that tells you who rattled it and whether it held.</p>
+      <h2>What to do with the reports, in order</h2>
+      <p>Our recommended routine is simple. First, send
+      them somewhere they will actually be seen: a
+      dedicated mailbox or a reporting service, not a
+      busy personal inbox where a daily machine file
+      trains you to ignore it. Second, do not chase
+      single failures from a single small sender - one
+      misconfigured server out in the world is that
+      sender's problem, and the report naming it is the
+      system working. Third, act when the same failure
+      repeats across senders or points at your own side:
+      a certificate failure naming your mail server is
+      yours to fix, and it usually means a renewal was
+      missed. Fourth, if you run MTA-STS in testing mode,
+      treat a clean run of reports as the green light
+      for enforce - and keep the reports on afterwards,
+      because they are also your early warning the next
+      time a certificate or a server name changes. The
+      sentence to hand whoever runs your email: 'Show me
+      last week of TLS reports and point to any failure
+      that is ours.' If they cannot produce the reports,
+      the reporting was never really on.</p>
+      <p>Sources for the facts above, checked 2026-12-22:
+      RFC 8460, 'SMTP TLS Reporting' (a TLS-RPT record is
+      a single TXT record published at _smtp._tls in
+      front of the domain; the record begins v=TLSRPTv1;
+      the rua tag is required and gives the aggregate
+      reporting destination as a mailto: or https: URI,
+      with multiple destinations separated by commas;
+      reporting servers send aggregate reports in JSON
+      format, commonly compressed, summarising successful
+      and failed TLS sessions and the policy - MTA-STS or
+      DANE - under which they were attempted, with failure
+      details), and Google Workspace Admin Help on TLS
+      reporting (add the TLS reporting record before
+      turning on MTA-STS, so reports are flowing when the
+      policy goes live; read the reports in testing mode
+      before enforcing). No other statistics are cited:
+      whether you have this record, and what your reports
+      say, is read off your own domain, not estimated
+      from other businesses. The owner explanation, the
+      lock-and-log framing, the triage routine and the
+      hand-over sentence are our analysis.</p>
+      <p>Related reading: the lock these reports watch,
+      in <a href="what-is-mta-sts-and-can-someone-read-my-business-email-on-its-way-to-me.html">what
+      MTA-STS is and whether someone can read your email
+      on its way to you</a>; the older report emails, in
+      <a href="i-keep-getting-dmarc-report-emails-what-are-they.html">what
+      those DMARC report emails are</a>; what the padlock
+      promises, in
+      <a href="is-my-business-email-private-what-the-gmail-lock-icon-means.html">what
+      the Gmail lock icon means for your business
+      email</a>; and the missing signing record, in
+      <a href="why-does-my-email-checker-say-dkim-record-not-found.html">why
+      your checker says DKIM record not found</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+tls+rpt+and+why+am+i+getting+report+files+about+my+business+email+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
