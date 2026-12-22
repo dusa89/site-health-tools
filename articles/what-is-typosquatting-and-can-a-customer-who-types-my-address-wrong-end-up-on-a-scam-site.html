@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is Typosquatting - and Can a Customer Who Types My Address Wrong End Up on a Scam Site?</title>
+<meta name="description" content="Typosquatting is registering the one-letter-off version of your web address so a customer who mistypes it lands on the squatter's page instead of yours. How lookalike addresses are built, what they are used for, and the cheap defences that work.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is Typosquatting - and Can a Customer Who Types My Address Wrong End Up on a Scam Site?</h1>
+    <p class="lede">One letter wrong, and your customer is on somebody else's page wearing your logo. Here is how lookalike addresses are built, what they do with your customers, and the cheap defences that shut them down.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-22 against
+      CISA, the US cybersecurity agency - its phishing
+      guidance and its write-up of how attackers acquire
+      lookalike domains - and the US Anticybersquatting
+      Consumer Protection Act, the federal law at
+      15 U.S.C. 1125(d). The explanation for owners and
+      the defence routine are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Yes. Your web address only protects the people
+      who type it exactly right. Typosquatting is
+      registering the versions of your address that
+      people land on when their fingers slip: a letter
+      dropped, 2 letters swapped, a neighbouring key hit
+      instead, or the right name with the wrong ending.
+      CISA describes typosquatting as a form of
+      cybersquatting that targets people who mistype a
+      web address. The squatter does not hack your
+      website, touch your server, or need your password.
+      They simply own the wrong door - and every customer
+      who walks through it believes they have arrived at
+      your business, because the page on the other side
+      can be a copy of yours, logo and all. What happens
+      next is the squatter's choice: a fake login or
+      payment page that harvests card details, a page
+      full of ads and downloads, or an email address on
+      that lookalike domain used to send invoices that
+      appear to come from you.</p>
+      <h2>The 4 ways a lookalike address is built</h2>
+      <p>CISA's material names the patterns. First, the
+      plain typo: a dropped, doubled, swapped or
+      neighbouring letter, the address your own fingers
+      produce on a bad day. Second, a different ending:
+      your exact name under .net, .co or another
+      top-level domain instead of your .com, so the name
+      reads perfectly and only the ending is off. Third,
+      the homoglyph: a letter swapped for a character
+      that looks identical but is not the same letter to
+      a computer. Fourth, the internationalised version
+      of that trick, the IDN homograph attack, where
+      letters from another alphabet - CISA names Cyrillic
+      and Greek - build an address that displays as yours
+      while being a completely different registration.
+      The same trick runs in email, where it is easier
+      still: CISA warns that phishing sender addresses
+      imitate a legitimate business by altering or
+      omitting a few characters, and that a malicious
+      site may look identical to the real one while its
+      address uses a variation in spelling or a different
+      domain. Nobody reads an address character by
+      character. That is the whole business model.</p>
+      <h2>Why this is worse than a lost visitor</h2>
+      <p>A customer who mistypes your address and lands
+      nowhere shrugs and tries again. A customer who
+      lands on a convincing copy does not know anything
+      went wrong - so the damage lands on you twice. The
+      sale, the card details or the login they hand over
+      go to the squatter. And when the fake page takes
+      their money and delivers nothing, the business they
+      blame, review and warn friends about is yours: as
+      far as they ever knew, they were on your website.
+      The email version cuts the other way: an invoice
+      sent from a one-letter-off version of your domain
+      passes a quick glance, so a customer can pay the
+      lookalike believing they paid you, the same pattern
+      as the supplier bank-details scam, run in your
+      name. None of this shows up in your own website's
+      logs, analytics or security scans, because your
+      website is never involved. That invisibility is
+      why owners usually learn about a lookalike from an
+      angry customer instead of from their own tools.</p>
+      <h2>What the law gives you - and its limits</h2>
+      <p>Two routes exist, and both turn on bad faith.
+      In the US, the Anticybersquatting Consumer
+      Protection Act of 1999 lets a trademark owner sue
+      over a domain that is identical or confusingly
+      similar to their mark, when it was registered,
+      trafficked in or used with a bad-faith intent to
+      profit; a court can award statutory damages of
+      $1,000 to $100,000 per domain name. The second
+      route is ICANN's UDRP, the domain industry's own
+      dispute process, where a complaint must prove all
+      3 of: the name is identical or confusingly similar
+      to a trademark you hold, the holder has no rights
+      or legitimate interest in it, and it was registered
+      and is being used in bad faith. Panels treat a
+      deliberate misspelling of a mark as confusingly
+      similar, so a true typosquat is exactly the case
+      these routes were built for. The limits are real,
+      though: both routes are reactive, they take time
+      and some money, they work name by name while new
+      variations cost a squatter almost nothing, and the
+      US Act only reaches as far as US law does. The law
+      is the mop. The defences below are the fence.</p>
+      <h2>The defences that actually work, in order</h2>
+      <p>Our recommended order. First, buy the obvious
+      versions yourself: the 2 or 3 likeliest misspellings
+      of your name and your name under the other common
+      endings, pointed at your real site. A domain
+      registration costs little per year, and a name you
+      own is a name no squatter can register - this is
+      the cheapest security purchase a small business can
+      make. Second, put email protection on every domain
+      you own, including the lookalikes: a DMARC record
+      set to reject means mail claiming to be from your
+      lookalike domains fails authentication, which
+      blunts the fake-invoice version even on names you
+      bought purely defensively and never use. Third,
+      look once: search your own business name with the
+      common slips and endings and see what is already
+      registered and what those pages do - a parked page
+      is a nuisance, a live copy of your site is a
+      takedown to start this week, through the registrar
+      and, where a mark is involved, the routes above.
+      Fourth, teach the glance: on your invoices and
+      emails, your real address printed in full gives
+      customers something to check a suspicious message
+      against. The sentence to hand whoever runs your
+      website: 'Which misspellings and endings of our
+      address do we own, and which ones does somebody
+      else own?' If nobody has ever asked, the answer is
+      that nobody knows - and that unknown is the risk,
+      not any single squatter.</p>
+      <p>Sources for the facts above, checked 2026-12-22:
+      CISA, 'Avoiding Social Engineering and Phishing
+      Attacks' (ST04-014: a phishing sender address may
+      imitate a legitimate business by altering or
+      omitting a few characters; malicious websites may
+      look identical to a legitimate site while the URL
+      uses a variation in spelling or a different domain,
+      such as .com versus .net) and the CISA-mirrored
+      ATT&amp;CK technique T1583.001, 'Domains' (adversaries
+      choose domains similar to legitimate ones, including
+      through homoglyphs or a different top-level domain;
+      typosquatting may be used to aid delivery of
+      malicious pages; internationalised domain names and
+      different character sets such as Cyrillic and Greek
+      are used for IDN homograph attacks, creating
+      visually similar lookalike domains); the
+      Anticybersquatting Consumer Protection Act of 1999,
+      15 U.S.C. 1125(d) (a trademark owner may sue over a
+      domain identical or confusingly similar to a
+      distinctive or famous mark that was registered,
+      trafficked in or used with bad-faith intent to
+      profit; statutory damages of $1,000 to $100,000 per
+      domain name under 15 U.S.C. 1117(d)); and ICANN's
+      Uniform Domain-Name Dispute-Resolution Policy (a
+      complaint must prove all 3 elements: confusing
+      similarity to a mark, no rights or legitimate
+      interests in the holder, and registration and use in
+      bad faith). No other statistics are cited: which
+      lookalikes of your address exist is read off the
+      live domain register, not estimated from other
+      businesses. The owner explanation, the wrong-door
+      framing and the defence order are our analysis.</p>
+      <p>Related reading: the full copy, in
+      <a href="someone-copied-my-entire-website.html">what
+      to do when someone copies your entire website</a>;
+      the scam that aims this trick at you as the payer,
+      in
+      <a href="my-supplier-emailed-new-bank-details-should-i-pay.html">whether
+      to pay when a supplier emails new bank details</a>;
+      the same glance attack in the physical world, in
+      <a href="could-a-fake-qr-code-sticker-steal-my-customers.html">whether
+      a fake QR code sticker can steal your customers</a>;
+      and the mail that really is not from you, in
+      <a href="why-am-i-getting-spam-emails-from-my-own-address.html">why
+      you get spam emails from your own address</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+typosquatting+and+can+a+customer+who+types+my+address+wrong+end+up+on+a+scam+site+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
