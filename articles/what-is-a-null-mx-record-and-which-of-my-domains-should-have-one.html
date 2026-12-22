@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is a Null MX Record - and Which of My Domains Should Have One?</title>
+<meta name="description" content="Most owners buy extra domains and never think about their mail settings. With no mail record at all, the internet quietly delivers mail for that domain to your web server and retries for days. A null MX is the one-line record that says 'this domain takes no email' - here is what it does, and the one domain it must never go on.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is a Null MX Record - and Which of My Domains Should Have One?</h1>
+    <p class="lede">A domain with no mail records is not a domain with no mail - senders deliver to your web server instead and retry for days. Here is the 1-line record that closes the door properly, and the domain it must never touch.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-22 against
+      RFC 7505, the internet standard that defines the
+      null MX record, written by the engineers who run
+      the mail system itself - not promises about your
+      website. Which of your domains should carry one is
+      our analysis.</p>
+      <h2>The short answer</h2>
+      <p>An MX record is the line in your domain's public
+      settings that tells the world where email for that
+      domain is delivered - MX stands for mail exchanger.
+      A null MX is a special single MX record that points
+      at nothing on purpose: its mail server name is a
+      single dot, the root of the whole naming system,
+      which is not a real machine and can never be one.
+      Published on a domain, it is a posted sign that
+      says 'this domain accepts no email.' Any mail
+      server that checks the sign turns away at the door
+      instead of knocking. It exists for the domains
+      almost every business quietly owns and forgets: the
+      parked name you bought so a competitor could not,
+      the .net or misspelled twin of your real address,
+      the old domain from the business name you no longer
+      use. Those domains were never meant to receive a
+      single message - but until you post the sign, the
+      mail system does not know that.</p>
+      <h2>No record at all is not the same as no mail</h2>
+      <p>Here is the part that surprises owners. Deleting
+      every MX record does not switch a domain's mail
+      off. The older mail standard, RFC 5321, tells
+      senders that when a domain has no MX records, they
+      should treat the domain's ordinary address record -
+      the one that points at your website - as the mail
+      address and deliver there. Your web server is not a
+      mail server, so the message cannot be delivered,
+      and the sending system does what mail systems are
+      built to do: it keeps trying. RFC 7505 describes
+      the result plainly - delivery is attempted
+      repeatedly for a long period, typically a week,
+      before the sender gives up. For a week, a stranger
+      who typos an address at your parked domain, or a
+      spammer spraying every name like yours, has their
+      mail quietly knocking on your website's door. The
+      null MX exists to replace that week of guessing
+      with a 1-line answer.</p>
+      <h2>What the record looks like, and the 1 rule</h2>
+      <p>The record itself could not be smaller: one MX
+      record, priority 0, with a single dot where the
+      mail server name would normally go. Priority 0 is
+      part of the definition, not a detail you can tune,
+      and the standard adds 1 hard rule in capital
+      letters: a domain that advertises a null MX MUST
+      NOT advertise any other MX record. It has to be the
+      only one, because a sign that says 'no mail, ever'
+      cannot share the door with a sign that says 'mail
+      goes here.' When it is in place, the standard says
+      it causes all mail delivery attempts to the domain
+      to fail immediately, and a mail server that refuses
+      a message for this reason is told to answer with
+      reply code 556 and the enhanced code 5.1.10, which
+      reads, in plain words, 'recipient address has null
+      MX.' The sender learns in seconds that the address
+      can never work, instead of learning it after a
+      week of retries.</p>
+      <h2>The trap: never on a domain you send from</h2>
+      <p>The same standard carries a warning, and it is
+      the most important line in this guide. Mail systems
+      SHOULD NOT publish a null MX for any domain they
+      use as a sending address, in the envelope or in the
+      From line - and a system that does it anyway risks
+      having its mail rejected. The reason is simple: a
+      domain that takes no email can never receive a
+      reply or a bounce notice, so receiving servers are
+      allowed to treat its mail as undeliverable-by-design
+      and refuse it, with the registered code 5.7.27,
+      'sender address has null MX.' Put a null MX on the
+      domain your invoices, quotes and newsletters
+      actually leave from and you have not tidied a
+      setting - you have posted a sign that tells the
+      world to refuse your own email. The record belongs
+      only on domains that neither send nor receive. If a
+      domain sends anything at all, even only through a
+      service, it is disqualified.</p>
+      <h2>Which of your domains should have one</h2>
+      <p>Walk your domain list with 1 question per name:
+      will a real person ever legitimately email an
+      address at this domain, and will we ever send from
+      it? If both answers are no, it is a candidate. The
+      usual candidates are parked and defensive
+      registrations - the extra endings and spellings you
+      bought so nobody else could take them; a domain
+      that hosts only a website, such as a separate name
+      for a landing page; and hostnames like the www
+      version of your address, which RFC 7505 itself uses
+      as an example of mail arriving where no mailbox was
+      ever intended. One more record completes the
+      picture on a truly dormant domain: the null MX only
+      covers mail coming in. To say the domain also sends
+      nothing - the half that stops strangers forging it -
+      the standard itself points to a strict SPF record
+      ending in -all, and a DMARC record set to reject
+      says the same thing with enforcement behind it.
+      Incoming sign, outgoing lock: a dormant domain
+      needs both halves before it is really closed.</p>
+      <h2>The sentence to hand whoever runs your DNS</h2>
+      <p>'List every domain we own, mark which ones send
+      or receive mail, and put a null MX - alone - on the
+      rest.' A good answer comes back with the list, the
+      marks, and a reason for any domain left unmarked. The
+      answer to be wary of is 'those domains have no mail
+      set up, so they are fine' - as the fallback rule
+      above shows, no setup is itself a setup, and it
+      points at your website. This is a 10-minute job per
+      domain, done once, and it closes a door most owners
+      never knew was standing open.</p>
+      <p>Sources for the facts above, checked 2026-12-22:
+      RFC 7505, 'A Null MX No Service Resource Record for
+      Domains That Accept No Mail' (IETF Standards Track,
+      June 2015): a null MX is a single MX record with
+      preference 0 and a zero-length label, written as
+      '.', as the exchange, denoting that there exists no
+      mail exchanger for the domain; a domain advertising
+      a null MX MUST NOT advertise any other MX record;
+      it causes all mail delivery attempts to a domain to
+      fail immediately; without MX records, senders
+      attempt delivery to the A or AAAA addresses under
+      the implicit-MX rule of RFC 5321 section 5.1 and
+      delivery is attempted repeatedly for a long period,
+      typically a week; a server rejecting for a null MX
+      SHOULD use reply 556 with enhanced status 5.1.10,
+      and 5.7.27 is registered for sender addresses;
+      section 4.2 says systems SHOULD NOT publish a null
+      MX for domains used in sender addresses and risk
+      rejection if they do, and notes an SPF -all policy
+      for domains that do not send mail. No other
+      statistics are cited. The candidate-domain list and
+      the incoming/outgoing framing are our analysis.</p>
+      <p>Related reading: the sending half of a dormant
+      domain's setup, in
+      <a href="do-i-need-email-authentication-on-a-domain-that-never-sends-email.html">whether
+      a domain that never sends email needs
+      authentication</a>; the strict record the standard
+      points to, in
+      <a href="why-does-my-email-checker-say-spf-record-not-found.html">why
+      a checker says 'SPF record not found'</a>; the
+      enforcement record that completes the lock, in
+      <a href="what-does-dmarc-policy-none-mean-and-is-my-business-email-actually-protected.html">what
+      a DMARC policy of none really protects</a>; and
+      why those extra spellings were worth buying, in
+      <a href="what-is-typosquatting-and-can-a-customer-who-types-my-address-wrong-end-up-on-a-scam-site.html">what
+      typosquatting is</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+a+null+mx+record+and+which+of+my+domains+should+have+one+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
