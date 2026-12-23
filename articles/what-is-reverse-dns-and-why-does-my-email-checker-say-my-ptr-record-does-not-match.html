@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is Reverse DNS - and Why Does My Email Checker Say My PTR Record Does Not Match?</title>
+<meta name="description" content="Reverse DNS is the round trip that proves a sending mail server is who it claims to be: the IP names a host, and that host must point back to the same IP. What Gmail requires, the bounce codes it causes, and why the fix usually belongs to your host, not you.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is Reverse DNS - and Why Does My Email Checker Say My PTR Record Does Not Match?</h1>
+    <p class="lede">Your authentication can pass on every line and Gmail can still turn your mail away because the sending machine failed a simpler test: name yourself, then prove the name points back at you.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-23 against
+      Google's Email sender guidelines, the primary
+      source for the Gmail rule, with the round-trip
+      name and the error codes cross-checked against
+      summaries of Google's own SMTP error list. The
+      owner framing and the fix order are our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>Normal DNS turns a name into a number: you type
+      a website name, DNS returns the server address.
+      Reverse DNS runs the other way. It takes the
+      numeric address a mail server connects from and
+      asks: what name belongs to this address? That
+      answer lives in a record called a PTR, short for
+      pointer. On its own, though, a PTR proves very
+      little, because whoever controls an address block
+      can point its PTR at any name at all, including
+      one they do not own. So receiving mail servers
+      check the round trip. They look up the PTR for
+      the sending address and get a hostname. Then they
+      look that hostname up forwards, in its normal A
+      record for IPv4 or AAAA record for IPv6, and they
+      require the answer to be the very same address
+      that just connected. When both directions agree,
+      the setup is called forward-confirmed reverse DNS.
+      When your checker says your PTR does not match,
+      it means that round trip broke somewhere: no PTR
+      at all, a name with no forward record, or a
+      forward record pointing at a different address.</p>
+      <h2>What Gmail actually requires</h2>
+      <p>This is not a nicety for big senders only.
+      Google's Email sender guidelines put valid forward
+      and reverse DNS in the requirements for all
+      senders, the rules in force since 1 February 2024
+      for anyone sending to personal Gmail accounts, and
+      repeat the same line in the extra list for senders
+      of 5,000 or more messages a day. The guidelines
+      spell the check out in plain parts: the public IP
+      address of a sending server must have a
+      corresponding PTR record that resolves to a
+      hostname; that same hostname must have an A or
+      AAAA record that resolves to the same public IP;
+      and, stated as its own warning, the sending IP
+      address must match the IP address of the hostname
+      in the PTR record. Google even points senders to
+      its own Admin Toolbox dig tool to check a PTR.
+      Yahoo's sender rules ask for the same round trip.
+      In other words, a missing or mismatched PTR is
+      not a style point on a report. It is a published
+      entry requirement, checked before your SPF, DKIM
+      and DMARC results get a chance to speak for
+      you.</p>
+      <h2>What a failure looks like from the outside</h2>
+      <p>Google's SMTP error list ties specific replies
+      to this fault. A 421 4.7.0 or a 451 4.7.23 is a
+      deferral: Gmail is slowing or pausing your mail
+      because the sending address has no PTR, or its
+      forward DNS does not match. A 550 5.7.25 is the
+      harder version, a block on the same grounds. An
+      IPv6 twist catches some senders out: if your mail
+      leaves over IPv6, the PTR and the AAAA record must
+      cover that IPv6 address too; an IPv4 setup that is
+      perfect does not cover it, and Google notes an
+      IPv6 authorisation error can mean exactly that the
+      PTR is not set up for IPv6. Short of an outright
+      bounce, a broken round trip reads to other
+      receivers as a machine nobody has claimed and
+      named properly, which is the shape of a hijacked
+      home computer, not a business mail server, so it
+      drags on spam scoring even where nothing is
+      formally refused.</p>
+      <h2>The part that surprises owners: it is usually not yours to edit</h2>
+      <p>SPF, DKIM and DMARC all live in your own domain's
+      DNS, where you or your web person can edit them.
+      The PTR does not. It lives in the reverse zone for
+      the address block, and that zone belongs to whoever
+      owns the address: your hosting company, your
+      internet provider, or your email platform. That
+      split is deliberate, and it is what makes the check
+      worth anything: the forward half is controlled by
+      the domain owner and the reverse half by the
+      address owner, so a match shows the 2 sides are
+      the same operation, or at least working together.
+      In practice this sorts owners into 3 piles. If you
+      send through Google Workspace or Microsoft 365,
+      their addresses already carry their own working
+      PTR records; there is nothing for you to set, and
+      a checker flagging PTR on such mail is usually
+      looking at the wrong sending address. If you send
+      through a newsletter or mail platform on a shared
+      address, the platform owns the PTR for the same
+      reason. Only if you run your own mail server, or
+      pay for a dedicated sending address, is the PTR
+      yours to arrange, and even then you arrange it in
+      the host's or provider's panel, or by asking them,
+      not in your domain's DNS editor. The forward half,
+      the A record for the name the PTR uses, is the 1
+      piece that may sit in your zone.</p>
+      <h2>How to read your own result</h2>
+      <p>Start from a real message, not a guess: the
+      sending address that matters is the one in the top
+      Received line of a message you actually sent, added
+      by the receiving provider, not the address of your
+      website, which often sends nothing at all. Check
+      that address in 2 steps. First the reverse lookup:
+      does a PTR exist, and is the name it returns a
+      proper server name in a domain you recognise, not
+      a generic pool name full of numbers that looks
+      like a home broadband line? Then the forward
+      lookup on that exact name: does its A or AAAA
+      record contain the same address you started from?
+      Both yeses mean the round trip passes. A no at
+      step 1 or a different address at step 2 means it
+      fails, no matter how healthy the PTR looks on its
+      own. One more name should tell the same story: the
+      name your server announces when it connects, its
+      HELO or EHLO greeting, is strongest when it is
+      that same hostname. 3 names telling 1 story is
+      what a maintained mail server looks like.</p>
+      <h2>Where this sits among your other email checks</h2>
+      <p>Think of your email setup as 2 questions. Who is
+      allowed to send as you, and is the machine doing
+      the sending properly identified? SPF, DKIM and
+      DMARC answer the first question, which is why they
+      get most of the attention. Reverse DNS answers the
+      second, earlier question, at the moment of
+      connection, before any of those checks run. That
+      ordering explains the confusing case owners hit:
+      every authentication check green, mail still
+      deferred or junked, because the machine itself
+      failed its identity round trip. It also explains
+      why buying a dedicated sending address, covered in
+      the related reading below, changes this picture:
+      a dedicated address is the moment the PTR becomes
+      your responsibility instead of a platform's. A full
+      audit checks both questions together, on the
+      address your mail really leaves from, instead of
+      leaving you to reconcile a green report with a
+      bounce code that names a different fault.</p>
+      <p>Sources for the facts above, checked 2026-12-23:
+      Google, 'Email sender guidelines' (all senders must
+      ensure sending domains or IPs have valid forward
+      and reverse DNS records, also called PTR records,
+      in the requirements in force since 1 February 2024,
+      repeated for senders of 5,000 or more messages a
+      day; the public IP of a sending SMTP server must
+      have a PTR record resolving to a hostname, that
+      hostname must have an A or AAAA record resolving
+      to the same public IP, and the sending IP must
+      match the IP of the hostname in the PTR record;
+      senders are pointed to the Google Admin Toolbox
+      dig tool to check a PTR; an IPv6 authorisation
+      error can mean the PTR is not set up for IPv6),
+      and Google's SMTP error meanings as summarised
+      from its error list in the same check (421 4.7.0
+      and 451 4.7.23 deferrals and 550 5.7.25 block for
+      a missing PTR or a forward-DNS mismatch). RFC 1912
+      section 2.1 gives the long-standing advice behind
+      the round trip: PTR and A records should match.
+      No statistics are cited: whether a given sending
+      address passes is read off that address's own DNS,
+      not estimated from other businesses. The 2-questions
+      framing and the fix order are our analysis.</p>
+      <p>Related reading: the address decision that makes
+      this record yours, in
+      <a href="do-i-need-a-dedicated-ip-for-my-business-email.html">whether
+      you need a dedicated IP for your business email</a>;
+      the green-checks-yet-still-failing puzzle, in
+      <a href="i-set-up-spf-dkim-and-dmarc-why-does-the-checker-still-say-fail.html">why
+      the checker still says fail after SPF, DKIM and DMARC</a>;
+      the junk-folder end of a weak sending setup, in
+      <a href="why-does-outlook-put-my-business-emails-in-junk.html">why
+      Outlook puts your business emails in junk</a>; and
+      the tab that is not a spam verdict, in
+      <a href="why-do-my-business-emails-land-in-gmails-promotions-tab.html">why
+      your business emails land in Gmail's Promotions tab</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+reverse+dns+and+why+does+my+email+checker+say+my+ptr+record+does+not+match+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
