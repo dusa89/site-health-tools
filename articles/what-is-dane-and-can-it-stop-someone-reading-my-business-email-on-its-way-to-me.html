@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is DANE - and Can It Stop Someone Reading My Business Email on Its Way to Me?</title>
+<meta name="description" content="DANE pins your mail server's real encryption key in signed DNS, so a sending server can refuse a fake server and refuse plain text. How the TLSA record works, why DNSSEC decides whether it counts, and why your mail provider may not let you use it.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is DANE - and Can It Stop Someone Reading My Business Email on Its Way to Me?</h1>
+    <p class="lede">Encryption between mail servers is normally just a polite offer. DANE turns it into proof: the real server, the real key, or no delivery. Here is how it works and the 2 catches that decide it.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-22 against
+      RFC 7672, the standard that defines DANE for
+      email, RFC 6698, the standard that defines the
+      TLSA record it uses, and the published DANE
+      support state of Microsoft 365 and Google
+      Workspace - the primary sources. The owner
+      framing and the decision order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>When one mail server hands your email to
+      another, the encryption between them is normally
+      a polite offer, not a rule. The sending server
+      asks 'can you do encryption?', and if anything
+      in the middle answers 'no' - or quietly removes
+      the question - the message can travel in plain
+      text, readable on the way. Worse, the sending
+      server has no strong proof that the machine it
+      reached is really your mail server and not an
+      impostor with any certificate at all. DANE, short
+      for DNS-Based Authentication of Named Entities,
+      fixes both holes at once. You publish, in your
+      DNS, a fingerprint of the exact encryption key
+      your mail server must present - and because that
+      DNS is signed so it cannot be forged, a sending
+      server that checks DANE can say: encryption is
+      mandatory for this domain, and only this key
+      counts. Wrong key, no delivery. No encryption,
+      no delivery. That refusal is the protection.</p>
+      <h2>The record: TLSA, filed under the server's name</h2>
+      <p>The fingerprint lives in a DNS record called
+      TLSA, and its address surprises everyone the
+      first time: it is filed under the mail server's
+      own hostname, not under your email domain. If
+      your MX record - the signpost that tells senders
+      where your mail goes - points at a server, the
+      TLSA record sits at _25._tcp. in front of that
+      server's name: the 25 is the mail delivery port,
+      the tcp is the connection type. The record itself
+      holds 4 fields: how the match works, which part
+      of the key is fingerprinted, how the fingerprint
+      was made, and the fingerprint itself. The shape
+      the standard recommends for email is written
+      3 1 1: match the server's own key directly, using
+      the key's public part, hashed with SHA-256. A
+      second shape, 2 0 1, names a trusted issuer
+      instead. Every MX server you list needs its own
+      TLSA record, because each one presents its own
+      key.</p>
+      <h2>The catch that decides everything: DNSSEC</h2>
+      <p>DANE trusts DNS completely, so DNS itself has
+      to be tamper-proof. That proof is DNSSEC, the
+      system that signs DNS answers so a checker can
+      verify they are genuine. The signing has to hold
+      in 2 places at once: the zone holding your domain
+      and its MX signpost, and the zone holding the
+      mail server's hostname and its TLSA record -
+      which are often run by different companies. If
+      either zone is unsigned, sending servers treat
+      the TLSA record as if it were not there at all:
+      no error, no warning, just no DANE. And if a
+      signed answer fails validation, that is treated
+      as a lookup error, not as permission to fall back
+      and deliver anyway. This is why so many DANE
+      setups quietly do nothing - the record exists,
+      the signatures do not, and nothing anywhere tells
+      the owner.</p>
+      <h2>DANE next to MTA-STS: 2 locks, 2 trust systems</h2>
+      <p>Owners who met MTA-STS first ask why a second
+      lock exists. They guard the same road with
+      different proof. MTA-STS publishes your policy on
+      your own website over HTTPS and asks senders to
+      honour it, trusting the normal certificate
+      system. DANE publishes the key itself in signed
+      DNS and lets the sender verify the server
+      directly, with protection from the very first
+      connection - there is no first visit where the
+      sender has to trust what it finds. Neither makes
+      the other pointless, and running both where you
+      can is the published advice: different senders
+      check different locks. The reporting companion,
+      TLS-RPT, covers both - it is how you find out
+      when a sender could not make an encrypted
+      delivery stick.</p>
+      <h2>Whether you can switch it on depends on your provider</h2>
+      <p>Here is the part that decides it for most small
+      businesses: the TLSA record belongs to whoever
+      runs your mail servers, and the big shared
+      platforms differ. Microsoft 365 offers inbound
+      DANE with DNSSEC, available since October 2024,
+      for domains moved onto its signed mx.microsoft
+      hostnames - it is a setup you turn on, not a
+      default. Google documents MTA-STS for Gmail and
+      Workspace, and a Workspace customer cannot publish
+      TLSA records for Google's shared mail servers,
+      because those hostnames live in Google's zone,
+      not yours - so on Google, MTA-STS is the lock
+      available to you, and DANE is not being ignored,
+      it is simply not yours to publish. Owners who run
+      their own mail server, or use a smaller host that
+      supports it, control both zones and can publish
+      the full setup. One operational warning from the
+      standard itself: when a mail server's key changes,
+      the new key's TLSA record must be published
+      before the new key goes live - publish after, and
+      checking senders will refuse your genuine server
+      until DNS catches up.</p>
+      <p>Sources for the facts above, checked 2026-12-22:
+      RFC 7672, 'SMTP Security via Opportunistic DNS-Based
+      Authentication of Named Entities (DANE) Transport
+      Layer Security (TLS)', October 2015 (DANE publishes
+      the mail server's TLS key in DNSSEC-signed DNS;
+      validating senders must use TLS and must check the
+      certificate against the TLSA data; a securely found
+      TLSA record makes TLS mandatory for that server,
+      defeating STARTTLS stripping; the recommended
+      parameters are 3 1 1, DANE-EE with the public key
+      hashed in SHA-256, with 2 0 1, DANE-TA, as the
+      second choice; the next key's TLSA record is
+      published before that key is deployed); RFC 6698,
+      the TLSA record definition (the record lives at
+      _25._tcp. plus the server hostname for email, and
+      holds certificate usage, selector, matching type
+      and association data; DANE relies on DNSSEC -
+      unsigned records are ignored and a failed
+      validation is a lookup error, with both the
+      recipient domain zone and the MX host zone needing
+      to validate); and provider documentation as
+      summarised in the same check (Exchange Online has
+      offered inbound DANE with DNSSEC since 28 October
+      2024 on mx.microsoft hostnames; Google documents
+      MTA-STS for Gmail, and Google Workspace customers
+      cannot publish TLSA records for Google's shared MX
+      hosts). No other statistics are cited: whether
+      DANE protects a given domain is read off that
+      domain's own DNS, not estimated from other
+      businesses. The 2-locks framing and the decision
+      order are our analysis.</p>
+      <p>Related reading: the other lock on the same
+      road, in
+      <a href="what-is-mta-sts-and-can-someone-read-my-business-email-on-its-way-to-me.html">what
+      MTA-STS is</a>; the delivery diary both locks
+      report into, in
+      <a href="what-is-tls-rpt-and-why-am-i-getting-report-files-about-my-business-email.html">what
+      TLS-RPT is and why you get its report files</a>;
+      the forwarding chain of custody, in
+      <a href="what-is-arc-and-can-it-save-my-business-email-when-a-customer-forwards-it.html">what
+      ARC is</a>; and the check underneath all of them,
+      in
+      <a href="is-my-business-email-private-what-the-gmail-lock-icon-means.html">what
+      the Gmail lock icon means for your email privacy</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+dane+and+can+it+stop+someone+reading+my+business+email+on+its+way+to+me+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
