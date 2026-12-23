@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'nosniff' Mean - and Why Does My Security Check Say It Is Missing?</title>
+<meta name="description" content="nosniff is a one-word header that stops browsers guessing what a file really is. How MIME sniffing lets an uploaded file be treated as a web page, what the header blocks for scripts and styles, and the one label check to do before you switch it on.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'nosniff' Mean - and Why Does My Security Check Say It Is Missing?</h1>
+    <p class="lede">Every file your site sends carries a label, and without one small header the browser is free to ignore it and guess. Here is what that guess can cost, and the label check to do before you stop it.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-22 against
+      MDN's reference for the X-Content-Type-Options
+      header and the OWASP HTTP Headers Cheat Sheet -
+      the primary sources. The owner framing and the
+      fix order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Every file your website sends arrives with a
+      label. The label is called its Content-Type, and
+      it tells the browser what the file is: a page, a
+      stylesheet, a script, an image, plain text. The
+      trouble is that browsers were built to be helpful
+      when labels look wrong, so they peek at the actual
+      bytes and guess - a habit called MIME sniffing.
+      Guessing sounds harmless until the file is one a
+      customer uploaded. A file your server carefully
+      labels plain text can contain page code inside it,
+      and a guessing browser can decide it is really a
+      page and run it as one, on your address, with your
+      visitors' trust. The header named
+      X-Content-Type-Options, set to its one and only
+      value, nosniff, is the instruction that ends the
+      guessing: respect the label, exactly as sent. When
+      your security check says nosniff is missing, it
+      means that instruction is not being sent, and the
+      browser is still free to second-guess your server
+      on every file it delivers.</p>
+      <h2>What nosniff actually does, in 2 parts</h2>
+      <p>The header has exactly 1 defined value -
+      nosniff - and it does 2 different jobs depending
+      on what is being loaded. First, the hard block:
+      when a page asks for a script, the browser blocks
+      the response unless the label is a JavaScript
+      type, and when a page asks for a stylesheet, it
+      blocks the response unless the label is exactly
+      text/css. A script or style file served with the
+      wrong label simply does not run. Second, for
+      everything else, sniffing is switched off: the
+      browser uses the declared Content-Type as-is
+      instead of examining the content to infer a
+      different type. MDN's own example is the upload
+      case above - a response sent as text/plain with
+      nosniff will not be interpreted as HTML, even if
+      the content contains HTML markup. That second job
+      is the security point: it closes the route where
+      non-page content gets promoted into a page and
+      executed in your site's name, the class OWASP
+      calls MIME confusion attacks.</p>
+      <h2>Why a missing header is not an emergency - and not nothing</h2>
+      <p>Be straight about the size of this. A missing
+      nosniff header does not let a stranger in by
+      itself, and it does not mean your site has been
+      hacked. It is a seatbelt, not a lock: it only
+      matters on the day a mislabelled or malicious
+      file meets a guessing browser. Sites with no
+      uploads, no user content, and a tidy host may
+      never feel its absence. But it costs almost
+      nothing to send, every security scanner checks
+      for it, and the sites that need it most - any
+      site where visitors can upload a photo, a
+      document, a resume, anything - are exactly the
+      sites where an attacker can choose what bytes
+      arrive under a harmless label. That is why it
+      sits in the standard header set beside the
+      Content Security Policy and HSTS, and why a
+      check that finds it missing reports it as a real
+      gap rather than a style point.</p>
+      <h2>The one check to do before you switch it on</h2>
+      <p>nosniff makes the label law, so the label has
+      to be right first. OWASP's recommendation comes
+      in the same order: set the Content-Type correctly
+      throughout the site, then send the header. If one
+      of your scripts is currently served with the
+      wrong label and only works because browsers guess
+      their way past it, switching nosniff on will
+      block that script - your site breaks, not because
+      the header is wrong, but because it finally
+      exposed the mislabelled file. So the safe order
+      is: check that your scripts are served as a
+      JavaScript type and your stylesheets as text/css,
+      fix any file that is not, then add the header to
+      every response, not just the home page - a header
+      sent on the home page but missing on your upload
+      or download responses leaves the exact door it
+      exists to close standing open. Afterward, click
+      through your own site once and confirm nothing
+      stopped loading, then let the checker confirm the
+      header is arriving.</p>
+      <h2>Where it sits in the header set</h2>
+      <p>Owners meeting these headers one scanner line
+      at a time ask how they fit together. They guard
+      different guesses and different roads. The Content
+      Security Policy tells the browser which sources
+      may supply your pages' scripts and styles at all.
+      HSTS stops the browser ever taking the unencrypted
+      road to your site. nosniff is the smallest of the
+      set: it governs one narrow decision, whether the
+      browser may override your server's label for a
+      file. Small scope is not small value - it is why
+      the fix is 1 line on most hosts - but it also
+      means nosniff alone is not a security programme,
+      and a perfect header score is not the same as a
+      secure site. It is 1 check done properly, inside
+      the wider set a full audit reads together.</p>
+      <p>Sources for the facts above, checked 2026-12-22:
+      MDN, 'X-Content-Type-Options header' (the header
+      indicates that the MIME types advertised in the
+      Content-Type headers should be respected and not
+      changed; nosniff blocks a request whose destination
+      is style unless the type is text/css, or script
+      unless the type is a JavaScript MIME type; for
+      other responses it disables MIME sniffing, so the
+      supplied Content-Type is used as-is - a text/plain
+      response is not interpreted as HTML even if it
+      contains markup, which prevents attacks where
+      user-uploaded content is executed as an HTML
+      document); and the OWASP HTTP Headers Cheat Sheet,
+      section 'X-Content-Type-Options' (the header blocks
+      browser MIME sniffing, which can transform
+      non-executable types into executable types in MIME
+      confusion attacks; the recommendation is to set
+      Content-Type correctly throughout the site and send
+      X-Content-Type-Options: nosniff). No statistics are
+      cited: whether a given site sends this header is
+      read off that site's own responses, not estimated
+      from other businesses. The seatbelt framing and
+      the fix order are our analysis.</p>
+      <p>Related reading: the biggest header in the set,
+      in
+      <a href="what-is-a-content-security-policy-and-why-does-my-security-check-say-mine-is-missing.html">what
+      a Content Security Policy is</a>; the header that
+      guards the road in, in
+      <a href="what-is-hsts-and-why-does-my-security-check-say-it-is-missing.html">what
+      HSTS is</a>; the general tour this header belongs
+      to, in
+      <a href="my-security-check-says-missing-security-headers-what-does-that-mean.html">what
+      missing security headers means</a>; and the upload
+      door nosniff helps guard, in
+      <a href="can-customers-uploading-files-to-my-website-get-me-hacked.html">whether
+      customer uploads can get you hacked</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+nosniff+mean+and+why+does+my+security+check+say+it+is+missing+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
