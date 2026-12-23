@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is Referrer-Policy - and Why Does My Security Check Say It Is Missing?</title>
+<meta name="description" content="Referrer-Policy decides how much of your page address travels to other websites when a customer clicks away or your page loads outside files. What the safe value sends, what the dangerous one leaks, and why setting it yourself beats trusting a browser default.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is Referrer-Policy - and Why Does My Security Check Say It Is Missing?</h1>
+    <p class="lede">Your site may never have decided how much of a customer's page address gets handed to the next website they visit. This header is that decision, and leaving it blank means a browser default decides for you.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-23 against
+      MDN's Referrer-Policy reference and OWASP's HTTP
+      Headers Cheat Sheet, the 2 standard sources for
+      this header. The owner framing and the fix order
+      are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>When a visitor is on one of your pages and clicks
+      a link, or your page loads a file from another
+      company, the browser can tell that other side which
+      page the request came from. It does that in a line
+      called the Referer header (spelled with one r, a
+      famous old typo that became permanent). The amount
+      it shares is the question. It can share nothing, just
+      your domain, or the full page address, including
+      everything after the question mark in the address.
+      That tail is where the trouble lives: page addresses
+      on a business site can carry order numbers, search
+      terms a customer typed, and, on badly built pages,
+      password reset codes and sign-in tokens. The
+      Referrer-Policy header is your site telling every
+      browser how much of that address it is allowed to
+      pass on. When a security check says yours is
+      missing, it means your site never gave that
+      instruction, so each visitor's browser falls back
+      to its own default and you are trusting that default
+      to stay sensible forever.</p>
+      <h2>The value almost every small site should send</h2>
+      <p>There are 8 policy values in total, but the one
+      MDN documents and OWASP recommends is
+      strict-origin-when-cross-origin, and OWASP's advice
+      is to set it explicitly rather than relying on
+      browser defaults. It behaves 3 ways depending on
+      where the request goes. To your own site, the full
+      page address is sent, so your own pages and your own
+      statistics still know where a visitor came from. To
+      another site at the same security level, secure page
+      to secure page, only the origin is sent: your domain
+      name and nothing after it, so the other side learns
+      that a visitor arrived from your site but never sees
+      the page, the order number, or the search terms. And
+      on a step down in security, from a secure HTTPS page
+      to an old plain HTTP address, nothing is sent at
+      all. For a normal business website that is the right
+      balance: your own house keeps its information, and
+      strangers get your name and nothing else.</p>
+      <h2>Why a missing header is flagged if browsers have a default anyway</h2>
+      <p>Here is the honest complication, and it is why
+      the checker is right to flag it. Modern browsers do
+      use strict-origin-when-cross-origin as their default
+      when a site sets no policy, so on an up-to-date
+      browser your visitors are probably getting the safe
+      behaviour today even with no header. But that default
+      is the browser's choice, not yours, and it has
+      already changed once: the older default,
+      no-referrer-when-downgrade, sent the full page
+      address to other secure sites and only held it back
+      on the step down to plain HTTP. A site that set
+      nothing quietly inherited the leakier behaviour for
+      years and then the safer one, without the owner ever
+      deciding anything. Setting the header yourself locks
+      the behaviour to your decision: every browser that
+      honours the header follows your instruction instead
+      of whichever default shipped that year, older
+      browsers included, and the check stops flagging the
+      gap because the gap, a decision nobody made, is
+      closed.</p>
+      <h2>The values to avoid, and the stricter ones</h2>
+      <p>One value should never appear on a business site:
+      unsafe-url. It sends the full page address
+      everywhere, to every other site, and even down to
+      plain HTTP pages where anyone watching the network
+      can read it. MDN warns it can leak private
+      information from secure pages to insecure ones. The
+      old default, no-referrer-when-downgrade, is nearly
+      as loose toward other secure sites. At the other end
+      sit the stricter choices. no-referrer sends nothing
+      at all, anywhere, which is the right call for a page
+      whose address itself is a secret, such as a password
+      reset page, though it also blinds your own
+      statistics to where visitors came from. same-origin
+      sends the full address inside your own site and
+      nothing outside it. origin sends only your domain
+      everywhere, including to plain HTTP, which is why
+      the strict versions are preferred over it. The point
+      for an owner is simple: if your check finds
+      unsafe-url or the old downgrade value, that is a
+      real fix, not paperwork; if it finds nothing set,
+      adding the recommended value is a 1-line change that
+      makes the safe behaviour yours.</p>
+      <h2>Where the fix actually lives</h2>
+      <p>Like the other security headers in the related
+      reading below, Referrer-Policy is sent by your
+      server or hosting platform with every page, so it is
+      set once, in the hosting control panel, a security
+      plugin, or the server settings your web person
+      manages, and never typed into a page by hand. There
+      is also a page-level version, a meta tag in the page
+      itself, but MDN's guidance treats the header as the
+      proper home for it: the header covers every response
+      the site sends, while a tag only covers the pages
+      somebody remembered to put it on. 2 cautions before
+      you ask for the change. First, the header limits
+      what browsers pass on from your pages; it does not
+      clean addresses that already carry secrets, so a
+      site that puts reset codes or personal details in
+      its page addresses has a deeper fix to make, and
+      this header is a safety net, not the repair. Second,
+      your own marketing reports may lean on referrer data
+      from other sites; the recommended value does not
+      take that away, because it governs what your site
+      sends out, not what you receive. A full audit reads
+      this header alongside the rest of the set, CSP, HSTS
+      and nosniff included, because each one guards a
+      different door and a site is only as covered as its
+      emptiest line.</p>
+      <p>Sources for the facts above, checked 2026-12-23:
+      MDN, 'Referrer-Policy' (the response header controls
+      how much referrer information is included with
+      requests, sent in the Referer header; 8 values;
+      strict-origin-when-cross-origin is the user agent
+      default when no policy is specified, sending the
+      full URL for same-origin requests, only the origin
+      cross-origin when the protocol security level stays
+      the same, and no header to a less secure destination;
+      the previous default was no-referrer-when-downgrade;
+      unsafe-url sends the full URL and can leak private
+      information from secure pages to insecure ones), and
+      OWASP, 'HTTP Headers Cheat Sheet' (modern browsers
+      default to strict-origin-when-cross-origin, with
+      same-origin requests including origin, path and
+      query string, cross-origin requests including only
+      the origin, and HTTPS-to-HTTP requests omitting the
+      header; recommendation: set the header explicitly
+      rather than relying on browser defaults, with the
+      value strict-origin-when-cross-origin). No
+      statistics are cited: what a given site sends is
+      read off that site's own response headers, not
+      estimated from other businesses. The safety-net
+      framing and the fix order are our analysis.</p>
+      <p>Related reading: the whole header set in one
+      place, in
+      <a href="my-security-check-says-missing-security-headers-what-does-that-mean.html">what
+      missing security headers means</a>; the strongest
+      header of the set, in
+      <a href="what-is-a-content-security-policy-and-why-does-my-security-check-say-mine-is-missing.html">what
+      a Content Security Policy is</a>; the header that
+      keeps browsers on the secure version of your site, in
+      <a href="what-is-hsts-and-why-does-my-security-check-say-it-is-missing.html">what
+      HSTS is</a>; and the one-word header that stops
+      browsers guessing what a file is, in
+      <a href="what-does-nosniff-mean-and-why-does-my-security-check-say-it-is-missing.html">what
+      nosniff means</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+referrer+policy+and+why+does+my+security+check+say+it+is+missing+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
