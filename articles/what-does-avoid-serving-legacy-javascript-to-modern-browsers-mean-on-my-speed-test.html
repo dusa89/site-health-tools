@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Avoid Serving Legacy JavaScript to Modern Browsers' Mean on My Speed Test?</title>
+<meta name="description" content="Your speed test says your site is sending code written for old browsers to every new phone that visits. What a polyfill is, what a transform is, why modern browsers pay to download and run both anyway, and how to tell whether the flagged file is yours, a plugin's, or a third party's.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Avoid Serving Legacy JavaScript to Modern Browsers' Mean on My Speed Test?</h1>
+    <p class="lede">Your site is sending every new phone a translation written for browsers from years ago. Here is what is in the translation, why the phone pays for it anyway, and how to tell whose file it is.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-23 against
+      Chrome for Developers and Lighthouse guidance on
+      legacy JavaScript, as read through detailed
+      summaries of that guidance published by Lighthouse
+      and performance guides the same day. The owner
+      framing and the fix order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>JavaScript is the code that makes your page do
+      things: open menus, run the booking form, slide the
+      photo gallery. Developers write that code in its
+      modern form, then a build tool often rewrites it
+      into an older, longer form so very old browsers can
+      still run it, and adds small helper pieces, called
+      polyfills, that fake modern features an old browser
+      does not have. That was sensible insurance when
+      those old browsers were common. Your speed test is
+      saying the insurance is now being sent to everyone.
+      A brand new phone, whose browser already has every
+      one of those features built in, still downloads the
+      helpers, still reads them, and still spends time
+      running code whose only job was to support a
+      browser that is not in the room. Avoid serving
+      legacy JavaScript means: stop making modern
+      browsers carry the old-browser version of your
+      site.</p>
+      <h2>The 2 kinds of dead weight the test finds</h2>
+      <p>The check scans each script file on your page
+      looking for 2 things. The first is polyfills: code
+      that adds a missing feature to a browser that lacks
+      it. Names owners may see in the report include
+      helpers for Array.from, Object.assign and Promise:
+      all features every current browser ships natively.
+      The second is transforms: modern ways of writing
+      code, such as classes, arrow functions and
+      async/await, that a build tool (Babel is the common
+      one) has rewritten into older, longer code so an
+      old browser could understand it. Lighthouse lists
+      the script, the specific polyfills and transforms
+      it matched inside it, and an estimate of the wasted
+      bytes. In newer reports the same finding appears
+      under Insights as Legacy JavaScript, and it flags
+      a script when more than 5 KiB of that unneeded code
+      is found for features classed as Baseline widely
+      available, meaning browsers have supported them
+      across the board for a long time (the Baseline
+      definition used in the guides is cross-browser
+      support for at least 30 months). The name changed;
+      the weight did not.</p>
+      <h2>Why a few extra kilobytes are not the whole cost</h2>
+      <p>It is tempting to shrug at a few kilobytes, and
+      on a fast office connection that shrug feels
+      earned. But JavaScript is the most expensive kind
+      of file a phone handles, because downloading it is
+      only step 1: the browser must also parse it (read
+      and prepare it) and execute it (run it) on the
+      main thread, the same single lane of work that
+      responds when your customer taps. Legacy code
+      inflates all 3 steps for code that produces
+      nothing the modern browser did not already have.
+      That is why this warning sits near the execution
+      time and main-thread warnings in the same report,
+      and why removing the weight can help the numbers
+      a customer actually feels, the delay before the
+      page reacts, even when the byte saving looks
+      small on paper. The honest limit runs the other
+      way too: if the flagged total is tiny, this is
+      housekeeping, not the reason your site is slow,
+      and the bigger lines in your report deserve your
+      money first.</p>
+      <h2>Whose file is it? The address tells you</h2>
+      <p>Before anyone promises a fix, read the file
+      addresses in the report, because they split this
+      problem into 3 different jobs. A file that is part
+      of your own site's build is yours to fix at the
+      source: the build is aiming at browsers older than
+      your real visitors. A file inside a plugin or
+      theme folder is the plugin maker's build, not
+      yours: your levers are update it (newer versions
+      often ship modern builds), replace it, or remove
+      it. A file loaded from another company's address,
+      a chat widget, an ad or an analytics service, is
+      theirs entirely: you cannot rebuild it, you can
+      only update the tag, ask the vendor, or decide the
+      feature earns its weight. Any quote to fix legacy
+      JavaScript that does not start by sorting the
+      flagged files this way is guessing, because the
+      same warning needs a settings change in the first
+      case, an update in the second, and a business
+      decision in the third.</p>
+      <h2>The fix, in the order it actually works</h2>
+      <p>For code you control, the fix is 1 instruction
+      to the build tool: aim at modern browsers. In
+      practice that means setting a modern browserslist
+      (the shared list of browsers a site supports that
+      build tools read), letting Babel's preset-env add
+      only the polyfills those targets actually need,
+      raising an old build target (a TypeScript or
+      bundler target stuck on an old setting such as
+      ES5 forces heavy rewriting), and removing blanket
+      imports that drag in a whole polyfill library,
+      such as core-js or regenerator-runtime, whether
+      the page needs them or not. Sites that genuinely
+      still serve old browsers have a cleaner option
+      than taxing everyone: differential serving, where
+      modern browsers get the modern file through a
+      script tag marked type=module and old browsers
+      get the legacy file through a nomodule tag, so
+      each visitor downloads only their own version.
+      After any change, rebuild and test the things
+      customers touch, menus, forms and checkout,
+      because the point of the change is that different
+      code now reaches the browser. And keep the target
+      matched to your real visitors: the guides are
+      plain that the goal is not to abandon browsers
+      your customers actually use, it is to stop paying
+      for browsers they do not.</p>
+      <p>Sources for the facts above, checked 2026-12-23:
+      Chrome for Developers / Lighthouse guidance on
+      serving legacy JavaScript, as summarised in detail
+      by Lighthouse and performance guides read the same
+      day (polyfills and transforms enable older browsers
+      to use new JavaScript features, but many are not
+      necessary for modern browsers; consider modifying
+      the build process to not transpile Baseline
+      features unless older browsers must be supported;
+      the check scans scripts for known polyfill and
+      transform signatures, including Array.from,
+      Object.assign, transpiled classes and regenerator
+      output, and estimates wasted bytes; newer reports
+      present it as the Legacy JavaScript insight,
+      flagging more than 5 KiB for Baseline widely
+      available features; Baseline means cross-browser
+      support for at least 30 months in the guide
+      summaries; fixes named in the guides are a modern
+      browserslist, preset-env targets, raised build
+      targets, removing blanket polyfill imports, the
+      module/nomodule pattern, and updating or removing
+      third-party scripts). The direct Chrome page for
+      the old audit address returned a 404 on
+      2026-12-23, consistent with the audit's move to an
+      Insight in Lighthouse 13; the facts above are
+      therefore cited to the summaries, not to a page we
+      could not open. No other statistics are cited: how
+      much legacy code your site serves is read off your
+      own report, not estimated from other businesses.
+      The ownership split and the fix order are our
+      analysis.</p>
+      <p>Related reading: the wider cost of running code,
+      in
+      <a href="what-does-reduce-javascript-execution-time-mean-on-my-speed-test.html">what
+      reduce JavaScript execution time means</a>; the
+      code that is loaded but never used at all, in
+      <a href="what-does-reduce-unused-javascript-mean-on-my-speed-test.html">what
+      reduce unused JavaScript means</a>; the single
+      lane all that code queues on, in
+      <a href="what-does-minimize-main-thread-work-mean-on-my-speed-test.html">what
+      minimize main-thread work means</a>; and the files
+      that are not yours to rebuild, in
+      <a href="what-does-reduce-the-impact-of-third-party-code-mean-on-my-speed-test.html">what
+      reduce the impact of third-party code means</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>Our free speed check measures your page the plain way - how long the page code takes to arrive and how heavy it is - and grades it in plain English. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Stylesheet weight is one part of a healthy setup - the full Site Health Watch audit checks your website speed, security, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+avoid+serving+legacy+javascript+to+modern+browsers+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
