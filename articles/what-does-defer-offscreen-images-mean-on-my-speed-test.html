@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Defer Offscreen Images' Mean on My Speed Test?</title>
+<meta name="description" content="Your speed test says images below the screen are loading before anyone can see them. What offscreen means, how much those early downloads cost the pictures that matter, the one image you must never lazy-load, and why newer reports may not show this line at all.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Defer Offscreen Images' Mean on My Speed Test?</h1>
+    <p class="lede">Your page is paying to download pictures nobody can see yet, ahead of the one picture everybody is waiting for. Here is the order to impose, and the 1 image it must never be imposed on.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-23 against
+      Chrome for Developers, the Lighthouse guide 'Defer
+      offscreen images', read directly, and Chrome's
+      Lighthouse 8.4 announcement. The owner framing and
+      the fix order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>A web page is taller than the screen it opens on.
+      The part a customer sees first is the top screenful;
+      everything below it is offscreen until they scroll.
+      A browser, left to its own habits, does not care
+      about that difference: it starts downloading every
+      picture on the page the moment it finds them,
+      including the 12 product photos, the team portraits
+      and the footer banner that nobody can see yet. Those
+      invisible downloads share the same connection as the
+      1 picture the customer is actually waiting for, the
+      big image at the top, so the page that matters most
+      loads in a crowd. Deferring an offscreen image means
+      telling the browser to wait: hold this picture back
+      until the important files have finished and the
+      customer is getting close to it, then fetch it.
+      When your speed test shows this line, it is naming
+      the pictures that were fetched too early and telling
+      you, in kibibytes, what holding them back could have
+      saved the first load.</p>
+      <h2>What the test actually lists</h2>
+      <p>In the classic report, this warning sits in the
+      Opportunities section, and it is one of the more
+      honest lines on the page because it names names. It
+      lists all offscreen or hidden images on your page,
+      each with the potential savings in kibibytes if that
+      image had waited its turn. Hidden counts as well as
+      below the fold: a picture tucked inside a closed tab,
+      a collapsed answer or a slide the customer has not
+      reached yet is still being paid for up front if the
+      browser fetches it with the rest. The point of the
+      deferral, in the guide's own terms, is to lazy-load
+      these images after all critical resources have
+      finished loading, to lower Time to Interactive, the
+      moment the page stops merely showing and starts
+      answering taps and clicks. Read the list top-down:
+      the biggest saving at the top is the picture costing
+      your first screen the most, and a long list of small
+      ones is usually a gallery, a slider or a page builder
+      loading a whole album before anyone asked to see
+      it.</p>
+      <h2>The fix, and the 1 image it must never touch</h2>
+      <p>The fix itself is small. Modern site platforms
+      carry it built in: the guide's own stack notes say
+      AMP lazy-loads its images automatically, Drupal's
+      image formatters offer a lazy setting, Joomla has a
+      dedicated lazy-loading plugin since version 4.0,
+      Magento templates can use the web platform's own
+      lazy loading, and WordPress owners can use a
+      lazy-load plugin or a theme that provides it. In
+      plain terms, each below-screen picture gets marked
+      lazy instead of eager, and the browser fetches it
+      as the customer scrolls toward it. Then the warning
+      that matters more than the fix: never lazy-load the
+      biggest picture in the first screen, the image your
+      Largest Contentful Paint score is graded on. Chrome
+      added a separate check for exactly this mistake,
+      because putting the hero image in the lazy queue
+      tells the browser it can wait, and the browser
+      believes you. Chrome's announcement cited a
+      WordPress study finding that LCP could improve by
+      as much as 15% for some sites once images in the
+      initial viewport stopped being lazy-loaded. The rule
+      an owner can hold is 1 sentence: pictures the
+      customer sees on arrival load first and eagerly,
+      pictures they have to scroll to earn their download
+      by being approached.</p>
+      <h2>Why a newer report may not show this line at all</h2>
+      <p>Owners comparing an old report with a fresh one
+      meet a puzzle: the warning has vanished, and nothing
+      about their pictures changed. The honest explanation
+      is that the test changed, not the physics. Summaries
+      of the Lighthouse 13 release, which PageSpeed
+      Insights adopted in October 2025, agree that this
+      audit was removed, on the reasoning that modern
+      browsers already push offscreen images down the
+      queue on their own, so the warning had started
+      flagging pages with no real problem. Treat a missing
+      line the way you treat the retired Time to
+      Interactive score in the related reading: the name
+      is gone, the cost it pointed at is not. A browser
+      deprioritising a picture is not the same as not
+      downloading it; on a long page, a gallery of 40
+      photographs or a phone on a weak connection, the
+      early downloads still spend the customer's data and
+      still crowd the connection, they just queue more
+      politely than they used to. So the fix order has not
+      changed even though the flag has retired: hero image
+      eager, everything below it lazy, and a page whose
+      pictures are heavy gets them resized and compressed
+      as well, because deferring a huge file only moves
+      the wait, it does not shrink it.</p>
+      <h2>How much does this one matter?</h2>
+      <p>It matters in proportion to what is hiding below
+      your first screen. A short page with 2 small photos
+      gains almost nothing, and chasing this line there is
+      tidying, not repair. A long sales page, a menu, a
+      property listing or a shop category page can be
+      asking a phone to fetch several megabytes of pictures
+      before the customer has read the headline, and there
+      this is one of the cheapest real wins on the whole
+      report: no redesign, no new hosting, just a loading
+      order. It also pairs with 2 neighbours rather than
+      replacing them. Properly sizing images shrinks each
+      file; deferring decides when the shrunken files
+      travel. A full audit reads the picture set as a
+      whole, size, format, order and priority together,
+      and tells you which of the 4 is actually costing
+      your first screen, instead of leaving you to fix
+      whichever line a free report happened to print.</p>
+      <p>Sources for the facts above, checked 2026-12-23:
+      Chrome for Developers, 'Defer offscreen images'
+      (the Opportunities section lists all offscreen or
+      hidden images along with the potential savings in
+      kibibytes; consider lazy-loading these images after
+      all critical resources have finished loading to
+      lower Time to Interactive; stack guidance: AMP
+      automatically lazy-loads amp-img, Drupal field
+      formatters support lazy or eager, Joomla lazy-load
+      plugin or template with the dedicated Content -
+      Lazy Loading Images plugin from Joomla 4.0, Magento
+      templates modified to use the web platform's lazy
+      loading feature, WordPress lazy-load plugin or a
+      theme providing the functionality), Chrome for
+      Developers, 'What's new in Lighthouse 8.4'
+      (lazy-loading the LCP image can significantly harm
+      LCP because the browser may queue it behind other
+      resources; a WordPress study found LCP could improve
+      by as much as 15% for some sites if images in the
+      initial viewport are not lazy-loaded; Lighthouse
+      detects a lazy-loaded LCP element and recommends
+      removing the loading attribute), and release
+      summaries of Lighthouse 13 checked the same day
+      (the offscreen-images audit was removed in
+      Lighthouse 13, adopted by PageSpeed Insights in
+      October 2025, because browsers already deprioritise
+      images outside the viewport). No other statistics
+      are cited: what a given page downloads early is read
+      off that page's own report, not estimated from other
+      businesses. The first-screen rule and the fix order
+      are our analysis.</p>
+      <p>Related reading: the mistake at the other end of
+      this fix, in
+      <a href="is-lazy-loading-my-hero-image-slowing-down-my-website.html">whether
+      lazy-loading your hero image is slowing you down</a>;
+      the instruction that promotes your main picture
+      instead, in
+      <a href="what-does-preload-largest-contentful-paint-image-mean-on-my-speed-test.html">what
+      preload the LCP image means</a>; the fix that
+      shrinks the files by sizing them right, in
+      <a href="what-does-properly-size-images-mean-on-my-speed-test.html">what
+      properly size images means</a>; and the fix that
+      shrinks them by encoding them better, in
+      <a href="what-does-efficiently-encode-images-mean-on-my-speed-test.html">what
+      efficiently encode images means</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>Our free speed check measures your page the plain way - how long the page code takes to arrive and how heavy it is - and grades it in plain English. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Stylesheet weight is one part of a healthy setup - the full Site Health Watch audit checks your website speed, security, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+defer+offscreen+images+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
