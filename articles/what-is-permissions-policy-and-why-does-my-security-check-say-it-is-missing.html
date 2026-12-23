@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is Permissions-Policy - and Why Does My Security Check Say It Is Missing?</title>
+<meta name="description" content="Permissions-Policy decides which websites, including the ads, videos and widgets embedded in your own pages, may ask for your customer's camera, microphone and location. What the safe settings look like, what a missing header leaves open, and the one setting that breaks your own checkout if you copy it blindly.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is Permissions-Policy - and Why Does My Security Check Say It Is Missing?</h1>
+    <p class="lede">Other companies' code runs inside your pages, and it can reach for your customer's camera, microphone and location. This header is your site deciding in advance who may ask, and who may not.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-23 against
+      MDN's Permissions-Policy reference, as read through
+      detailed summaries of that reference published by
+      HTTP and security guides the same day. The owner
+      framing and the fix order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Modern browsers can do powerful things inside a
+      web page: open the camera, listen on the microphone,
+      ask where the customer is standing, run a payment,
+      go full screen. A page does not get those powers
+      just by existing, but anything loaded inside the
+      page can try to ask for them, and a modern business
+      page loads a lot of other people's code: a video
+      player, a chat widget, a map, an ad, a booking
+      frame. The Permissions-Policy header is your site
+      answering in advance, feature by feature: these are
+      the only addresses allowed to use the camera here,
+      these are the only ones allowed to ask for location,
+      and nobody at all gets the microphone. When a
+      security check says yours is missing, it means your
+      site never gave that answer, so every feature falls
+      back to its own built-in default, and those defaults
+      were written for the whole web, not for your shop.</p>
+      <h2>The 3 settings that carry the whole header</h2>
+      <p>The header is a list of features, each followed
+      by an equals sign and a list in brackets saying who
+      may use it. Almost everything an owner needs to
+      know is in 3 shapes of that list. Empty brackets,
+      written camera=(), switch the feature off
+      completely, for your own pages and for everything
+      embedded in them. The word self inside the brackets,
+      written geolocation=(self), allows your own site
+      and nobody else. A star, written camera=*, allows
+      every address on the web, which for a camera or a
+      microphone is almost never what a business means to
+      say. A specific outside address can also be named,
+      in double quotes, next to self, which is how a site
+      lets one trusted booking or video service use a
+      feature while every other embed stays locked out.
+      Features are separated by commas, so one line can
+      close the camera and microphone entirely while
+      keeping location for the site's own store finder:
+      camera=(), microphone=(), geolocation=(self). That
+      one line is the shape most small sites should be
+      aiming at, adjusted for the features they actually
+      use.</p>
+      <h2>What a missing header actually leaves open</h2>
+      <p>Missing does not mean wide open, and an honest
+      check should say so. Each feature carries its own
+      default for when a site sets nothing: MDN documents
+      camera, microphone and geolocation as defaulting to
+      self, meaning your own pages may ask (the customer
+      still sees the browser's permission prompt and can
+      say no) while random embedded addresses may not.
+      So the gap a missing header leaves is narrower than
+      the gap a missing encryption header leaves, but it
+      is real in 2 places. First, defaults differ feature
+      by feature, some are looser than self, and a site
+      that never looks cannot know which of its features
+      sits on which default. Second, the default protects
+      the feature at your own address; it says nothing
+      deliberate about the mix of embeds your page
+      actually carries, and embeds change every time a
+      plugin updates or a new widget is pasted in. Setting
+      the header turns an accident of defaults into a
+      decision you made: the features your site does not
+      use are off even if a future plugin tries them, and
+      the ones it does use are fenced to the addresses you
+      named.</p>
+      <h2>The trap: switching everything off breaks real things</h2>
+      <p>This is the header where copying the strictest
+      example on the internet goes wrong fastest. Empty
+      brackets mean off for everyone, including you. A
+      shop that pastes a maximal policy from a blog can
+      switch off the payment feature its own checkout
+      needs, the fullscreen its own videos use, or the
+      location its own store finder asks for, and the
+      failure looks like a broken page, not a security
+      setting. The order that works is inventory first:
+      list what your own site genuinely uses, video calls,
+      a map that asks for location, a payment button, and
+      set those to self or to the named outside service
+      that provides them; then set everything your site
+      never uses, camera and microphone on a brochure
+      site, USB and device access almost everywhere, to
+      empty brackets. 1 more mechanic matters here: an
+      embedded frame gets a feature only if your header
+      allows that frame's address and the frame itself
+      asks correctly, so a needed embed that stops working
+      after the header is set is usually a missing named
+      address in your list, not a reason to abandon the
+      header and open everything again.</p>
+      <h2>Old name, new spelling, and where the fix lives</h2>
+      <p>Older advice and older checkers call this header
+      Feature-Policy; that was its original name, and
+      Permissions-Policy replaced it with a different
+      spelling: the old form wrote features separated by
+      semicolons with words like 'none' and 'self' in
+      single quotes, the new form uses equals signs,
+      brackets and commas, with empty brackets doing the
+      job 'none' used to do. A site still sending only the
+      old header is speaking a dialect modern browsers
+      have moved past, and a web person quoting the old
+      syntax is a small sign their checklist is dated.
+      Like the other headers in the related reading, this
+      one is sent by your server or hosting platform with
+      every page, set once in the hosting settings, a
+      security plugin, or the server configuration, never
+      typed into pages by hand. There is also a rehearsal
+      version, Permissions-Policy-Report-Only, which
+      reports what a policy would have blocked without
+      blocking it, the safe way to test a strict policy on
+      a live shop before enforcing it. A full audit reads
+      this header as part of the set, alongside CSP, HSTS,
+      Referrer-Policy and nosniff, because each header
+      guards a different door: CSP governs scripts, this
+      one governs the device itself, the camera, microphone
+      and location hardware your customer brought with
+      them.</p>
+      <p>Sources for the facts above, checked 2026-12-23:
+      MDN, 'Permissions-Policy', as summarised in detail
+      by HTTP and security guides read the same day (the
+      response header controls which origins may use
+      policy-controlled features such as camera,
+      microphone, geolocation, payment, fullscreen,
+      autoplay and USB in the document and its embedded
+      frames; syntax is a comma-separated list of
+      feature=(allowlist) pairs; an empty allowlist ()
+      disables the feature for all origins including the
+      site itself, self allows the document's own origin,
+      * allows all origins, and named origins are written
+      as double-quoted strings; each feature has its own
+      default allowlist when no policy is set, with
+      camera, microphone and geolocation defaulting to
+      self; the header replaces Feature-Policy, whose
+      syntax used spaces, semicolons and single-quoted
+      'none' and 'self'; delegation to an embedded frame
+      requires the header to allow that origin, and a
+      Permissions-Policy-Report-Only header evaluates a
+      policy without enforcing it). No statistics are
+      cited: what a given site allows is read off that
+      site's own response headers and pages, not estimated
+      from other businesses. The inventory-first order and
+      the trap framing are our analysis.</p>
+      <p>Related reading: the whole header set in one
+      place, in
+      <a href="my-security-check-says-missing-security-headers-what-does-that-mean.html">what
+      missing security headers means</a>; the strongest
+      header of the set, in
+      <a href="what-is-a-content-security-policy-and-why-does-my-security-check-say-mine-is-missing.html">what
+      a Content Security Policy is</a>; the header that
+      keeps browsers on the secure version of your site, in
+      <a href="what-is-hsts-and-why-does-my-security-check-say-it-is-missing.html">what
+      HSTS is</a>; and the header that decides how much of
+      your page address travels to the next website, in
+      <a href="what-is-referrer-policy-and-why-does-my-security-check-say-it-is-missing.html">what
+      Referrer-Policy is</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+permissions+policy+and+why+does+my+security+check+say+it+is+missing+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
