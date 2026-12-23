@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is Subresource Integrity - and Can It Stop a Hacked Script From Running on My Website?</title>
+<meta name="description" content="Subresource Integrity lets your page pin a fingerprint of every script and stylesheet it loads from another company's server, so the browser refuses the file if even 1 byte changes. How the hash works, why cross-origin files also need a crossorigin tag, and the popular scripts that can never be pinned.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is Subresource Integrity - and Can It Stop a Hacked Script From Running on My Website?</h1>
+    <p class="lede">Your website runs code borrowed from other companies, and any of them can be hacked without you hearing a word. Here is the fingerprint check that makes your customers' browsers refuse a borrowed file the moment it changes.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-23 against
+      the W3C Subresource Integrity Recommendation and
+      Chrome for Developers guidance, as read through web
+      search the same day. The owner framing and the fix
+      order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Subresource Integrity, usually shortened to SRI,
+      is a fingerprint check for code your website borrows.
+      Most small business sites load at least a few files
+      from somebody else's server: a booking widget's
+      script, a review badge, a font or design library from
+      a public content delivery network, the code behind a
+      chat bubble. Every one of those files runs inside
+      your page with your page's full powers. It can read
+      what a customer types, change what the page shows,
+      and send people somewhere else. If the company
+      serving that file gets hacked, or its account gets
+      taken over, the changed file arrives at your site
+      next, and your customers' browsers run it without
+      asking you. SRI is how you stop that. When your page
+      loads a borrowed script or stylesheet, the tag that
+      asks for it can carry an extra note, called the
+      integrity attribute, holding a cryptographic
+      fingerprint of the exact file you reviewed. The
+      browser downloads the file, works out the fingerprint
+      of what actually arrived, and compares the 2. If they
+      match, the file runs. If they differ by even 1 byte,
+      the browser refuses to run or apply the file at all
+      and treats the load as a network error. A hacked
+      borrowed script does not get a warning label on your
+      site. It gets stopped at the door.</p>
+      <h2>What the fingerprint looks like</h2>
+      <p>The fingerprint is plain text you can read in your
+      page's source. It is the name of a hashing method, a
+      dash, and a long coded digest of the file's bytes,
+      in the shape sha384- followed by that digest. The
+      specification allows 3 hashing methods: SHA-256,
+      SHA-384 and SHA-512, and the current guidance is to
+      use SHA-384 by default. You can list more than 1
+      fingerprint for the same file, separated by spaces,
+      which helps during a planned changeover when either
+      the old file or the new one is acceptable for a short
+      window. The fingerprint is made from the file itself,
+      never from its web address or its name, and it has to
+      be made from a copy you trust: worked out when the
+      site is built, from a file you hold, or copied from
+      the digest the library's own publisher publishes.
+      Making the fingerprint by fetching the live file and
+      hashing whatever comes back defeats the whole point,
+      because on the day that server is compromised you
+      would faithfully fingerprint the hacker's version.
+      The check covers the elements that load scripts and
+      stylesheets, including preloads of those same kinds.
+      It does not cover images, videos, or embedded frames,
+      so a borrowed picture carries no fingerprint even
+      though a borrowed script does. That split is
+      deliberate: scripts and styles are the borrowed files
+      that can act, not just appear.</p>
+      <h2>The second tag most people forget</h2>
+      <p>For a file served from a different address than
+      your own site, the fingerprint alone does nothing.
+      The tag also needs a second note, written as
+      crossorigin with the value anonymous, and the other
+      company's server has to answer in a way that lets
+      your customer's browser read the file openly, which
+      in practice means it sends a permission header
+      allowing the cross-origin read. The reason is a
+      privacy rule: a browser will not hand the bytes of a
+      foreign file to your page's checks unless the load
+      was made in that open mode, because otherwise a page
+      could probe files it has no right to read. Leave the
+      second note off and 1 of 2 bad things happens: the
+      browser cannot verify the file and the load fails, or
+      an owner believes a check is standing guard when
+      nothing is being checked at all. The large public
+      libraries support this mode as a matter of routine,
+      which is why the standard copied example of an SRI
+      tag always shows the 2 attributes side by side. When
+      you adopt SRI, adopt them as a pair, and then test
+      the page like a customer, because a fingerprint setup
+      with a missing half announces itself as a feature
+      that quietly stops working, not as an alarm.</p>
+      <h2>The honest limits, stated plainly</h2>
+      <p>SRI proves a file is the file you fingerprinted.
+      It does not prove the file was ever a good file. If
+      you fingerprint a script that was already collecting
+      more than it should, SRI will protect that behaviour
+      faithfully, visit after visit. It also cannot protect
+      a page whose own code was changed: the fingerprint
+      lives in your page, so someone who can rewrite your
+      page can rewrite the fingerprint to match their
+      substitute script. SRI guards the road between the
+      other company's server and your customer's browser.
+      It is not a lock on your own house, and it works
+      alongside, not instead of, a Content Security Policy,
+      the separate setting that decides which addresses may
+      serve your pages scripts at all. One address rule,
+      one fingerprint rule: the policy says which bytes may
+      come from where, the fingerprint says the bytes that
+      arrived are the bytes you approved. And there is a
+      class of borrowed script SRI can never cover, which
+      the next section names, because pretending otherwise
+      is how owners end up with a check that covers the
+      safe files and none of the risky ones.</p>
+      <h2>Why some scripts can never be pinned</h2>
+      <p>A fingerprint only works on a file that stays the
+      same. That is why SRI belongs on fixed, versioned
+      addresses: the address that names one exact release
+      of a library, which will serve those exact bytes
+      forever. Many of the scripts a small business adds
+      most casually are the opposite kind. Analytics tags,
+      chat widgets, advertising pixels and review feeds
+      often load from a floating address whose file the
+      provider updates in place, sometimes daily, because
+      updating it is the service. Pin a fingerprint to one
+      of those and the first silent update breaks the
+      match, the browser refuses the file, and the feature
+      vanishes from your site with no visible error for
+      you, only for your customers. That breakage is the
+      check working as designed; the mismatch is real. The
+      honest choices for a floating script are to leave it
+      unpinned and fence it with your Content Security
+      Policy instead, to load it inside a fenced frame that
+      limits what it can touch, or to host a frozen copy
+      yourself and fingerprint that. What you must not do
+      is regenerate the fingerprint automatically from the
+      live file every day, which rebuilds the lock around
+      whatever arrived, hacker or not. A full audit
+      inventories every borrowed file on your real site,
+      sorts the fixed ones that can be pinned from the
+      floating ones that need fencing, and checks the pairs
+      of tags are complete, instead of leaving you to find
+      the gaps after a borrowed script misbehaves.</p>
+      <p>Sources for the facts above, checked 2026-12-23:
+      the W3C Subresource Integrity Recommendation,
+      published 23 June 2016 (the integrity attribute on
+      script and link elements carries a cryptographic
+      hash of the resource the author expects; the user
+      agent verifies the fetched data against it before
+      executing, which significantly reduces the risk of
+      an attacker substituting malicious content;
+      compromise of a third-party service should not
+      automatically mean compromise of every site that
+      includes its scripts; the worked examples pair the
+      integrity attribute with crossorigin anonymous);
+      Chrome for Developers, Secure external subresources
+      with Subresource Integrity, CORS, and Referrer
+      Policy, read through web search the same day (the
+      browser only executes or renders an external asset
+      if its bytes match the declared hash; format is
+      algorithm-dash-base64 digest using sha384 by
+      default, or sha512 or sha256; digests must be
+      computed at build or release time from known-good
+      bytes, never from a live untrusted response; pin
+      to immutable, versioned addresses rather than
+      floating latest addresses; a script that updates in
+      place cannot be pinned and should be restricted
+      with a Content Security Policy or a sandboxed frame
+      instead; a cross-origin response must be
+      CORS-readable for the browser to verify it, and
+      several digests of the same algorithm may be listed
+      when more than 1 payload is legitimate). No other
+      statistics are cited. The owner diagnosis and the
+      fix order are our analysis.</p>
+      <p>Related reading: the address rule that partners
+      with the fingerprint, in
+      <a href="what-is-a-content-security-policy-and-why-does-my-security-check-say-mine-is-missing.html">what
+      a Content Security Policy is and why yours is
+      missing</a>; the full set this check belongs to, in
+      <a href="my-security-check-says-missing-security-headers-what-does-that-mean.html">what
+      missing security headers means</a>; the attack a
+      substituted script usually attempts, in
+      <a href="what-is-cross-site-scripting-and-can-it-steal-from-my-customers.html">what
+      cross-site scripting is and what it can steal</a>;
+      and the invisible-frame trick from the same family,
+      in
+      <a href="what-is-clickjacking-and-can-someone-put-an-invisible-page-over-mine.html">what
+      clickjacking is and how the invisible page works</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+subresource+integrity+and+can+it+stop+a+hacked+script+from+running+on+my+website+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
