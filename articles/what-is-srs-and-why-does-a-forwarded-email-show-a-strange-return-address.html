@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is SRS - and Why Does a Forwarded Email Show a Strange Return Address?</title>
+<meta name="description" content="A forwarded email arrived with a return address full of equals signs and a domain that is not the sender's. What SRS (Sender Rewriting Scheme) is, why forwarding rewrites the envelope sender, how the encoded address routes bounces home, and the 1 thing SRS does not fix: DMARC alignment.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is SRS - and Why Does a Forwarded Email Show a Strange Return Address?</h1>
+    <p class="lede">A forwarded email showed up with a return address that is not the sender's and does not look like English. Here is the rewriting scheme behind it, why it keeps forwarded mail alive, and the check it cannot rescue.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-23 against
+      detailed Sender Rewriting Scheme guides published
+      by mail and DNS specialists, as read through web
+      search the same day. The owner framing and the
+      diagnosis order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>SRS stands for Sender Rewriting Scheme, and it
+      is what a forwarding server does to an email's
+      return address so the message can survive the next
+      stop. Here is the problem it solves. When someone
+      sends mail to an address that simply forwards
+      onward - an old domain that points at your current
+      inbox, a mailbox your provider aliases to Gmail -
+      the forwarding server passes the message on with
+      the original sender still named as the return
+      address. The next server runs its SPF check, the
+      check that asks whether the sending machine is on
+      the list the sender's domain published, and the
+      forwarding machine is not on that list, because it
+      belongs to somebody else. Honest forwarded mail
+      fails the check and can be dropped. SRS fixes that
+      1 hop by rewriting the envelope sender, the return
+      address the servers use between themselves, into an
+      address at the forwarder's own domain. Now the SPF
+      check is run against the forwarder's domain, the
+      forwarder's machine is on its own list, and the
+      check can pass. The visible From line your customer
+      reads is never touched. The sender still looks like
+      the sender. Only the machinery address underneath
+      changes, which is why the rewritten address looks
+      so strange when you meet it in a message's
+      headers.</p>
+      <h2>Reading the strange address</h2>
+      <p>An SRS address is not random. It is the original
+      return address packed into a new one, in a shape
+      guides write as SRS0 followed by equals signs and
+      fields: a short cryptographic hash, a timestamp,
+      the original sender's domain, and the original
+      sender's name, all sitting in front of the
+      forwarder's own domain. Each part earns its place.
+      The original address is inside so the rewrite can
+      be undone. The hash is made with a secret only the
+      forwarder knows, so a spammer cannot invent SRS
+      addresses at the forwarder's domain and use it as a
+      doorway for fake bounces. The timestamp gives the
+      address a short life, so an old captured address
+      cannot be replayed forever. And the whole thing
+      sits at the forwarder's domain because that is the
+      domain the next server will check, and the domain
+      that will receive the bounce if the forwarded
+      message cannot be delivered. If the message is
+      forwarded a second time, the next forwarder
+      rewrites again under its own domain, which is why
+      a much-forwarded message can carry a return address
+      that looks nothing like anybody you know. Length
+      and oddity alone are not evidence of tampering.
+      They are the shape of the packing.</p>
+      <h2>How the bounce gets home</h2>
+      <p>The return address exists for 1 job: it is where
+      failure notices go. Rewrite it carelessly and a
+      bounced forwarded message would vanish, because the
+      notice would be addressed to a sender who never
+      sent anything from that machine. SRS is built to
+      be reversible for exactly this reason. When a
+      bounce arrives at the rewritten address, the
+      forwarder checks the hash and the timestamp. If
+      both hold, it unpacks the original address and
+      relays the bounce to the real sender, who learns
+      their message never arrived. If the hash does not
+      match or the timestamp has expired, the bounce is
+      discarded, because an unverifiable rewritten
+      address is treated as a forgery attempt rather than
+      a real delivery report. That discard rule is the
+      honest cost of the scheme: a bounce that comes back
+      very late, after the timestamp window has closed,
+      can be dropped even though the original message was
+      real. In practice bounces arrive quickly or not at
+      all, so the window rarely bites, but it is why a
+      missing bounce is not proof a forwarded message was
+      delivered. Delivery silence and delivery success
+      are still 2 different things.</p>
+      <h2>The 1 thing SRS does not fix</h2>
+      <p>SRS repairs SPF for the forwarded hop. It does
+      not repair DMARC, and owners get tripped up by
+      expecting it to. DMARC, the check that ties a
+      message to the domain in the visible From line,
+      accepts a message when either its SPF result or its
+      DKIM signature both passes and matches that visible
+      domain. After an SRS rewrite, SPF passes for the
+      forwarder's domain, which is not the visible From
+      domain, so the SPF half of DMARC still does not
+      line up. What carries forwarded mail through DMARC
+      is the other half: the DKIM signature, the sealed
+      stamp the original sender's server added, provided
+      the forwarder passes the message through without
+      changing the signed parts. A forwarder that edits
+      the subject, adds a footer, or re-wraps the body
+      can break that signature, and then neither half
+      lines up and the message fails DMARC no matter how
+      clean the SRS rewrite was. That is also why ARC,
+      covered in the related reading, exists: it is the
+      newer scheme that records the checks as they stood
+      when the forwarder received the message, so the
+      final server has something to trust. SRS is older,
+      simpler, and narrower. It is a convention, not a
+      formal standard: it began as an Internet-Draft by
+      Meng Weng Wong and its exact address format was
+      fixed by reference implementations, so different
+      providers run it with small local differences and
+      no central registry settles arguments about it.</p>
+      <h2>What this means for your business mail</h2>
+      <p>Most owners meet SRS in 1 of 2 places. The first
+      is harmless: you look at the headers of a forwarded
+      message, or a customer forwards your reply back to
+      you, and the return path shows the long coded
+      address. Now you know it is a forwarding server
+      doing its job, not a stranger intercepting your
+      mail. The second place matters more: your own mail
+      is being forwarded somewhere on its way to customers
+      - an old address on your domain that aliases to a
+      current inbox, a ticketing or CRM system that
+      re-sends enquiries, a personal Gmail that your
+      business address forwards to. On every such hop,
+      your message's survival depends on things you do
+      not control: whether that forwarder rewrites with
+      SRS, and whether it leaves your DKIM signature
+      intact. You cannot configure somebody else's
+      forwarder. What you can do is keep forwarding hops
+      out of your own sending path where you control it,
+      sign everything you send with DKIM, and treat any
+      address your business merely forwards from as a
+      reading address, not a sending one. A full audit
+      maps those hops on your real setup, which of your
+      addresses forward, where they forward to, and which
+      checks your mail still passes after the last hop,
+      instead of leaving you to decode header strings
+      1 message at a time.</p>
+      <p>Sources for the facts above, checked 2026-12-23:
+      detailed SRS guides read through web search the
+      same day (the dotlinux.net SRS reference summary:
+      SRS rewrites the envelope sender, also called the
+      MAIL FROM, return path or P1 identity, into an
+      address at a domain the forwarder controls, encoding
+      the original sender with a keyed hash and a
+      timestamp; it is reversible so bounces can be
+      relayed, the hash stops forgeries, the timestamp
+      bounds the address's life, and the visible From
+      header is never modified; SRS is not defined by a
+      standards-track RFC, it originated in an
+      Internet-Draft by Meng Weng Wong with the format
+      fixed by the libsrs2 and Mail::SRS reference work;
+      SPF under RFC 7208 checks the connecting machine
+      against the envelope sender's domain, so a forwarder
+      using the original sender fails the check; the
+      MxToolbox EU implementation guide and the PostSRSd
+      knowledge base: the SRS0 address shape with hash,
+      timestamp, original domain and original user, Postfix
+      using the PostSRSd daemon and Exim 4.94 and later
+      carrying native support, a bounce with a bad hash or
+      expired timestamp being discarded; the DMARCPal SRS
+      guide: SRS makes forwarded mail pass SPF more
+      consistently but does not by itself create DMARC
+      alignment, since the authenticated domain is the
+      forwarder's rather than the visible From domain, so
+      DKIM surviving the trip is what carries DMARC). One
+      guide's description of SRS as 'defined in RFC 4408'
+      is not followed here: 4408 was the original SPF RFC,
+      and the reference summary is plain that SRS has no
+      standards-track RFC. No other statistics are cited.
+      The owner diagnosis and the fix order are our
+      analysis.</p>
+      <p>Related reading: the failure SRS is answering,
+      in
+      <a href="why-does-forwarding-break-my-business-emails-dmarc-check.html">why
+      forwarding breaks your business email's DMARC
+      check</a>; the newer trust chain built for the same
+      road, in
+      <a href="what-is-arc-and-can-it-save-my-business-email-when-a-customer-forwards-it.html">what
+      ARC is and what it can save</a>; the shared-inbox
+      setup where forwarding usually hides, in
+      <a href="can-i-use-one-email-inbox-for-two-businesses.html">whether
+      1 inbox can serve 2 businesses</a>; and the record fault that starts so many
+      of these hunts, in
+      <a href="why-does-my-email-checker-say-spf-record-not-found.html">why
+      your email checker says SPF record not found</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+srs+and+why+does+a+forwarded+email+show+a+strange+return+address+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
