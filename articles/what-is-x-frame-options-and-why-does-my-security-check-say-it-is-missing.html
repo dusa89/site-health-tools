@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is X-Frame-Options - and Why Does My Security Check Say It Is Missing?</title>
+<meta name="description" content="X-Frame-Options is the small header that decides whether another website can show your pages inside a frame on theirs. What its 2 working values do, why the old ALLOW-FROM value now leaves you wide open, and which rule wins when you also send a Content Security Policy.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is X-Frame-Options - and Why Does My Security Check Say It Is Missing?</h1>
+    <p class="lede">A security check flagged a missing header with a name that sounds like a picture frame. It decides whether any other website may show your pages inside theirs - here is what it does, the 2 values that work, and the 1 old value that quietly leaves you unprotected.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-24 against
+      MDN's X-Frame-Options reference as summarised in
+      header guides, Mozilla's web security guidelines
+      and the OWASP Clickjacking Defense and HTTP
+      Headers cheat sheets, as read through web search
+      the same day. The owner framing and the fix order
+      are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Any website can try to display your pages
+      inside a frame - a window cut into their page,
+      showing your site inside it. Sometimes that is
+      harmless. Sometimes it is the setup for
+      clickjacking, where your real page sits under an
+      invisible layer and a visitor's click lands on
+      your button instead of the thing they meant to
+      press. X-Frame-Options is a one-line instruction
+      your site sends with every page that tells the
+      visitor's browser whether framing is allowed at
+      all. When a security check says the header is
+      missing, it means your site never gave that
+      instruction, so every browser's default applies -
+      and the default is that anyone may frame you.
+      The fix is one line of server setting. The part
+      worth understanding before you add it is that
+      the header has exactly 2 values that still work,
+      1 value that looks protective and now does
+      nothing, and a newer partner rule that overrides
+      it when both are present.</p>
+      <h2>The 2 values that work, in plain English</h2>
+      <p>The header is sent as a name and a value, like
+      X-Frame-Options: DENY. DENY means no framing,
+      full stop: the page cannot be displayed in a
+      frame, an iframe, an embed or an object element
+      on any site, including your own. SAMEORIGIN means
+      the page may be framed only by pages from the
+      same origin - and origin is a strict idea, made
+      of the scheme, the host and the port together, so
+      your main domain and a subdomain of it count as
+      different origins, and the http and https versions
+      of the same address count as different too. Those
+      are the only 2 values a current browser honours.
+      OWASP, the web security guidance group whose cheat
+      sheets most checkers are built from, recommends
+      DENY unless you have identified a specific need
+      for framing. Our read for a typical small business
+      site: if nothing on your site is ever shown inside
+      a frame on purpose - no preview pane in your page
+      builder, no booking widget you supply to partners -
+      DENY is the honest setting. If your own site frames
+      its own pages somewhere, SAMEORIGIN keeps that
+      working while closing the door to everyone else.</p>
+      <h2>The value that looks protective and is not</h2>
+      <p>Old tutorials and old server settings still
+      carry a third value: ALLOW-FROM, followed by one
+      trusted address, meant to allow framing from that
+      1 site only. It never worked in every browser, and
+      it is now obsolete. MDN's reference marks it
+      obsolete, and modern browsers that see it ignore
+      the whole header - they treat the response as if
+      no X-Frame-Options had been sent at all. Read that
+      again, because it is the trap in this topic: a site
+      sending ALLOW-FROM believes it allows 1 partner.
+      In a current browser it actually allows everyone.
+      A checker that reads the value will usually report
+      the header as effectively missing, and for once the
+      checker is understating things politely - the
+      setting is worse than missing, because a missing
+      header at least invites a fix, while this one sits
+      there looking finished. If your configuration
+      contains ALLOW-FROM anywhere, it is not a setting
+      to tune. It is a setting to replace, and the
+      replacement for naming a trusted partner lives in
+      the newer rule covered next.</p>
+      <h2>The newer rule, and which one wins</h2>
+      <p>The modern way to control framing sits inside
+      the Content Security Policy header, as a directive
+      named frame-ancestors. It does the same job with
+      more room: frame-ancestors 'none' matches DENY,
+      frame-ancestors 'self' matches SAMEORIGIN, and
+      unlike the old header it can go on to name
+      specific outside addresses, so a partner site can
+      be allowed by name - the very thing ALLOW-FROM
+      promised and could not deliver. Two details decide
+      real-world cases. First, when a response carries
+      an enforced Content Security Policy that contains
+      frame-ancestors, browsers ignore X-Frame-Options
+      entirely and follow frame-ancestors only. Second,
+      frame-ancestors has no fallback: a policy that sets
+      other strict rules but never mentions
+      frame-ancestors leaves framing wide open, because
+      the directive does not inherit anything from the
+      policy's general default. It must be written out
+      explicitly. The standard setup the guidance
+      converges on is both headers, saying the same
+      thing - frame-ancestors 'none' beside
+      X-Frame-Options: DENY, or 'self' beside
+      SAMEORIGIN - so current browsers follow the modern
+      rule and older ones still get the old header. One
+      caution that follows from the override: if the 2
+      ever disagree, the modern rule silently wins, so a
+      site can look fixed in its old header while the
+      policy beside it permits what the header denies.
+      They must be changed together, as a pair.</p>
+      <h2>What to hand your web person</h2>
+      <p>Our advice, in order. First, decide the honest
+      answer for your site: is any page of yours framed
+      on purpose anywhere - your own preview tools, a
+      partner's booking page, a directory that embeds
+      your menu? If not, the setting is DENY and
+      frame-ancestors 'none'. If yes, list exactly who
+      frames you before touching anything. Second, have
+      both headers set as a matching pair on every page
+      response, including sign-in and error pages, since
+      a framed sign-in page is the highest-value target
+      and the one most often missed. Third, search the
+      existing configuration for ALLOW-FROM and remove
+      it wherever it sits; treat any page still sending
+      it as unprotected today. Fourth, know the header's
+      limits so nobody oversells the fix: it guards
+      pages a visitor can see and click, and does
+      nothing for responses with nothing to interact
+      with, such as redirects or data feeds - and it
+      stops your page being framed, not other copies or
+      lookalike sites, which are different problems with
+      different fixes. If adding the header breaks a
+      partner embed you forgot you had, the answer is to
+      name that partner in frame-ancestors, never to
+      take the protection back off.</p>
+      <p>Sources for the facts above, checked 2026-12-24:
+      MDN's X-Frame-Options reference, as summarised in
+      header guides read the same day (the header
+      indicates whether a browser should be allowed to
+      render a page in a frame, iframe, embed or object;
+      DENY blocks display in any frame including the
+      site's own; SAMEORIGIN allows framing only where
+      every ancestor is of the same origin; ALLOW-FROM
+      is obsolete and browsers ignore the header when
+      they see it); Mozilla's web security guidelines
+      (X-Frame-Options has been superseded by the CSP
+      frame-ancestors directive, which allows more
+      granular control, and sites are advised to send
+      both); the OWASP Clickjacking Defense cheat sheet
+      (frame-ancestors 'none' is recommended unless a
+      specific need for framing has been identified;
+      frame-ancestors can authorise multiple domains;
+      the mechanisms are independent and more than 1
+      should be implemented where possible); the OWASP
+      HTTP Headers cheat sheet (the recommendation is
+      X-Frame-Options: DENY; the header is only useful on
+      responses with something to interact with, not
+      redirects or JSON data); and CSP summaries read
+      the same day (when an enforced policy contains
+      frame-ancestors the browser must ignore
+      X-Frame-Options; frame-ancestors does not fall
+      back to default-src and must be set explicitly).
+      No other statistics are cited. The owner diagnosis
+      and the fix order are our analysis.</p>
+      <p>Related reading: the attack this header exists
+      to stop, in
+      <a href="what-is-clickjacking-and-can-someone-put-an-invisible-page-over-mine.html">what
+      clickjacking is and whether someone can put an
+      invisible page over yours</a>; the policy header
+      frame-ancestors lives inside, in
+      <a href="what-is-a-content-security-policy-and-why-does-my-security-check-say-mine-is-missing.html">what
+      a Content Security Policy is and why your check
+      says yours is missing</a>; the neighbouring header
+      that decides who may load your files at all, in
+      <a href="what-is-cross-origin-resource-policy-and-why-does-my-security-check-say-it-is-missing.html">what
+      Cross-Origin-Resource-Policy is and why your check
+      says it is missing</a>; and the header that keeps
+      your popups separated from other sites, in
+      <a href="what-is-cross-origin-opener-policy-and-why-does-my-security-check-say-it-is-missing.html">what
+      Cross-Origin-Opener-Policy is and why your check
+      says it is missing</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+x+frame+options+and+why+does+my+security+check+say+it+is+missing+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
