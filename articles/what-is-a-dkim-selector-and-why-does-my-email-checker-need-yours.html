@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is a DKIM Selector - and Why Does My Email Checker Need Yours?</title>
+<meta name="description" content="A DKIM checker cannot look up your email key until you tell it the selector - the short name your key is filed under. Where that name hides in every email you send, why one business usually has several, and the 3 lookup failures that look like a broken key but are really a wrong name.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is a DKIM Selector - and Why Does My Email Checker Need Yours?</h1>
+    <p class="lede">Your email checker is asking for a name before it will look for your key - and that name is printed inside every email you send. Here is where to find it, why you probably have several, and why a wrong name looks exactly like a broken key.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-24 against
+      DKIM selector and checker guides summarising the
+      DKIM standard itself (RFC 6376), its key-size update
+      (RFC 8301), provider selector lists and industry
+      rotation guidance, as read through web search the
+      same day. The owner framing and the fix order are
+      our analysis.</p>
+      <h2>The short answer</h2>
+      <p>DKIM is the system that stamps each email you
+      send with a digital signature, so the receiving
+      mailbox can prove the message really came from a
+      service allowed to send for your business. The
+      receiver checks that signature with a matching
+      public key stored in your domain's public settings.
+      Here is the part nobody explains: your domain can
+      hold several of those keys at once, so each key is
+      filed under a short name. That name is the selector.
+      A checker that asks for your selector is not being
+      difficult. Without the name, it does not know which
+      filing drawer to open, and guessing wrong looks
+      exactly like having no key at all. The good news is
+      that the name is not a secret and it is not
+      something you were supposed to memorise. It is
+      printed inside every signed email you have ever
+      sent, in a line you can read in about a minute.</p>
+      <h2>Where the name lives, and how a receiver uses it</h2>
+      <p>Open any email you sent, to your own personal
+      mailbox if you like. In Gmail, open the message,
+      click the 3 dots and choose Show original. In
+      Outlook on the web, use View message details. Look
+      for the line that starts DKIM-Signature. Inside it
+      you will find 2 values that matter here. The value
+      after d= is the signing domain - it should be
+      yours. The value after s= is the selector for the
+      service that sent that message. The receiver does
+      simple assembly with those 2 values: it takes the
+      selector, adds ._domainkey. in the middle, then
+      the domain, and looks up a text record at that
+      exact address - for example, a signature with
+      s=google on a business domain is checked at
+      google._domainkey followed by your domain. The
+      record it finds there holds the public key: it
+      starts with v=DKIM1, names the key type after k=,
+      and carries the key itself after p=. If there is
+      no record at that exact assembled name, the check
+      fails on the spot. There is no fallback search and
+      no trying the neighbouring drawers. That single
+      rule explains most mysterious DKIM failures: the
+      key can be perfectly healthy and still invisible,
+      because the lookup went to the wrong name.</p>
+      <h2>Why one business usually has several selectors</h2>
+      <p>Selectors exist so a domain can hold many keys
+      at the same time without them colliding. Your main
+      mailbox is only 1 sender. Your newsletter tool,
+      your invoicing program, your help desk and your
+      appointment reminders may each sign with their own
+      key, under their own selector, on the same domain.
+      The names are chosen by each sending service, not
+      by you, which is why they look arbitrary. Google
+      Workspace signs under the selector google by
+      default. Microsoft 365 uses selector1 and
+      selector2 for every customer, and it publishes
+      them as pointer records - CNAMEs - that lead to
+      keys Microsoft keeps on its own side, so Microsoft
+      can change the actual key without asking you to
+      touch your settings. Other services use names like
+      default, s1, k1 or their own brand word. A checker
+      left blank will often try a shortlist of these
+      common names, which is why a blank check sometimes
+      passes for Google or Microsoft mail and sometimes
+      finds nothing for a smaller tool: the tool's name
+      simply was not on the guess list. A not-found
+      result with a guessed selector proves very little.
+      A not-found result with the real selector, read
+      from a real message, is a finding you can act on.</p>
+      <h2>The 3 lookup failures that are really name failures</h2>
+      <p>Our analysis: when a DKIM check fails, owners
+      assume the key is broken. More often the key is
+      fine and the name is wrong, in 1 of 3 ways. First,
+      the wrong selector entirely - checking the Google
+      name when the message in question was signed by
+      your newsletter tool under its own name. Every
+      sender must be checked under its own selector.
+      Second, the doubled domain: some domain panels
+      quietly add your domain to the end of any name you
+      type, so a record entered as the selector plus
+      ._domainkey plus your domain gets filed under
+      that whole name with your domain repeated at the
+      end, where no receiver will ever look. The record
+      exists, your panel shows it, and the internet
+      cannot see it at the address that matters. Third,
+      the empty key: a record whose p= value is blank is
+      not a damaged key, it is a deliberately withdrawn
+      one - emptying p= is the standard way to retire a
+      key, and a checker reading it should report the key
+      as revoked, not missing. Each of these 3 has a
+      different fix, and none of them is fixed by
+      generating a new key, which is the step most owners
+      take first and the step most likely to break mail
+      that was working.</p>
+      <h2>Why selectors are also how keys get replaced safely</h2>
+      <p>Keys wear out as a matter of policy, not just
+      accidents. The updated DKIM rules in RFC 8301 say
+      a signing key must be at least 1024 bits long and
+      should be at least 2048, and the old rsa-sha1
+      signing method must not be used at all - a key set
+      up years ago can quietly sit below today's bar.
+      Industry guidance from M3AAWG, the messaging
+      anti-abuse group, is to replace keys at least
+      every 6 months, because a key that is stolen or
+      copied does damage only until it is retired.
+      Selectors are what make that replacement painless.
+      The safe rotation runs like this: publish the new
+      key under a brand new selector name, never a
+      reused one - the standard itself warns against
+      reusing selector names, because caches around the
+      internet may still hold the old key under the old
+      name. Switch the sending service to sign with the
+      new key. Leave the old key published for at least
+      7 days, and up to 30, so mail signed just before
+      the switch can still be checked when it arrives
+      late or gets forwarded. Then retire the old record
+      by emptying its p= value. Done in that order, no
+      message ever points at a name with no key behind
+      it. Done in the tempting order - new key pasted
+      over the old name - some of your mail fails its
+      signature check for as long as old copies of the
+      record sit in caches, and the failure looks random
+      because it depends on which cache each receiver
+      asked.</p>
+      <h2>What to hand your web person</h2>
+      <p>Our advice, in order. First, build the list
+      before changing anything: send 1 test message from
+      every service that sends as your business - main
+      mailbox, newsletter tool, invoices, help desk,
+      reminders - read the s= value in each one, and
+      write down each selector next to its service. That
+      list is the map of your email identity, and most
+      businesses have never seen theirs. Second, check
+      each selector by its real name, and treat a failure
+      as a name problem until proven otherwise: confirm
+      the record sits at the assembled address, with the
+      domain appearing exactly once. Third, note the key
+      length each record reports and flag anything under
+      2048 bits for a planned rotation rather than an
+      emergency change. Fourth, if a service is retired,
+      retire its selector properly by emptying p=, so a
+      forgotten key cannot be used by whoever runs that
+      service next. If the list turns up a sender nobody
+      recognises, stop: an unknown selector signing for
+      your domain is not a housekeeping item, it is a
+      sign someone else can send as you, and it belongs
+      at the top of the pile.</p>
+      <p>Sources for the facts above, checked 2026-12-24:
+      RFC 6376, the DKIM standard, as summarised in
+      selector guides read the same day (selectors
+      subdivide a domain's key space so several public
+      keys can be published at once; every signature
+      carries an s= tag naming its selector and a d= tag
+      naming its signing domain; the key is read from a
+      text record at the selector followed by
+      ._domainkey. followed by the domain; a record with
+      an empty p= value is a revoked key; signers are
+      advised not to reuse selector names for new keys);
+      provider selector lists in the same guides (Google
+      Workspace defaults to google; Microsoft 365 uses
+      selector1 and selector2, published as CNAME records
+      pointing at Microsoft-held keys so rotation needs
+      no owner DNS edit; checkers left blank try common
+      names such as default, selector1, google, k1, s1
+      and dkim); the doubled-domain filing error and the
+      Show original route to the DKIM-Signature line,
+      from the same checker guides; RFC 8301 as
+      summarised in key-length and rotation guides read
+      the same day (signers must use RSA keys of at
+      least 1024 bits and should use at least 2048;
+      verifiers must not accept keys under 1024 bits;
+      rsa-sha1 must not be used); and M3AAWG's DKIM key
+      rotation best practice, revised March 2019, as
+      summarised in the same guides (rotate at least
+      every 6 months; publish the new key under a new
+      selector, switch signing, keep the old key live at
+      least 7 and up to 30 days, then retire it by
+      emptying p=). No other statistics are cited. The
+      owner diagnosis and the fix order are our
+      analysis.</p>
+      <p>Related reading: the not-found result this
+      article explains from the other side, in
+      <a href="why-does-my-email-checker-say-dkim-record-not-found.html">why
+      your email checker says DKIM record not found</a>;
+      the case where every record exists and the check
+      still fails, in
+      <a href="i-set-up-spf-dkim-and-dmarc-why-does-the-checker-still-say-fail.html">why
+      the checker still says fail after SPF, DKIM and
+      DMARC are set up</a>; the alignment rule a correctly
+      named key still has to pass, in
+      <a href="what-does-dmarc-alignment-mean-and-why-does-dmarc-fail-when-spf-and-dkim-pass.html">what
+      DMARC alignment means and why DMARC fails when SPF
+      and DKIM pass</a>; and the other address-rewriting
+      trick in your mail, in
+      <a href="what-is-srs-and-why-does-a-forwarded-email-show-a-strange-return-address.html">what
+      SRS is and why a forwarded email shows a strange
+      return address</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+a+dkim+selector+and+why+does+my+email+checker+need+yours+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
