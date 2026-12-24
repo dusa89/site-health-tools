@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is Cross-Origin-Opener-Policy - and Why Does My Security Check Say It Is Missing?</title>
+<meta name="description" content="Cross-Origin-Opener-Policy, or COOP, cuts the invisible link between your page and windows from other websites that open it or that it opens. What the 3 values do, why the strict one can break sign-in and payment popups, and the safe value most small business sites should start with.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is Cross-Origin-Opener-Policy - and Why Does My Security Check Say It Is Missing?</h1>
+    <p class="lede">A window from another website can keep a live scripting link back into your page, long after your customer clicked. Here is the one-line header that cuts that link, and the value that will not break your sign-in and payment popups.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-23 against
+      web.dev security header guidance, the MDN reference
+      for this header, and the OWASP HTTP Headers cheat
+      sheet, as read through web search the same day. The
+      owner framing and the fix order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Cross-Origin-Opener-Policy, almost always shortened
+      to COOP, is a one-line instruction your server can
+      attach to your pages that decides whether a window
+      from a different website is allowed to keep a live
+      link back into your page. Here is the link most
+      owners have never heard of. When a page opens another
+      page in a new window or tab, through a popup or a
+      link that opens a new tab, the 2 windows do not fully
+      let go of each other. The opened window keeps a
+      handle, called window.opener, pointing back at the
+      window that opened it, and the opener keeps a handle
+      on the window it opened. Even when the 2 pages belong
+      to completely different businesses, those handles
+      survive, and the other side can use its handle to
+      probe and interact with your window in ways the
+      ordinary same-origin rules were supposed to prevent.
+      Attackers use that leftover connection for a family
+      of tricks called cross-site leaks, quietly learning
+      things about a page a customer has open, and the
+      shared window group is also part of the surface that
+      Spectre-style attacks, the processor flaw disclosed
+      in 2018, can read across. COOP is the switch that
+      cuts the connection. Set it, and a cross-origin
+      window that opens your page, or that your page opens,
+      gets no working handle back into yours.</p>
+      <h2>The 3 values, in plain English</h2>
+      <p>The header has 3 ordinary values, and picking
+      between them is the whole job. The first is
+      unsafe-none. Despite the alarming name it is simply
+      the default, what every page does today when the
+      header is absent: windows share freely, handles stay
+      live, no isolation at all. Sending it on purpose is
+      an opt-out, a way of saying you considered the switch
+      and chose to leave it off. The second value is
+      same-origin, the strict one. Your page then shares
+      its window group only with pages from your own
+      address that send the same value, and every
+      cross-origin window reference is severed, in both
+      directions. The third value is
+      same-origin-allow-popups, the working compromise:
+      your page is still protected from cross-origin pages
+      that open it, but popups your own page opens keep
+      their link back to you. That distinction sounds
+      technical and it is, in fact, the difference between
+      a security upgrade and a broken checkout, which the
+      next section explains. One scope note matters before
+      you set anything: COOP applies to top-level pages,
+      the document in the tab itself. Sending it on a file
+      loaded inside a frame does nothing, and it only takes
+      effect on a secure connection, meaning your pages
+      need working HTTPS first, which most small business
+      sites already have for the padlock.</p>
+      <h2>Why the strict value can break your popups</h2>
+      <p>Plenty of honest business flows run through exactly
+      the window link COOP cuts. A customer signs in with
+      Google or Facebook in a popup, and the popup needs
+      its handle back to your page to say the sign-in
+      finished. A payment window from your card processor
+      opens, takes the card, and needs to report success
+      back to the page that launched it. A booking or chat
+      tool may do the same. Set same-origin on a site that
+      uses any of those and the popup still opens and the
+      customer still finishes, but the message home never
+      arrives, so your page sits waiting, the customer
+      thinks the payment failed, and some of them pay twice
+      or leave. Nothing in your own testing may catch it,
+      because the failure is silent and it only happens in
+      the real popup, not on the page itself. That is why
+      same-origin-allow-popups exists and why it is the
+      right starting value for most small business sites:
+      strangers who open your page get no handle into it,
+      while the popups you deliberately launch keep theirs.
+      Move to the strict value only after you have listed
+      every popup flow your site uses and tested each one
+      end to end, as a customer, after the change.</p>
+      <h2>What it does not do, and its 2 partners</h2>
+      <p>COOP guards one specific door: the link between
+      top-level windows. It does not decide which scripts
+      may run on your page, that is your Content Security
+      Policy. It does not stop your page being framed
+      invisibly by a stranger, that is the clickjacking
+      protection covered in the related reading. It does
+      not encrypt anything or fix a missing padlock. It
+      also has 2 partner headers that scanners mention in
+      the same breath, and it helps to know why. Paired
+      with a second header, Cross-Origin-Embedder-Policy
+      set to require-corp, COOP same-origin puts a page
+      into a state browsers call cross-origin isolated:
+      fully walled off from other origins. Browsers demand
+      that walled-off state before switching back on
+      certain powerful features, notably shared memory
+      between page threads and very precise timers, which
+      were switched off for everyone after Spectre because
+      they could be abused to read memory that was not
+      theirs. Most brochure and shop sites will never need
+      those features, so treat full isolation as an
+      advanced step, not the goal: the embedder partner can
+      break third-party pictures, videos and widgets that
+      do not send the right permissions, and it needs
+      careful testing. For an ordinary business site the
+      win available today is the simple one: COOP at
+      same-origin-allow-popups, cutting the stranger link
+      while your own popups keep working.</p>
+      <h2>How to add it without drama</h2>
+      <p>The change itself is 1 line of server or host
+      configuration, the same kind of line as the other
+      security headers in this series, and on most hosts
+      and site platforms it is a setting or a short snippet
+      your web person adds in minutes. The work around it
+      is the checklist, not the typing. First, list your
+      popup flows: social sign-in, card payments, booking,
+      chat, anything that opens a window and reports back.
+      Second, set same-origin-allow-popups. Third, run
+      every flow on that list as a real customer, on a
+      phone as well as a computer, and confirm each one
+      completes. Fourth, re-run your security check and
+      confirm the warning is gone, and keep the note of
+      which value you chose, because a future web person
+      who tightens it to same-origin without that note can
+      break your payments months later and nobody will
+      connect the 2 events. A full audit checks the whole
+      header set together, COOP included, against how your
+      site actually uses popups and embeds, instead of
+      chasing 1 scanner warning at a time and discovering
+      the side effects from customers.</p>
+      <p>Sources for the facts above, checked 2026-12-23:
+      web.dev, Security headers quick reference and Why
+      you need cross-origin isolated (the header isolates
+      a document from cross-origin windows opened through
+      window.open or a target blank link without noopener,
+      so a cross-origin opener has no reference to it and
+      cannot interact with it; same-origin puts the
+      document in a group only with same-origin documents
+      sending the same value; same-origin-allow-popups
+      retains references to its own popups; unsafe-none is
+      the default; COOP same-origin together with COEP
+      require-corp achieves cross-origin isolation, which
+      re-enables SharedArrayBuffer and high-resolution
+      timers); MDN Web Docs, Cross-Origin-Opener-Policy
+      (the directive values, the browsing context group
+      rules for each pairing, the header applies to
+      top-level documents and requires a secure context);
+      the OWASP HTTP Headers cheat sheet (COOP ensures a
+      top-level document does not share a browsing context
+      group with cross-origin documents, works together
+      with COEP and CORP, and protects against attacks
+      like Spectre that cross the same-origin boundary
+      for resources in the same browsing context group;
+      recommended value same-origin); specialist header
+      guides read the same day (the strict value severs
+      the popup communication that OAuth sign-in and
+      payment flows rely on through window.opener, which
+      same-origin-allow-popups is designed to preserve).
+      No other statistics are cited. The owner diagnosis
+      and the fix order are our analysis.</p>
+      <p>Related reading: the full set this header belongs
+      to, in
+      <a href="my-security-check-says-missing-security-headers-what-does-that-mean.html">what
+      missing security headers means</a>; the script
+      allow-list that guards a different door, in
+      <a href="what-is-a-content-security-policy-and-why-does-my-security-check-say-mine-is-missing.html">what
+      a Content Security Policy is and why yours is
+      missing</a>; the browser-feature switchboard from
+      the same family, in
+      <a href="what-is-permissions-policy-and-why-does-my-security-check-say-it-is-missing.html">what
+      Permissions-Policy is and why yours is missing</a>;
+      and the forced-HTTPS header that usually ships
+      alongside this one, in
+      <a href="what-is-hsts-and-why-does-my-security-check-say-it-is-missing.html">what
+      HSTS is and why your check says it is missing</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+cross+origin+opener+policy+and+why+does+my+security+check+say+it+is+missing+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
