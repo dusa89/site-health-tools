@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Preload Key Requests' Mean on My Speed Test?</title>
+<meta name="description" content="Your speed test flagged a file your page needs early - usually a font - that the browser only finds late, after another file finishes. What a preload link does, which files deserve one, and why preloading everything makes the page slower, not faster.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Preload Key Requests' Mean on My Speed Test?</h1>
+    <p class="lede">Your speed test is naming a file your page needs in its first seconds that the browser only finds after other files finish - usually your main font. Here is how that late discovery happens, what a preload note changes, and why the right fix is 1 or 2 files, never a list.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-24 against
+      web.dev guidance on preloading critical assets and
+      the Chrome for Developers Lighthouse page for the
+      preload key requests audit, as read through web
+      search the same day. The owner framing and the fix
+      order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>It means a file your page cannot finish showing
+      itself without is being found too late. A browser
+      does not get your page in 1 delivery. It gets the
+      page file first, reads it, finds the next files it
+      points to, fetches those, reads them, and only then
+      finds the files those point to. That staircase of
+      discoveries is called the critical request chain,
+      because every step waits on the step before it. The
+      classic case is your main font. The font is named
+      inside a style file, in a rule that says which
+      lettering to use, so the browser cannot even learn
+      the font exists until the style file has fully
+      downloaded and been read. Your headings then wait,
+      invisible or shown in a stand-in lettering that
+      swaps later, while a file the page needed from the
+      first second queues behind a file it did not. A
+      preload is a note you put at the very top of the
+      page itself saying: fetch this 1 file now, in
+      parallel, do not wait to discover it. The audit is
+      the test telling you which files that note would
+      pay off on.</p>
+      <h2>How the test picks the files it flags</h2>
+      <p>Lighthouse, the engine behind the speed test,
+      draws your critical request chain and looks at the
+      third level down: files that are only discovered
+      after a first file fetched a second file that
+      finally pointed to them. Those third-level files are
+      its preload candidates, and the audit lists each 1
+      with the time that could be saved. The saving is not
+      a guess about the file itself. It is the time the
+      middle step costs. In the worked example on the
+      Chrome page for this audit, a script takes 200
+      milliseconds to download, read and run, and only
+      then reveals a style file and a second script hiding
+      behind it, so each hidden file could have started
+      about 200 milliseconds earlier if it had been
+      preloaded. Real pages hide the same shape in
+      different clothes: a font inside a style file, a
+      hero image named in a style rule instead of in the
+      page, a script that loads another script. The common
+      thread is not the kind of file. It is the depth. The
+      deeper a needed file sits in the chain, the later it
+      starts, and the later it starts, the later the page
+      can show the thing the customer came to see.</p>
+      <h2>What a preload link actually does</h2>
+      <p>A preload is a single line placed in the head of
+      the page, naming the file, and naming what kind of
+      file it is with a short marker - font, style, script,
+      image and a few others. That kind marker matters: it
+      lets the browser give the file the right priority and
+      handle it the right way, and a wrong marker can make
+      the browser fetch the file twice or ignore the note.
+      Fonts carry 1 extra requirement. A font is fetched
+      in an anonymous mode, so its preload line must say
+      so as well, or the browser treats the preloaded copy
+      and the copy the page later asks for as 2 different
+      downloads and fetches both. Two details separate a
+      preload from the gentler hints an owner may already
+      have met. First, a preload is an instruction, not a
+      suggestion: where a preconnect or a prefetch is a
+      hint the browser follows as it sees fit, a preload
+      is mandatory, and the browser will fetch that file
+      whether it turns out to be needed or not. Second,
+      fetching is all it does early. The browser stores the
+      file ready for use; it does not run a preloaded
+      script or apply a preloaded style file until the
+      page reaches the normal step that uses it. And the
+      system keeps receipts: if a preloaded file is never
+      used, Chrome puts a warning in its developer console
+      about 3 seconds after the page finishes loading,
+      which is the browser telling you the instruction
+      cost bandwidth and bought nothing.</p>
+      <h2>Why preloading everything backfires</h2>
+      <p>The tempting fix is to preload every file the
+      test mentions and a few more besides, and it is the
+      wrong one, for a plain reason: your visitor's
+      connection is a single road. Every file you order
+      fetched first competes with every other file ordered
+      fetched first, including the page itself and the 1
+      or 2 files that genuinely decide when the page
+      appears. Preload 10 files and none of them is first
+      any more; you have simply moved the queue to the
+      top and made the truly critical font wait behind a
+      decorative script that could have arrived any time.
+      There is a second cost. A preloaded file the page
+      never uses - a font weight only shown on a page the
+      visitor never opens, an image from below the fold -
+      is pure waste on a phone connection the customer is
+      paying for in time. So the discipline of this fix is
+      subtraction. The files that earn a preload are the
+      few that are both needed for what shows first and
+      discovered late: most often the 1 font your headings
+      and opening text are set in, served in the modern
+      WOFF2 format that the web.dev guidance recommends
+      for preloaded fonts because it keeps the file
+      smaller. Where the late file is the big opening
+      image itself, that has its own dedicated guide in
+      the related reading below; this audit is the wider
+      net that catches every other late file, and the font
+      is its most common catch by a wide margin.</p>
+      <h2>The fix, in order</h2>
+      <p>First, take the exact files the audit lists, not
+      files you suspect; the list is the chain measured,
+      not a general suggestion. Second, preload only the
+      files needed for the first screen, and stop at 1 or
+      2 in almost every small-business case - the main
+      font first, because text is most of what a visitor
+      reads and a late font delays or visibly swaps nearly
+      every word. Third, write each preload line correctly:
+      the right kind marker for the file, and the anonymous
+      marker on every font, then confirm in a retest that
+      the file is fetched once and early, not twice. Fourth,
+      ask whether the chain can be shortened instead. A
+      file the page itself can point to directly does not
+      need a preload; the preload is the workaround for a
+      discovery the page structure makes late, and flattening
+      that structure, where it is cheap to do, removes the
+      problem rather than patching it. Fifth, remove old
+      preloads when the page changes. A preload left behind
+      by a redesign is an instruction to fetch a file
+      nothing uses, charged to every visitor. A full audit
+      reads this flag beside its neighbours - the connection
+      warm-up, the chain itself and the font display setting
+      in the related reading - because all 4 describe the
+      same first seconds from different sides, and fixing 1
+      while another still stalls the same font leaves the
+      customer waiting just the same.</p>
+      <p>Sources for the facts above, checked 2026-12-24:
+      web.dev, Preload critical assets to improve loading
+      speed, read through web search the same day
+      (preloading is best suited to resources typically
+      discovered late; a font defined in a stylesheet rule
+      is loaded only after that stylesheet has downloaded
+      and been parsed, so preloading fetches it in parallel
+      with the stylesheet; Lighthouse identifies assets on
+      the third level of the critical request chain as
+      late-discovered, and the preload key requests audit
+      identifies which resources to preload; the browser
+      caches preloaded resources so they are available
+      immediately when needed, without executing scripts or
+      applying stylesheets; preload is mandatory for the
+      browser, unlike resource hints such as preconnect and
+      prefetch, which are executed as the browser sees fit;
+      an unused preload triggers a Chrome console warning
+      about 3 seconds after the load event; the kind marker
+      helps the browser set priority and headers, and fonts
+      must carry the crossorigin marker because they load in
+      anonymous mode; serve preloaded fonts in WOFF2 format;
+      preloading can have a powerful effect on largest
+      contentful paint for fonts and images); Chrome for
+      Developers, Lighthouse preload key requests audit page,
+      updated 2019-05-02, read the same day (the Opportunities
+      section flags the third level of requests in the
+      critical request chain as preload candidates; potential
+      savings are based on how much earlier the browser could
+      start each request, with the worked example of a middle
+      file taking 200 milliseconds making each flagged file
+      about 200 milliseconds later than it needed to be). No
+      other statistics are cited. The owner diagnosis and the
+      fix order are our analysis.</p>
+      <p>Related reading: the connection warm-up that pairs
+      with this fix, in
+      <a href="what-does-preconnect-to-required-origins-mean-on-my-speed-test.html">what
+      preconnect to required origins means</a>; the dedicated
+      version of this fix for the big opening image, in
+      <a href="what-does-preload-largest-contentful-paint-image-mean-on-my-speed-test.html">what
+      preload largest contentful paint image means</a>; the
+      chain this audit measures, in
+      <a href="what-does-avoid-chaining-critical-requests-mean-on-my-speed-test.html">what
+      avoid chaining critical requests means</a>; and the
+      setting that decides what visitors see while the font
+      is still travelling, in
+      <a href="what-does-ensure-text-remains-visible-during-webfont-load-mean-on-my-speed-test.html">what
+      ensure text remains visible during webfont load
+      means</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Paste the URL of the page your ads send people to. Ten seconds later you get one verdict in plain English - how fast it really is on a typical phone, and the three biggest slowdowns translated out of jargon.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Layout shift is one leak - most sites have more, in places an owner never sees. The full Site Health Watch audit covers 40 checks across your website's speed, security, mobile experience, SEO, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+preload+key+requests+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
