@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Am I Getting Bounce Messages for Emails I Never Sent?</title>
+<meta name="description" content="Your inbox is filling with delivery-failure notices for messages you never wrote, to people you never emailed. That flood has a name: backscatter. How a spammer borrowing your return address creates it, how to tell it apart from a hacked account in 5 minutes, and what actually makes it stop.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>Why Am I Getting Bounce Messages for Emails I Never Sent?</h1>
+    <p class="lede">Your inbox is filling with delivery-failure notices for messages you never wrote, to people you never emailed. Here is the forged-address trick behind the flood, and how to tell it from a hacked account.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-23 against
+      mail-specialist guides to backscatter and the mail
+      standards they cite, as read through web search
+      the same day. The owner framing and the triage
+      order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Those failure notices are almost certainly not
+      about your mail at all. They are backscatter,
+      also called blowback: bounce messages sent to you
+      for messages somebody else sent using your address.
+      Microsoft defines it plainly, as non-delivery
+      reports, the notices also called NDRs or bounce
+      messages, that you receive for messages you did
+      not send. Here is the machine underneath. Every
+      email carries 2 sender addresses. One is the From
+      line your customer reads. The other is the
+      envelope sender, called the return path or MAIL
+      FROM, which the servers use between themselves,
+      and it is the address failure notices are sent to:
+      the mail standard, RFC 5321, sends bounces to the
+      envelope sender, not to the visible From line. A
+      spammer types your address into that envelope
+      slot, which costs them nothing and needs no access
+      to your mailbox, and fires junk at thousands of
+      addresses, many of them dead. A receiving server
+      that accepts a message first and only later finds
+      it cannot be delivered is then obliged to report
+      the failure, and it reports it to the address in
+      the envelope. That address is yours. Your inbox
+      fills with official-looking failure notices, each
+      one quoting a message you never wrote, and it
+      looks exactly like your account has been taken
+      over. Usually it has not. Your address was
+      borrowed, not your mailbox.</p>
+      <h2>Why well-behaved servers are not supposed to do this</h2>
+      <p>Backscatter is a known fault with a known cause:
+      accept first, bounce later. A server that checks
+      the recipient while the sender is still connected
+      can refuse the message on the spot, and the refusal
+      goes to the machine actually standing in front of
+      it, which for spam is the spammer's own machine.
+      No bounce message is ever created. A server that
+      accepts everything and checks afterwards has
+      nowhere honest to send its complaint except the
+      envelope address, forged or not, so it manufactures
+      backscatter. The standards already lean against
+      this. RFC 5321 says a bounce should not be sent
+      when a message is rejected as hostile content, and
+      RFC 3834, the rulebook for automatic responses,
+      tells auto-replies never to answer a message whose
+      return path is empty, never to answer another
+      automatic message, and to send any response to the
+      return path rather than to addresses found in the
+      message. Servers that ignore that discipline do
+      real harm in both directions: the forged victim
+      gets the flood, real failure notices get buried in
+      it, and a server that sends enough backscatter can
+      land its own address on blocklists, after which
+      even its honest mail stops being accepted. None of
+      that is under your control. The other fellow's
+      server is his to fix. Your side of the problem is
+      narrower: prove the fakes are not yours, and make
+      them easier for receivers to refuse.</p>
+      <h2>Backscatter or a hacked account: the 5-minute tell</h2>
+      <p>Do not skip this check, because the 2 problems
+      look alike in the inbox and need opposite
+      responses. Open 1 of the failure notices and find
+      the original message attached to it or quoted
+      inside it; a genuine notice carries the message it
+      is reporting. If you have never seen that content,
+      if it sells something you do not sell or pushes a
+      link you have never sent, that points to forgery.
+      Then check your own Sent folder for the message:
+      backscatter leaves no copy there, because your
+      mailbox never sent it, while a compromised account
+      often does leave copies, unless the intruder
+      cleaned up. Then look at the original message's
+      headers for the sending server: backscatter was
+      sent from a machine your business does not use,
+      while a takeover sends through your own platform,
+      Google or Microsoft, because the intruder is inside
+      it. Last, ask whether the failure notice's
+      reference, its Message-ID, matches anything your
+      system sent. Forged mail carries IDs your system
+      never issued. Forgery on every point means
+      backscatter: change nothing in a panic, and do not
+      reply to the notices, because replying confirms
+      your address is live to whoever is watching that
+      mailbox. A match on your own platform, copies in
+      Sent, content your business really sends: that is
+      the other emergency, and it is covered in the
+      related reading on a mailbox sending mail you did
+      not write.</p>
+      <h2>What actually makes it stop</h2>
+      <p>You cannot stop a spammer typing your address.
+      You can make the typing worthless. The tools are
+      the 3 authentication records this guide series
+      keeps returning to, and backscatter is where their
+      protective half, not just their delivery half,
+      earns its keep. SPF, your published list of the
+      machines allowed to send for your domain, lets a
+      receiver see that the spammer's machine is not on
+      your list. DKIM, the sealed signature on mail you
+      really send, is something the forgeries cannot
+      copy. DMARC is the record that tells receivers
+      what to do when a message claiming to be you
+      fails those checks, and this is the step most
+      small domains never take: a DMARC policy of none
+      only asks for reports, so receivers may still
+      deliver the fakes and bounce them back to you,
+      while a policy of reject tells them to refuse
+      failing mail during the conversation, which is
+      the moment no backscatter gets created. Move to
+      reject only after your real senders, your mailbox,
+      your invoicing tool, your newsletter service, are
+      all passing, or you will reject your own mail with
+      the fakes; that ordering is the whole craft. While
+      a flood is running, read your DMARC reports
+      instead of the bounce notices: the reports name
+      the machines sending as you, which tells you
+      whether it is 1 spammer's run or something aimed
+      at your domain, and when the run burns out, as
+      most do, the reports prove it. And never fix the
+      flood by turning off bounces on your own side or
+      by deleting the notices unread: real customers'
+      failed deliveries hide in the same stream, and a
+      quote that never arrived because its address was
+      mistyped looks exactly like backscatter until you
+      read it.</p>
+      <h2>When to worry anyway</h2>
+      <p>Backscatter is usually noise from somebody
+      else's crime, but treat 3 shapes as alarms. The
+      flood keeps growing week over week instead of
+      burning out, which suggests your domain is being
+      used as a standing disguise rather than a passing
+      one. Customers start reporting the forged messages
+      themselves, not just the bounces, which means the
+      junk is being delivered under your name and your
+      reputation, not only your inbox, is taking the
+      damage. Or the triage above finds even 1 forged
+      message that was sent through your own platform.
+      Any of those turns a nuisance into an audit job:
+      every sender authorised for your domain, every
+      record checked, every account's access reviewed.
+      A full audit does that sweep across your email,
+      your website and your security in 1 pass, instead
+      of leaving you reading bounce notices 1 at a time
+      and guessing which ones matter.</p>
+      <p>Sources for the facts above, checked 2026-12-23:
+      the MxToolbox backscatter mitigation guide and the
+      specialist backscatter explainers read through web
+      search the same day, including the iBlockSpam guide
+      quoting Microsoft's definition (non-delivery
+      reports you receive for messages you did not send;
+      spammers forge the envelope sender, also called
+      the Return-Path or MAIL FROM, and a server that
+      accepted the message and later finds it
+      undeliverable sends its NDR to that forged address;
+      RFC 5321 sends bounces to the envelope sender, not
+      the From header, its section 6.1 obliges a server
+      that accepted a message to report failure, and its
+      section 6.2 says bounce messages should not be sent
+      for hostile-content rejections; RFC 7208 notes the
+      harm of notices sent to forged identities); the
+      MailSpecto backscatter guide (the accept-then-bounce
+      design is the root cause, the fix is rejecting
+      during the SMTP conversation so the error reaches
+      the connecting server, autoresponders follow
+      RFC 3834, and a backscatter source can be
+      blocklisted); RFC 3834 summaries (automatic
+      responses must not be sent to a null return path,
+      should not answer messages carrying an
+      Auto-Submitted header, and are addressed to the
+      Return-Path); the EasyDMARC backscatter guide
+      (compare bounces against your own outbound records,
+      review DMARC reports for unknown sending addresses,
+      publish SPF, DKIM and DMARC). No other statistics
+      are cited. The owner diagnosis and the triage order
+      are our analysis.</p>
+      <p>Related reading: the same borrowing seen from
+      the inbox side, in
+      <a href="why-am-i-getting-spam-emails-from-my-own-address.html">why
+      you get spam emails from your own address</a>; the
+      reports that name the machines sending as you, in
+      <a href="i-keep-getting-dmarc-report-emails-what-are-they.html">what
+      those DMARC report emails are</a>; what a real
+      email hack can unlock, in
+      <a href="if-someone-hacks-my-email-can-they-take-over-my-website.html">whether
+      a hacked email can take over your website</a>; and
+      the policy setting that decides whether receivers
+      refuse the fakes, in
+      <a href="what-does-dmarc-policy-none-mean-and-is-my-business-email-actually-protected.html">what
+      a DMARC policy of none really protects</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+why+am+i+getting+bounce+messages+for+emails+i+never+sent+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
