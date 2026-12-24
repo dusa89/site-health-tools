@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Image Elements Do Not Have Explicit Width and Height' Mean on My Speed Test?</title>
+<meta name="description" content="Your speed test is naming every photo on your page that arrives with no size written on it, so the browser guesses the space, guesses wrong, and shoves your text down when the picture lands. What the 2 missing numbers are, why the responsive setting you already have does not count, and the fix that keeps photos flexible and the page still.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Image Elements Do Not Have Explicit Width and Height' Mean on My Speed Test?</h1>
+    <p class="lede">Your speed test just listed every photo on your page that arrives with no size written on it. Here is why the browser guesses the space, guesses wrong, and shoves your words down the page when each picture lands.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-23 against
+      the web.dev guide to Cumulative Layout Shift and
+      the Lighthouse unsized-images audit documentation,
+      as read through web search the same day. The owner
+      framing and the fix order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Your speed test walked down your page, looked at
+      every picture, and listed the ones that carry no
+      written size. A written size is 2 numbers attached
+      to the picture's tag, called its width and its
+      height, in plain pixels: this picture is 640 wide
+      and 360 tall. Those 2 numbers are not about how big
+      the picture will look on the screen. They are a
+      promise about its shape, made before the picture
+      itself arrives. Your customer's browser reads your
+      page top to bottom and lays out the words, the
+      buttons and the spaces between them before most
+      pictures have finished downloading, because waiting
+      for every photo before showing anything would make
+      every page feel broken. When a picture carries its
+      2 numbers, the browser works out the shape, holds a
+      box of exactly that shape open on the page, and
+      writes the words around it. When the picture finally
+      lands, it drops into a space that was already its
+      size, and nothing on the page moves. When a picture
+      carries no numbers, the browser holds open nothing
+      at all: a space 0 tall. Your words sit where the
+      picture will eventually be. Then the file arrives,
+      the browser learns the real shape all at once, and
+      everything below that point gets shoved down the
+      page to make room. That shove is a layout shift,
+      and it is the single most ordinary cause of the
+      jumping-page complaint every owner has watched on
+      their own phone and never been able to name.</p>
+      <h2>Why the shove costs you more than it looks</h2>
+      <p>A shift is not just ugly. It lands at the exact
+      moment your customer is reading or reaching. The
+      sentence they were halfway through drops out from
+      under their eyes and they have to hunt for their
+      place again. Worse, the button they were about to
+      tap moves in the same instant their finger comes
+      down, and they tap whatever slid into its place: the
+      wrong product, the wrong link, the ad you never
+      wanted next to your name. Google measures this
+      behaviour with the score called Cumulative Layout
+      Shift, shortened to CLS, and it is 1 of the 3 Core
+      Web Vitals your rankings are judged on. A good CLS
+      is 0.1 or less, held for at least 75% of real page
+      visits; the guide names images without dimensions
+      first in its list of the most common causes of a
+      poor score. Here is the part owners miss: the
+      unsized-images line on your speed test carries no
+      weight of its own in the score. It is a diagnosis,
+      not a deduction. Every point it costs you arrives
+      through CLS, which means fixing the pictures on the
+      list is not tidying a warning. It is removing the
+      shifts themselves, at the source, 1 written size at
+      a time.</p>
+      <h2>But my pictures already resize themselves</h2>
+      <p>Almost every owner who sees this warning says the
+      same true thing: my pictures already have a setting
+      that makes them fit the screen, the one that says
+      width 100% and height auto, so they never overflow a
+      phone. That setting is correct and you should keep
+      it. It also does not answer this warning, and the
+      reason is a matter of timing. Width 100% tells the
+      browser how wide to draw the picture once it knows
+      the picture. Height auto tells it to work the
+      height out from the real file. Neither number says
+      anything before the file arrives, which is the only
+      moment the browser needs the shape. The audit is
+      precise about what counts as a written size. A
+      picture passes with both width and height numbers
+      on its tag. It passes with a fixed width and height
+      set in its styling, neither of them set to auto. It
+      passes with 1 firm dimension plus an explicit
+      aspect-ratio, the shape written directly as a
+      proportion like 16 to 9. It does not pass on width
+      100% with height auto alone, and it does not pass on
+      nothing. The fix keeps your responsive setting and
+      adds the missing half underneath it: the tag gains
+      the picture's real width and height, the styling
+      keeps max-width 100% and height auto, and modern
+      browsers read the 2 tag numbers, derive the shape
+      from them before the file loads, and still scale
+      the picture down to fit a small screen exactly as
+      they do today. The numbers describe the file's true
+      size, never the size you want it shown at, and they
+      are plain pixel counts with no unit written after
+      them.</p>
+      <h2>The pictures the test does not list</h2>
+      <p>The audit is not hunting every image on your
+      site, and knowing its blind spots stops you fixing
+      the wrong things. It skips pictures set as page
+      backgrounds, because those sit behind the words
+      instead of pushing them. It skips pictures pinned in
+      place with fixed or absolute positioning, because a
+      picture held outside the flow of the page cannot
+      shove the flow when it lands. It skips inline vector
+      drawings carried inside the page code itself, and
+      pictures that are not displayed at all. It covers
+      video elements on the same terms as still pictures,
+      which is why a video frame with no written size
+      produces the identical jump when the clip loads. And
+      it only lists what it can see on the page it tested:
+      pictures that appear later, inside a gallery a
+      customer opens, a product tab, or a pop-up, carry
+      the same risk on those screens and never appear on
+      the homepage report. That is the recurring shape of
+      this fault on real small business sites. The homepage
+      gets fixed because the homepage got tested, while
+      the booking page, the menu page and the product pages
+      keep every unsized picture they ever had. A full
+      audit tests the pages customers actually land on,
+      lists every unsized picture and video on each one,
+      and checks the written shapes against the real
+      files, because a wrong shape reserves the wrong box
+      and trades 1 jump for another.</p>
+      <h2>The fix order that works</h2>
+      <p>Start with the pictures above the fold, the ones
+      inside the first screen, because their shifts move
+      the most of the page and arrive while your customer
+      is deciding whether your business looks careful.
+      Give each one its true width and height from the
+      original file, keep the responsive styling exactly
+      as it is, and retest. Then work down the page, then
+      across to the other pages the test never opened.
+      Where your website builder will not let you touch
+      the tag, reserve the box in styling instead: a set
+      aspect-ratio on the frame the picture sits in holds
+      the same shape open by the other road, and the
+      audit accepts it. Where pictures arrive from
+      somewhere you do not control, customer uploads or a
+      supplier feed, give the frame a fixed shape and let
+      the picture fill it, so an unknown file lands in a
+      known space. What you must not do is guess numbers
+      to silence the warning: a written shape that does
+      not match the file makes the browser reserve a box
+      of the wrong proportions, and the page corrects
+      itself with a shift when the truth arrives, which
+      is the fault you started with wearing a fixed label.</p>
+      <p>Sources for the facts above, checked 2026-12-23:
+      web.dev, Optimize Cumulative Layout Shift, last
+      updated 7 February 2025 (always include width and
+      height size attributes on image and video elements,
+      or reserve the required space with CSS aspect-ratio,
+      so the browser can allocate the correct amount of
+      space while the image is loading; modern browsers
+      set the default aspect ratio from the width and
+      height attributes, and the recommended pairing is
+      those attributes plus CSS max-width 100% and height
+      auto; images without dimensions are listed among
+      the most common causes of poor CLS, and sites
+      should hold CLS to 0.1 or less for at least 75% of
+      page visits); the Lighthouse unsized-images audit
+      as documented in the Lighthouse audit references,
+      read the same day (a picture passes with width and
+      height attributes, with CSS width and height
+      neither set to auto, or with 1 explicit dimension
+      plus an explicit aspect-ratio; CSS width 100% with
+      height auto alone does not pass; background images,
+      fixed or absolute positioned images, inline SVG
+      data URIs and undisplayed images are excluded; the
+      audit carries no weight of its own and explains the
+      score through CLS). No other statistics are cited.
+      The owner diagnosis and the fix order are our
+      analysis.</p>
+      <p>Related reading: the score this fault feeds, in
+      <a href="what-does-cumulative-layout-shift-mean-on-my-speed-test.html">what
+      Cumulative Layout Shift means</a>; the same jump
+      described the way customers feel it, in
+      <a href="why-does-my-website-stutter-when-i-scroll.html">why
+      your website stutters when customers scroll</a>; the
+      neighbouring picture fault about file size rather
+      than written size, in
+      <a href="what-does-properly-size-images-mean-on-my-speed-test.html">what
+      properly size images means</a>; and the pictures
+      your test wants loaded later, in
+      <a href="what-does-defer-offscreen-images-mean-on-my-speed-test.html">what
+      defer offscreen images means</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Paste the URL of the page your ads send people to. Ten seconds later you get one verdict in plain English - how fast it really is on a typical phone, and the three biggest slowdowns translated out of jargon.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Layout shift is one leak - most sites have more, in places an owner never sees. The full Site Health Watch audit covers 40 checks across your website's speed, security, mobile experience, SEO, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+image+elements+do+not+have+explicit+width+and+height+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
