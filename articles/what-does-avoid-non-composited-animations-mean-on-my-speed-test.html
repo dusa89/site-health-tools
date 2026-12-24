@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Avoid Non-Composited Animations' Mean on My Speed Test?</title>
+<meta name="description" content="Your speed test flagged animations your visitors' phones have to rebuild frame by frame. Why animating top, left, width or a shadow is slow, why transform and opacity are nearly free, and the small rewrites that make sliders, popups and menus glide instead of stutter.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Avoid Non-Composited Animations' Mean on My Speed Test?</h1>
+    <p class="lede">Some of your site's movement is built the expensive way, rebuilt from scratch 60 times a second on your customers' phones. Here is why the test flags it, and the rewrites that keep the same movement for a fraction of the work.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-24 against
+      Chrome for Developers' Lighthouse guide to this
+      audit and web.dev's guidance on compositor-only
+      properties, as read through web search the same
+      day. The owner framing and the fix order are our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>Your website has moving parts: a slider that
+      slides, a menu that drops down, a photo that zooms
+      when a mouse passes over it, a banner that fades in.
+      There are 2 ways a browser can move those things,
+      and they cost wildly different amounts of work. The
+      cheap way hands the finished picture of the moving
+      part to a separate helper whose only job is stacking
+      finished pictures on the screen, and that helper
+      just slides the picture around - no rebuilding, frame
+      after frame, even on a cheap phone. The expensive way
+      rebuilds the part from scratch for every frame of the
+      movement: work out its size and position again, repaint
+      its pixels again, then stack. That second way is what
+      non-composited means. Your speed test is telling you
+      that 1 or more of your animations is built the
+      expensive way. Nothing is broken and the movement
+      still plays. It just plays on the busiest worker your
+      visitor's phone has, competing with everything else
+      the page is doing, which is why these are the
+      animations that stutter, arrive late, or shove the
+      rest of the page around while they run.</p>
+      <h2>How a browser draws a page, in 4 steps</h2>
+      <p>Chrome's own explanation names the pipeline - the
+      assembly line that turns your page's code into pixels.
+      Step 1 is Style: work out what everything should look
+      like. Step 2 is Layout: work out the size and position
+      of every element. Step 3 is Paint: fill in the actual
+      pixels - text, colours, images, shadows. Step 4 is
+      Composite: stack the painted layers into the final
+      picture on screen. The rule that decides this whole
+      warning is simple: each step uses the result of the
+      step before it, so anything that changes an early step
+      forces every later step to run again. An animation
+      that runs entirely at step 4 is composited - the cheap
+      way. An animation that triggers Style, Layout or Paint
+      on every frame is non-composited, and Chrome's guide
+      is blunt about why it matters: those animations
+      perform worse because they force the browser to do
+      more work, they can appear janky - not smooth - on
+      low-end phones or whenever the main thread is busy,
+      and because they cause real movement of elements they
+      can add to your Cumulative Layout Shift score, the
+      page-jumping grade, including knock-on shifts where
+      the moving element pushes other elements around.
+      Composited movement does not count toward that score
+      at all, because from the layout's point of view
+      nothing actually moved.</p>
+      <h2>The 2 properties that run free, and the ones that do not</h2>
+      <p>web.dev's guidance is that exactly 2 properties can
+      be handled by the compositor alone: transform, which
+      moves, scales or rotates an element's finished picture,
+      and opacity, which fades it. Everything else an owner
+      would naturally reach for sends the browser back up
+      the assembly line. Animating top, left, right or
+      bottom - the classic way a slider or dropdown was
+      built for years - changes position, so Layout reruns
+      every frame. Animating width or height changes size,
+      Layout again, and everything next to the element gets
+      repositioned too. Animating margin or padding is the
+      same story in a disguise. Animating background-color
+      or box-shadow skips Layout but forces Paint, so a
+      glowing button or a growing shadow is repainted pixel
+      by pixel 60 times a second. The test report is more
+      helpful than most here: Lighthouse lists each element
+      whose animation was not composited, together with the
+      failure reason Chrome recorded for it, so your web
+      person is not guessing which movement is the problem -
+      the report names the element and the reason on the
+      same line. Newer versions of the test also surface
+      these animations inside the layout shift culprits
+      insight, because a layout animation is one of the
+      standard causes of things moving on a page.</p>
+      <h2>Why your customers feel it and you may not</h2>
+      <p>This warning hides from owners for a structural
+      reason. On a fast laptop on your desk, the main thread
+      has spare capacity, so even the expensive animations
+      look smooth - the rebuild finishes with time to spare
+      every frame. On a 3-year-old phone, on a busy page,
+      while the phone is also loading ads, chat widgets and
+      tracking scripts, the same rebuild misses its frame
+      deadline and the movement visibly stutters, or the
+      tap that opened the menu waits behind animation work
+      before anything responds. Your customers are mostly on
+      those phones. The usual suspects on a small business
+      site are exactly the parts owners paid to make the
+      site feel polished: homepage sliders, entrance effects
+      that slide headings in as you scroll, a header that
+      shrinks as the page scrolls, hover zooms on product
+      photos, and popups that grow from a corner. None of
+      those effects has to go. Every one of them has a
+      composited way to produce the same visual result -
+      which is what makes this one of the better warnings to
+      receive. It is a rewrite, not a removal.</p>
+      <h2>The rewrites, in the order to hand them over</h2>
+      <p>Our advice, in order. First, move things with
+      transform instead of position: an element that slides
+      by changing its left value should slide by translating
+      its transform the same distance - the picture on screen
+      is identical, the cost is not. Second, resize with
+      scale: a photo that zooms by growing its width and
+      height should scale its transform instead, accepting
+      that the zoom no longer pushes neighbouring content -
+      which is usually what you wanted anyway. Third, fade
+      with opacity, and for the common glowing-shadow effect,
+      put the shadow on a copy of the element sitting behind
+      it and fade that copy's opacity, rather than animating
+      the shadow itself. Fourth, treat the will-change hint -
+      a note in the code telling the browser an element is
+      about to animate - as a spice, not a sauce: used on the
+      1 or 2 elements about to move it helps, sprayed across
+      a whole site it wastes memory on every visitor's phone.
+      Last, re-run the test and read the list again: the
+      audit clears element by element, so a shorter list is
+      real progress, and an empty list means every movement
+      on the page now runs on the cheap path. If the list
+      will not shrink - some page builders generate their
+      animations deep inside code you cannot edit - that is
+      a finding about the builder, not about your effort,
+      and it belongs in the same conversation as the other
+      speed grades it is dragging down.</p>
+      <p>Sources for the facts above, checked 2026-12-24:
+      Chrome for Developers, "Avoid non-composited
+      animations" (updated 2024-12-08: some animations can
+      be handled completely in the compositor stage of the
+      rendering pipeline; non-composited animations require
+      more work and can appear janky on low-end phones or
+      when performance-heavy tasks are running on the main
+      thread; they can also increase Cumulative Layout Shift
+      since they result in actual movement of elements that
+      the CLS algorithm measures, which may cause knock-on
+      shifts to other elements, while composited animations
+      will not result in other elements shifting and so are
+      excluded from CLS; a non-composited animation is any
+      animation that triggers one of the earlier steps of
+      the rendering pipeline - Style, Layout or Paint; when
+      an animation cannot be composited, Chrome reports the
+      failure reasons to the DevTools trace, which Lighthouse
+      reads, and Lighthouse lists the DOM nodes with
+      non-composited animations along with the failure
+      reasons); web.dev's guidance on compositor-only
+      properties (only transform and opacity can be handled
+      by the compositor alone; animating properties such as
+      width, height, top, left, margin or padding forces
+      layout, and animating background-color or box-shadow
+      forces paint; the standard fixes are translate instead
+      of position properties, scale instead of width and
+      height, opacity for fades and for shadow effects, and
+      will-change used sparingly); and Chrome's layout shift
+      culprits documentation as summarised in search results
+      the same day (newer Lighthouse versions fold
+      non-composited animations into the layout shift
+      culprits insight, with the same transform-and-opacity
+      fix). No other statistics are cited. The owner
+      diagnosis and the fix order are our analysis.</p>
+      <p>Related reading: the page-jumping grade these
+      animations can feed, in
+      <a href="what-does-cumulative-layout-shift-mean-on-my-speed-test.html">what
+      Cumulative Layout Shift means on your speed test</a>;
+      the same stutter felt from the visitor's side, in
+      <a href="why-does-my-website-stutter-when-i-scroll.html">why
+      your website stutters when you scroll</a>; the
+      responsiveness grade that shares the same busy worker,
+      in
+      <a href="what-does-interaction-to-next-paint-mean-on-my-speed-test.html">what
+      Interaction to Next Paint means on your speed test</a>;
+      and the big-picture number every animation borrows
+      time from, in
+      <a href="what-does-largest-contentful-paint-mean-on-my-speed-test.html">what
+      Largest Contentful Paint means on your speed test</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Paste the URL of the page your ads send people to. Ten seconds later you get one verdict in plain English - how fast it really is on a typical phone, and the three biggest slowdowns translated out of jargon.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Layout shift is one leak - most sites have more, in places an owner never sees. The full Site Health Watch audit covers 40 checks across your website's speed, security, mobile experience, SEO, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+avoid+non-composited+animations+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
