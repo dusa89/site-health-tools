@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is Cross-Origin-Resource-Policy - and Why Does My Security Check Say It Is Missing?</title>
+<meta name="description" content="Cross-Origin-Resource-Policy is the one-line header that decides which websites may load your files at all. The 3 values in plain English, how it differs from CORS, why it exists because of Spectre, and which value a small business site should send on which files.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is Cross-Origin-Resource-Policy - and Why Does My Security Check Say It Is Missing?</h1>
+    <p class="lede">Any website can load your images and files right now, because nothing says otherwise. Here is the one-line header that writes the guest list, the 3 values it takes, and which of your files should carry which one.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-24 against
+      web.dev's security header and cross-origin isolation
+      guides and summaries of the Fetch specification, as
+      read through web search the same day. The owner
+      framing and the fix order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Every file your website sends out - each image,
+      script, font and video - can also be loaded by other
+      websites. A stranger's page can point at your product
+      photo and display it as their own, and your server
+      will happily deliver it, because by default nothing
+      says otherwise. Cross-Origin-Resource-Policy, usually
+      shortened to CORP, is the missing sentence. It is 1
+      extra line your server attaches to a file when it
+      sends it, naming who is allowed to load that file:
+      only this exact website, only websites under this
+      same business domain, or anyone at all. When a page
+      that is not on the list tries to load the file the
+      ordinary way - as a picture, a script, a font - the
+      visitor's browser blocks it before the file's contents
+      ever reach that page, and the attempt shows up there
+      as a plain network error. If your security check says
+      this header is missing, it means your files currently
+      travel with no list attached. Any website may load
+      them, including websites you have never heard of, run
+      by people you would never choose. Nothing is broken
+      today, and your customers see no difference. What is
+      missing is a decision, and this header is where the
+      decision gets written down.</p>
+      <h2>The 3 values, in plain terms</h2>
+      <p>The header takes exactly 3 values, and they are a
+      ladder from tightest to loosest. Same-origin is the
+      tightest: only pages from the exact same origin may
+      load the file, where origin means the same scheme,
+      host and port - in owner terms, the same https, the
+      same full website name, the same door number. A page
+      on a subdomain of yours is a different origin and is
+      refused. Same-site loosens 1 notch: any page under
+      your same registrable domain may load it, so your
+      main site and your shop or booking subdomain can share
+      files, while every outside domain is still refused.
+      Cross-origin is the open setting: anyone may load the
+      file, which is the right answer only for files you
+      genuinely publish for the world - a logo kit you want
+      partners to embed, a public widget, a font file served
+      to other sites on purpose. 2 details matter more than
+      the ladder itself. A file sent with no CORP header at
+      all behaves like the open setting: loadable by
+      everyone. And a misspelled or invented value fails
+      open too - the browser treats a value it does not
+      recognise as no policy, not as the strict one. So a
+      missing header on your check is not a neutral grade.
+      It is the loosest possible setting, arrived at by
+      silence, and a typo in a hand-written header lands in
+      exactly the same place.</p>
+      <h2>Why this header exists: the Spectre problem</h2>
+      <p>Loading another site's file sounds like a petty
+      theft problem - your bandwidth, their page. The reason
+      browsers built a header for it is worse. In 2018 a
+      family of processor flaws called Spectre was
+      disclosed. In plain terms, code running in a browser
+      could use timing tricks to peek at other data sitting
+      in the same browser process memory - including the
+      contents of files a page had loaded from other
+      websites. That turned casual embedding into a reading
+      risk: a hostile page that pulls in a file from your
+      site - say a document or image only your signed-in
+      customers should reach - gets that file's bytes into
+      its own process, where a Spectre-style attack tries
+      to read them back out. CORP is the resource owner's
+      defence, and it works by prevention rather than
+      detection: a file that is never loaded into the
+      attacker's page is not in the memory that page can
+      probe. There is nothing to steal because the delivery
+      itself was refused. This is also why the header is
+      set per file rather than per website in spirit, even
+      when a server sends it on everything: the question it
+      answers is always about this one resource - who has
+      any business loading you?</p>
+      <h2>CORP is not CORS, and the difference is the door</h2>
+      <p>Owners meet these 2 headers together and reasonably
+      assume they are spellings of 1 idea. They guard
+      opposite moments. CORS, covered in the related reading
+      below, is a reading permission: the file has already
+      travelled to the other page, and CORS decides whether
+      that page's script is allowed to read what arrived.
+      CORP is a delivery veto: the browser checks it on the
+      plain, no-permission loads - a picture tag, a script
+      tag, a font or media load - and if the loading page
+      is not on the list, the file never arrives at all.
+      The blocked page does not get a readable error with
+      your contents in it; it gets a network failure, the
+      same as if the file did not exist. 2 limits follow
+      from that design, and knowing them stops false
+      comfort. CORP only governs those plain browser loads;
+      a scripted fetch that asks under CORS rules is judged
+      by CORS instead, and programs outside a browser - a
+      thief's own script run from their own computer - do
+      not honour CORP at all. It is not a lock against
+      downloading, and it does not replace logins on private
+      files. It is a browser-enforced loading rule, aimed
+      squarely at the embedding and side-channel risk above,
+      and inside that job it is exact.</p>
+      <h2>The second job: the isolation badge other headers ask for</h2>
+      <p>CORP also turns up in a second conversation your
+      check may be having with you, about a state called
+      cross-origin isolation. A page earns that state by
+      sending Cross-Origin-Opener-Policy set to same-origin
+      - the sibling header in the related reading - together
+      with Cross-Origin-Embedder-Policy set to require-corp.
+      The second of those is a promise by your page: I will
+      only load outside files that have explicitly agreed
+      to be loaded. CORP is how a file gives that agreement.
+      Under a require-corp page, an outside file with no
+      CORP header is treated as same-origin by default and
+      blocked, and a file marked cross-origin loads cleanly.
+      Browsers reserve some powerful features - shared
+      memory between page workers and very precise timers -
+      for pages in that isolated state, because isolation is
+      what makes those features safe against Spectre. Most
+      small business sites need none of those features, and
+      should not chase the badge for its own sake. The
+      practical lesson runs the other way: if your site
+      publishes files that other people's pages legitimately
+      embed, marking those files cross-origin on purpose is
+      what keeps them working as more sites adopt isolation -
+      and it costs 1 line.</p>
+      <h2>What to set, file by file</h2>
+      <p>Our advice, in order. First, sort your files into
+      the 3 buckets the values already describe: files only
+      your own pages should ever load, files your own
+      subdomains share, and files the public is invited to
+      embed. For most small business sites the honest sort
+      is lopsided - nearly everything belongs in the first
+      2 buckets, and the third is a short deliberate list,
+      not a default. Second, send the matching value on
+      each bucket: same-origin on the private bucket,
+      same-site on the subdomain-shared bucket - the value
+      the OWASP header guidance treats as the sensible
+      default for a site's own assets - and cross-origin
+      only on the named public files. web.dev's guidance is
+      that all resources should send 1 of the 3 values, so
+      the choice is always explicit rather than silent.
+      Third, expect 1 class of surprise and plan for it:
+      the day this header goes on, any outside page that was
+      quietly hotlinking your images loses them. For a
+      stranger's scraper that is the point. For a partner,
+      a directory listing or an old second site of yours
+      that you forgot was embedding your photos, it is a
+      breakage you caused on purpose but did not schedule -
+      so check your referrals before, not after. Last, do
+      not grade this header alone. It is 1 line in the
+      header family your check reads together - opener,
+      embedder, content policy, forced HTTPS - and a full
+      audit reads the whole family against your live site,
+      because the values only protect you in combination
+      and only when they are spelled exactly right.</p>
+      <p>Sources for the facts above, checked 2026-12-24:
+      web.dev's security headers guide (Cross-Origin
+      Resource Policy mitigates the risk of cross-origin
+      inclusion by indicating the set of websites a resource
+      can be loaded by; the header takes 1 of 3 values -
+      same-origin, same-site and cross-origin; all resources
+      are recommended to send this header; same-origin
+      should be applied to resources intended to be loaded
+      only by same-origin pages, and same-site to resources
+      intended to be loaded by other subdomains of the same
+      site) and web.dev's cross-origin isolation guides (why
+      you need cross-origin isolated, and making a website
+      cross-origin isolated with COOP and COEP: Spectre
+      makes data loaded into the same browsing context
+      potentially readable by timing measurement; COEP
+      require-corp means a document can only load resources
+      from the same origin or resources explicitly marked
+      loadable from another origin via CORP or CORS, with
+      same-origin for same-origin-only resources, same-site
+      for same-site resources and cross-origin for resources
+      loaded from other origins; cross-origin isolation
+      enables SharedArrayBuffer and high-resolution timers
+      and is confirmed by self.crossOriginIsolated); Fetch
+      specification summaries read the same day (CORP is
+      defined in the Fetch standard and checked on no-cors
+      requests such as plain image, script, font and media
+      loads; a disallowed request is blocked before the
+      response reaches the requesting document; CORS governs
+      whether script may read a response while CORP vetoes
+      delivery; an invalid value is treated as no policy;
+      the OWASP HTTP Headers cheat sheet position reported
+      in the same results recommends same-site for a site's
+      own assets). No other statistics are cited. The owner
+      diagnosis and the fix order are our analysis.</p>
+      <p>Related reading: the sibling header that cuts the
+      window link back into your page, in
+      <a href="what-is-cross-origin-opener-policy-and-why-does-my-security-check-say-it-is-missing.html">what
+      Cross-Origin-Opener-Policy is and why your check says
+      it is missing</a>; the reading permission this header
+      is not, in
+      <a href="what-is-cors-and-can-a-wrong-setting-let-another-website-read-my-customers-data.html">what
+      CORS is and whether a wrong setting lets another
+      website read your customers' data</a>; the allow-list
+      header from the same family, in
+      <a href="what-is-a-content-security-policy-and-why-does-my-security-check-say-mine-is-missing.html">what
+      a Content Security Policy is and why yours is
+      missing</a>; and the plain-English overview this
+      header belongs to, in
+      <a href="my-security-check-says-missing-security-headers-what-does-that-mean.html">what
+      missing security headers means</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+cross+origin+resource+policy+and+why+does+my+security+check+say+it+is+missing+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
