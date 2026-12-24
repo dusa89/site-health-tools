@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is an Email Feedback Loop - and Why Am I Getting Spam Complaint Reports?</title>
+<meta name="description" content="An email feedback loop is a mailbox provider telling you, the sender, that one of its users marked your message as spam. How Yahoo, Microsoft and Gmail each report complaints, why Gmail never names the person, what an ARF report contains, and the 1 thing every report is asking you to do.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is an Email Feedback Loop - and Why Am I Getting Spam Complaint Reports?</h1>
+    <p class="lede">Your mailbox provider will tell you, free, every time a reader marks your mail as spam - if you are signed up to hear it, and if someone acts on what it says. Here is how the Yahoo, Microsoft and Gmail versions differ, and why Gmail will never tell you who complained.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-24 against
+      Google's own Feedback Loop help page and Yahoo and
+      Microsoft programme material, as read through web
+      search the same day. The owner framing and the fix
+      order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>An email feedback loop is a deal between you and
+      a mailbox provider. You sign up and prove the sending
+      domain or the sending address numbers are yours. In
+      return, every time one of that provider's users marks
+      1 of your messages as spam, the provider quietly tells
+      you it happened. That report is the loop closing: the
+      complaint travels back to the sender instead of staying
+      locked inside the provider. The point is not curiosity.
+      A person who pressed the spam button has withdrawn
+      permission in the loudest way email offers, and the
+      loop exists so you can remove that person before you
+      mail them again - because mailing someone again after
+      they complained is the fastest known way to turn 1
+      complaint into a reputation problem that lands your
+      mail to everybody else in the spam folder too. If you
+      have started receiving strange report emails about your
+      own messages, nothing has gone wrong. Somebody - you,
+      or more likely the platform that sends your newsletter
+      or invoices - enrolled you, and the system is working
+      exactly as designed. Your only job is to make sure
+      each report actually removes somebody.</p>
+      <h2>What a report actually contains</h2>
+      <p>Most per-complaint reports arrive as an ordinary
+      email built to a standard shape called the Abuse
+      Reporting Format, set down in RFC 5965 in August
+      2010. It has 3 parts. The first is a short note a
+      human can read. The second is a block written for
+      machines, carrying set fields - the feedback type,
+      the program that generated it, and the format version
+      are the required ones - and a spam complaint arrives
+      labelled as abuse, which is the format's word for
+      this kind of report, not an accusation that you broke
+      a law. The third part is your original message, or
+      sometimes only its headings: the hidden lines at the
+      top of every email that record where it came from and
+      which sending run it belonged to. That third part is
+      how your sending platform works out who complained.
+      The complainer's own address is often hidden or
+      removed from the report, so the platform matches the
+      report to the recipient using an identifier it hid in
+      the message when it sent it. This is why feedback
+      reports are work for software, not for a person reading
+      an inbox: a human sees a tangle of headings, while the
+      platform sees an instruction it can act on in seconds -
+      find this recipient, suppress this recipient.</p>
+      <h2>Yahoo and Microsoft tell you who. Gmail does not.</h2>
+      <p>The 3 big consumer providers run 3 different loops,
+      and the difference decides what you can do with the
+      answer. Yahoo's Complaint Feedback Loop is keyed to
+      your signing domain - the domain named in your DKIM
+      signature, the tamper-evident seal your mail carries.
+      You create a sender profile, add and verify that
+      domain, and enrol it, naming the address reports
+      should go to. The loop only supports DKIM-signed mail,
+      and Yahoo no longer offers a version keyed to sending
+      address numbers, so an old enrolment of that kind does
+      nothing. Once enrolled, you get 1 report per complaint
+      about mail signed with that domain. Microsoft's Junk
+      Mail Reporting Program works the other way round: it
+      is keyed to the sending address numbers you are
+      responsible for, and you reach it through Microsoft's
+      SNDS portal, signing in and requesting access to those
+      numbers; when an Outlook.com user junks your message,
+      a report follows. Gmail breaks the pattern entirely.
+      Google sends no report about any individual complaint,
+      message or recipient, ever. Its loop, aimed at
+      large-volume senders, shows only an overall spam rate
+      per identifier you choose, in a dashboard inside Google
+      Postmaster Tools, and the data covers only @gmail.com
+      recipients. Yahoo and Microsoft tell you who complained
+      so you can remove that person. Gmail tells you which
+      campaign drew complaints so you can find the stream
+      that is misbehaving. Confusing the 2 kinds is the most
+      common owner mistake: no setting exists that makes
+      Gmail name a complainer, because naming people is
+      deliberately not what its loop is for.</p>
+      <h2>How Gmail's version works, in plain terms</h2>
+      <p>Because Gmail will not report individuals, it asks
+      you to label your own mail instead. You add 1 extra
+      heading line to every message, called Feedback-ID,
+      holding up to 4 labels separated by colons. The last
+      label, the sender identifier, is required: 5 to 15
+      characters, chosen by you, and kept the same across
+      your mail. The 3 labels before it are optional and can
+      name things like the campaign, the customer list, or
+      the kind of mail - an offer, a newsletter, a receipt.
+      Google then adds up the spam rate for each label
+      separately, and any label with an unusual spam rate
+      that could cause delivery trouble shows up in the
+      dashboard. 4 conditions decide whether you see anything
+      at all. The mail must be signed with DKIM by a domain
+      you own or control, signed after that heading was
+      added, so the labels cannot be forged. That domain must
+      be added and verified in Postmaster Tools. Your mail
+      should carry only 1 such heading. And your sending
+      address numbers must be listed in the signing domain's
+      SPF record and carry the reverse-DNS records covered
+      in the related reading below. 2 traps are named in
+      Google's own page. Never use a label that is different
+      on every message, such as the message's own ID number -
+      it never builds up enough volume to report on. And even
+      a correct setup stays silent until a label appears in
+      enough mail and enough separate spam reports; Google
+      does not publish how much is enough. A small business
+      sending a modest monthly newsletter may therefore see
+      no Gmail loop data at all, and that silence means
+      below the reporting floor, not broken.</p>
+      <h2>What to do with a report, and what never to do</h2>
+      <p>Every per-complaint report is asking for exactly 1
+      action: suppress that recipient, permanently, across
+      every list and every sending tool you use. Not pause,
+      not move to a win-back campaign, not wait and try again
+      in the spring. The person has already given their
+      answer, and a second message after a spam complaint
+      reads to the provider as proof the first report was
+      ignored. If you send through a newsletter or billing
+      platform, it should be doing this automatically - which
+      makes your real job a check, done once: confirm with
+      the platform that complaint reports from Yahoo and
+      Microsoft are connected and that a complaint unsubscribes
+      the person everywhere, not just on 1 list. Then watch
+      the pattern, not the single report. One complaint from
+      a long list is a person having a bad day. A cluster
+      after 1 particular send is that send telling you
+      something - the subject promised more than the message
+      gave, the list included people who never confirmed, or
+      an old segment was mailed without cleaning, which is
+      also how spam traps get in, covered in the related
+      reading. And keep the rate in view: the big providers'
+      sender rules treat a spam rate held under 0.3 percent
+      as the ceiling to stay under, so a rising complaint
+      rate is an early warning that lands weeks before the
+      spam folder does. A full audit checks the other half
+      of this picture - whether your SPF, DKIM and DMARC
+      records are even in place - because a feedback loop
+      can only report on mail the providers can tie to you,
+      and broken authentication breaks that tie.</p>
+      <p>Sources for the facts above, checked 2026-12-24:
+      Google's Feedback Loop help page (the loop identifies
+      campaigns getting a high volume of complaints and is
+      particularly useful to email service providers; data
+      pertains only to @gmail.com recipients; Feedback-ID
+      format a:b:c:SenderId with SenderId mandatory at 5 to
+      15 characters and up to 3 optional identifiers; traffic
+      must be DKIM-signed by a domain owned or controlled by
+      the sender after the header is added, with that domain
+      added and verified in Postmaster Tools; only 1 such
+      verified header; sending IPs published in the signing
+      domain's SPF records with PTR records resolving to a
+      valid hostname; reports generated only when an
+      identifier is present in a certain volume of mail and
+      in distinct user spam reports; identifiers must not be
+      unique per message or repeated across fields); Yahoo
+      and Microsoft programme material read through web
+      search the same day (Yahoo's Complaint Feedback Loop
+      sends a report when recipients mark enrolled,
+      DKIM-signed mail as spam, enrolment is by the DKIM
+      signing domain through Yahoo Sender Hub, and IP-based
+      enrolment is no longer offered; Microsoft's Junk Mail
+      Reporting Program, reached through SNDS, sends reports
+      when users junk messages from IP addresses the sender
+      is responsible for); RFC 5965 summaries read the same
+      day (the Abuse Reporting Format, August 2010: a
+      human-readable part, a machine-readable feedback part
+      whose required fields are Feedback-Type, User-Agent
+      and Version, and the original message or its headers;
+      complaints arrive with feedback type abuse). No other
+      statistics are cited. The owner diagnosis and the fix
+      order are our analysis.</p>
+      <p>Related reading: the monitored addresses that were
+      never a customer's to give, in
+      <a href="what-is-a-spam-trap-and-how-did-one-get-onto-my-business-email-list.html">what
+      a spam trap is and how one got onto your list</a>; the
+      retirement decision complaints point at, in
+      <a href="should-i-delete-newsletter-subscribers-who-never-open-my-emails.html">whether
+      to delete subscribers who never open</a>; the same
+      reputation damage seen from Microsoft's inbox, in
+      <a href="why-does-outlook-put-my-business-emails-in-junk.html">why
+      Outlook puts your business emails in junk</a>; and
+      the reverse-DNS record Gmail's setup requires, in
+      <a href="what-is-reverse-dns-and-why-does-my-email-checker-say-my-ptr-record-does-not-match.html">what
+      reverse DNS is and why your PTR record must match</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+an+email+feedback+loop+and+why+am+i+getting+spam+complaint+reports+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
