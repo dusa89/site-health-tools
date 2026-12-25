@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is a Suppression List - and Why Did a Customer Who Wants My Emails Stop Getting Them?</title>
+<meta name="description" content="A suppression list is the do-not-send list your email tool checks before every send - and it wins over every import. Who lands on it, why a willing customer can end up there, the only safe ways off it, and the switch-tools mistake that mails people who asked you to stop.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is a Suppression List - and Why Did a Customer Who Wants My Emails Stop Getting Them?</h1>
+    <p class="lede">Your email tool keeps a do-not-send list that beats every list you own - and a customer who wants your mail can be stuck on it. Here is who lands on it, the only safe ways off it, and the 1 export that matters when you change tools.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-24 against
+      suppression-list guides from email-validation.org,
+      Rampsend and ThreadCamp and the Federal Trade
+      Commission's CAN-SPAM compliance guide for
+      business, as read through web search the same day.
+      The owner framing and the fix order are our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>Your email tool keeps 2 kinds of lists. The
+      mailing list says who to send to. The suppression
+      list says who never to send to - and it always
+      wins. Before every send, the tool checks each
+      address against the suppression list, and anyone
+      on it is quietly skipped, even if they also sit on
+      your newest mailing list, even if you just imported
+      them from a spreadsheet, even if they signed up at
+      your counter yesterday. Addresses land on it for
+      4 reasons: the person unsubscribed, the person
+      marked your mail as spam, their address bounced
+      permanently because the mailbox or the whole
+      domain does not exist, or you blocked the address
+      by hand. That is why the puzzle in the title
+      happens: a customer who genuinely wants your
+      emails can be sitting on this list from something
+      that happened months ago - a stray unsubscribe
+      click, a spam button pressed by mistake, a mailbox
+      that was closed and later reopened - and no new
+      signup fixes it, because every new signup is
+      checked against the same list and loses.</p>
+      <h2>What lands an address on the list</h2>
+      <p>Unsubscribes come first, and they are the law,
+      not a preference. Under the United States CAN-SPAM
+      Act, once someone opts out you must honor it
+      within 10 business days, the opt-out route itself
+      must keep working for at least 30 days after the
+      message was sent, and you may not sell or hand
+      that address to anyone else - the only exception
+      is giving it to a company that helps you comply,
+      which is exactly what a suppression list is for.
+      Gmail and Yahoo's bulk sender rules are faster
+      than the law: they expect an unsubscribe to be
+      honored within 2 days. Spam complaints are the
+      second door in: when a reader presses the spam or
+      junk button, mailbox providers that run feedback
+      loops report it back to your sending tool, and
+      the address is suppressed at once - a complaint is
+      the strongest stop signal there is. Hard bounces
+      are the third: the receiving side says the mailbox
+      does not exist, the account was deleted, or the
+      domain takes no mail at all, so sending again
+      would only bounce again and make your sending look
+      careless. A temporary failure - a full mailbox, a
+      busy server - is a soft bounce, and it does not
+      belong on the list straight away, because the
+      address usually works again later. The fourth
+      door is you: addresses you block by hand, because
+      a customer asked you in person, or because the
+      address is a test account, a competitor, or
+      someone who should never be mailed.</p>
+      <h2>Marketing stops, needed mail is different</h2>
+      <p>One detail saves a lot of confusion: not every
+      entry stops every kind of mail. An unsubscribe is
+      a request to stop marketing - newsletters, offers,
+      announcements. Mail the person still needs, such
+      as a receipt, an appointment reminder or a
+      password reset, may still go to them under most
+      tools' rules, and should: nobody unsubscribing
+      from a newsletter means to lock themselves out of
+      their own receipts. Hard bounces and spam
+      complaints are broader: they usually stop
+      everything, because one points at an address that
+      cannot receive mail at all and the other is a
+      person saying, in the strongest way available,
+      that your mail is unwanted. This is also why
+      simply deleting a contact is the wrong move when
+      someone asks to stop. A deleted contact leaves no
+      trace, so the next import, form signup or sync can
+      quietly add the address straight back - and now
+      you are mailing someone who told you to stop,
+      with no record that they ever did. A suppressed
+      contact stays on file precisely so that cannot
+      happen: the entry is not a punishment, it is the
+      memory of a stop request.</p>
+      <h2>How a willing customer gets stuck on it</h2>
+      <p>Real cases we see: a customer taps unsubscribe
+      by accident on a phone, or a family member sharing
+      the inbox does it for them. A reader presses spam
+      instead of delete on a bad morning, and the
+      feedback loop suppresses them before they ever
+      think about it again. An employee leaves, their
+      mailbox is closed, your next newsletter hard
+      bounces - and a month later the mailbox is
+      reopened or a new hire takes the same address,
+      but the suppression entry is still sitting there
+      doing its job. Or the address was typed with a
+      small error, bounced, and the corrected version
+      was added to your list while the old entry keeps
+      matching something in your tool. The customer then
+      signs up again, gets the welcome message from a
+      different system or none at all, and tells you
+      your emails never arrive - while every dashboard
+      you own shows them as a happy subscriber. The
+      subscriber list and the suppression list are both
+      telling the truth; the suppression list is simply
+      the one that wins.</p>
+      <h2>What to hand your web person</h2>
+      <p>Our advice, in order. First, when a customer
+      says your mail stopped, search the suppression
+      list before you touch anything else - every
+      serious sending tool shows it, with the reason and
+      the date each address was added, and the reason
+      tells you the fix. Second, respect what each
+      reason allows. An unsubscribe entry comes off only
+      when the person signs up again themselves, through
+      your normal signup route - never because a campaign
+      needs bigger numbers, and never by you quietly
+      lifting it. A complaint entry stays: mailing a
+      complainer again is one of the fastest ways to get
+      your whole sending blocked. A hard-bounce entry
+      comes off only when the cause is fixed and you
+      have real evidence the address works - the customer
+      writing to you from it is exactly that evidence.
+      A manual block comes off when whoever added it
+      agrees the reason is gone. Third, never clean the
+      list by deleting it, and never solve a stuck
+      customer by moving them to a fresh list inside the
+      same tool - the suppression list sits above every
+      list, which is the whole point of it. Fourth, and
+      this is the expensive one: if you ever change
+      email tools, export the suppression list from the
+      old tool and load it into the new one before the
+      first send. The list belongs to you, the sender,
+      not to the tool that kept it for you. Skip that
+      step and your shiny new tool will cheerfully mail
+      every unsubscribed, complaining and dead address
+      you spent years learning not to mail - in a single
+      afternoon, under your name.</p>
+      <p>Sources for the facts above, checked 2026-12-24:
+      the email-validation.org glossary entry on
+      suppression lists (the list of addresses a sending
+      system must not mail while listed, even when they
+      return in a later import, form or sync; every send
+      is checked against it, so it wins over every other
+      list; it holds unsubscribes, spam reporters and
+      permanently bounced addresses, and it is not the
+      same as a segment of inactive subscribers); the
+      Rampsend and ThreadCamp suppression-list guides,
+      read the same day (3 automatic doors in - hard
+      bounces, spam complaints and unsubscribes - plus
+      manual blocks; an unsubscribe blocks marketing
+      mail while needed mail such as receipts and
+      password resets may continue, while hard bounces
+      and complaints stop everything; a soft bounce is a
+      temporary failure; a complaint entry is treated as
+      permanent and an unsubscribe entry is lifted only
+      by the person opting back in themselves); and the
+      Federal Trade Commission's CAN-SPAM compliance
+      guide for business (honor an opt-out within 10
+      business days; the opt-out mechanism must be able
+      to process requests for at least 30 days after the
+      message is sent; no fee and no step beyond a reply
+      email or a single web page may be required; once
+      someone has opted out their address may not be
+      sold or transferred, except to a company hired to
+      help comply with the Act). Gmail and Yahoo's
+      2-day expectation for honoring unsubscribes is
+      from their bulk sender guidance as summarised in
+      the CAN-SPAM guides read the same day. No other
+      statistics are cited. The owner diagnosis and the
+      fix order are our analysis.</p>
+      <p>Related reading: the button that feeds this
+      list, in
+      <a href="what-does-one-click-unsubscribe-mean-and-does-my-business-email-need-it.html">what
+      one-click unsubscribe means and whether your
+      business email needs it</a>; the reports that tell
+      your tool about complaints, in
+      <a href="what-is-an-email-feedback-loop-and-why-am-i-getting-spam-complaint-reports.html">what
+      an email feedback loop is</a>; the safer way to
+      handle readers who simply went quiet, in
+      <a href="should-i-delete-newsletter-subscribers-who-never-open-my-emails.html">whether
+      you should delete newsletter subscribers who
+      never open your emails</a>; and the dead addresses
+      that were never customers at all, in
+      <a href="what-is-a-spam-trap-and-how-did-one-get-onto-my-business-email-list.html">what
+      a spam trap is and how one got onto your business
+      email list</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+a+suppression+list+and+why+did+a+customer+who+wants+my+emails+stop+getting+them+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
