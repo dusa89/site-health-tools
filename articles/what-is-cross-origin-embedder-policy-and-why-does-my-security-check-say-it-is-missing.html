@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is Cross-Origin-Embedder-Policy - and Why Does My Security Check Say It Is Missing?</title>
+<meta name="description" content="Cross-Origin-Embedder-Policy is the page-side rule that says your site may only load outside files that agreed to be loaded. The 3 values in plain English, how it differs from COOP and CORP, why most small business sites can leave it missing, and why turning it on blind can break your maps, videos and booking widgets.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is Cross-Origin-Embedder-Policy - and Why Does My Security Check Say It Is Missing?</h1>
+    <p class="lede">Your page loads pieces from all over the web, and nothing checks whether their owners agreed. Here is the header that writes that rule, the 3 values it takes, and why most small business sites can leave it missing.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-24 against
+      the MDN reference for the Cross-Origin-Embedder-Policy
+      header and cross-origin isolation guides, as read
+      through web search the same day. The owner framing
+      and the fix order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Every page on your website is a collage. Your own
+      words and photos sit next to pieces loaded from other
+      companies' servers: the map, the booking widget, the
+      video player, the chat bubble, the review stars, the
+      pretty fonts. By default your page will load any of
+      those pieces from anywhere, no questions asked, and
+      the outside server never has to agree to be part of
+      your page. Cross-Origin-Embedder-Policy, shortened to
+      COEP, is the rule that changes that. It is 1 extra
+      line your server attaches to the page itself, saying:
+      this page may only load outside pieces that have
+      clearly agreed to be loaded, or that are fetched
+      without any of the visitor's sign-in details attached.
+      When a security check says yours is missing, it means
+      your pages carry no such rule, so they run on the
+      default - load anything from anywhere. Here is the
+      part most checkers do not tell you: of all the missing
+      headers a check can flag, this is one of the few that
+      most small business sites can honestly leave missing,
+      and switching it on carelessly can do real damage.
+      The sections below explain when it matters, and when
+      it does not.</p>
+      <h2>The 3 values, in plain English</h2>
+      <p>The header takes exactly 1 of 3 values. The first
+      is unsafe-none, and despite the alarming name it is
+      simply the normal state of the web: no rule at all,
+      the page loads outside pieces the way pages always
+      have. A missing header means exactly this, and so
+      does a broken one - the specification says the header
+      carries a single value, and a header sent twice or
+      stuffed with several values counts as unsafe-none,
+      so a sloppy fix can look installed while doing
+      nothing. The second value is require-corp, the strict
+      one: an outside piece loads only if its own server
+      sends a Cross-Origin-Resource-Policy header agreeing
+      to the load, or the piece is fetched through CORS,
+      the web's other permission system. Anything that does
+      not agree is blocked outright. The third value is
+      credentialless, the middle path: outside pieces may
+      load without agreeing, but the browser sends the
+      request with no credentials - no cookies, nothing that
+      identifies the visitor - and ignores any sign-in
+      details in the reply, so the piece arrives as public
+      material only. One caution on that middle path:
+      support for credentialless is not universal across
+      browsers, so it cannot be the only plan if every
+      visitor's browser has to behave the same way.</p>
+      <h2>Why this header exists at all</h2>
+      <p>COEP is not really about your page's manners. It
+      exists because of Spectre, the class of processor
+      attacks disclosed in 2018, where a hostile page tries
+      to read private data out of the shared browser process
+      that holds everything the browser has loaded. Browsers
+      answered by locking away their most powerful tools -
+      a shared-memory feature called SharedArrayBuffer and
+      high-resolution timers - and agreeing to hand them
+      back only to pages that can prove everything loaded
+      into the process is there with its owner's consent.
+      That proven state is called cross-origin isolation,
+      and it takes 2 headers together: COOP set to
+      same-origin, which fences the page off from outside
+      windows, and COEP set to require-corp or
+      credentialless, which fences what the page loads.
+      COEP alone does not isolate anything, and neither
+      does COOP alone. The tools behind the lock are ones
+      heavy in-browser software needs - video editors,
+      design tools and games that run inside a web page.
+      A plumber's brochure site, a salon's booking page and
+      a shop's storefront use none of them, which is why a
+      missing COEP on an ordinary business site is a note,
+      not a wound.</p>
+      <h2>How it differs from its 2 cousins</h2>
+      <p>Three headers with near-identical names get tangled
+      together, so here is the split. CORP, the
+      Cross-Origin-Resource-Policy, rides on each individual
+      file and is set by the file's owner: it is the guest
+      list on the door of your photo, saying who may load
+      that photo. COEP is the opposite direction: it rides
+      on your page and is set by you, the page's owner, and
+      it governs everything your page tries to bring in from
+      elsewhere. And it never overrules the file's own
+      settings - if an outside file's CORP says same-origin
+      only, your page cannot load it whatever your COEP
+      says. COOP, the Cross-Origin-Opener-Policy, guards a
+      different door entirely: the windows and popups that
+      open your page or that your page opens. One sentence
+      version: CORP protects your files from other pages,
+      COEP disciplines your page about other people's files,
+      and COOP separates your page from other windows.</p>
+      <h2>The way this fix goes wrong</h2>
+      <p>The failure we see is a web person reading the
+      checker flag, adding require-corp in 1 line, and
+      declaring the site hardened - while the map, the
+      embedded video, the booking widget and the payment
+      frame quietly stop loading, because their owners never
+      sent the agreement header the new rule demands. The
+      owner finds out from a customer, not from the checker,
+      because the checker now shows green. Nothing about
+      require-corp is wrong; it is simply a rule with a
+      blast radius, and it has to be adopted like one. There
+      is a practice version of the header,
+      Cross-Origin-Embedder-Policy-Report-Only, which
+      changes nothing for visitors and only reports what
+      would have been blocked. That report is the inventory
+      of everything on the page that would break, and it
+      comes before any enforcing value, never after.</p>
+      <h2>What to hand your web person</h2>
+      <p>Our advice, in order. First, ask the only question
+      that decides whether this flag matters at all: does
+      anything on the site need cross-origin isolation -
+      in-browser editing, heavy web software, anything that
+      asks the browser for shared memory or precision
+      timers? If the answer is no, record the flag as
+      accepted and spend the effort on the headers that
+      protect an ordinary site every day. Second, if
+      isolation is genuinely needed, list every outside
+      piece the pages load before touching the header:
+      maps, videos, widgets, fonts, payment and booking
+      frames, all of them. Third, trial with the report-only
+      header and work through what it reports - each blocked
+      piece gets its owner's agreement header, a CORS
+      loading route, a self-hosted copy, or a replacement.
+      Fourth, choose the enforcing value with open eyes:
+      require-corp for the strict rule that works across
+      browsers, credentialless where its browser support
+      covers your visitors. Fifth, set COOP to same-origin
+      alongside it, because COEP by itself buys no
+      isolation, and send the header exactly once with
+      exactly 1 value, because a doubled header silently
+      reads as no header at all.</p>
+      <p>Sources for the facts above, checked 2026-12-24:
+      the MDN reference for Cross-Origin-Embedder-Policy
+      (the header prevents a document from loading
+      cross-origin resources unless they explicitly grant
+      permission; unsafe-none is the default and allows
+      no-cors cross-origin loads without a
+      Cross-Origin-Resource-Policy header; under
+      require-corp a cross-origin resource loads only when
+      its CORP header allows it or it is requested in cors
+      mode; under credentialless, no-cors cross-origin
+      requests are sent without credentials, with cookies
+      omitted from the request and ignored in the response;
+      the header should carry just 1 token, and setting it
+      more than once or with multiple tokens is equivalent
+      to unsafe-none; COEP does not override or affect a
+      resource for which CORP or CORS has been set; using
+      these features requires COEP require-corp or
+      credentialless together with Cross-Origin-Opener-Policy
+      same-origin) and cross-origin isolation guides read
+      the same day (COEP plus COOP same-origin enables
+      cross-origin isolation, which restores access to
+      SharedArrayBuffer and high-resolution timers; a
+      report-only variant of the header exists for trialling
+      a policy before enforcing it). Browser support limits
+      for credentialless are as summarised in the header
+      references read the same day. No other statistics are
+      cited. The owner diagnosis and the fix order are our
+      analysis.</p>
+      <p>Related reading: the window-side half of the
+      isolation pair, in
+      <a href="what-is-cross-origin-opener-policy-and-why-does-my-security-check-say-it-is-missing.html">what
+      Cross-Origin-Opener-Policy is and why your check
+      flags it</a>; the per-file guest list this rule
+      leans on, in
+      <a href="what-is-cross-origin-resource-policy-and-why-does-my-security-check-say-it-is-missing.html">what
+      Cross-Origin-Resource-Policy is</a>; the header that
+      guards what scripts may run and load at all, in
+      <a href="what-is-a-content-security-policy-and-why-does-my-security-check-say-mine-is-missing.html">what
+      a Content Security Policy is</a>; and the full
+      missing-headers picture, in
+      <a href="my-security-check-says-missing-security-headers-what-does-that-mean.html">what
+      it means when your security check says missing
+      security headers</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+cross+origin+embedder+policy+and+why+does+my+security+check+say+it+is+missing+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
