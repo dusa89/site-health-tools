@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Are Secure, HttpOnly and SameSite Cookie Flags - and Why Does My Security Check Say Mine Are Missing?</title>
+<meta name="description" content="Your sign-in cookie is a spare key to a customer's account. The Secure, HttpOnly and SameSite flags are the 3 locks stamped onto it: what each one stops, what a cookie with none of them lets happen, and the 1-line fix to hand your web person.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Are Secure, HttpOnly and SameSite Cookie Flags - and Why Does My Security Check Say Mine Are Missing?</h1>
+    <p class="lede">Your sign-in cookie is a spare key to a customer's account, and Secure, HttpOnly and SameSite are the 3 locks stamped onto it. Here is what each lock stops, what a key with no locks lets happen, and the order to fix yours in.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-25 against
+      MDN's Set-Cookie reference, as summarised in
+      cookie-attribute guides read through web search
+      the same day, and the Mozilla Observatory cookie
+      test as described in its scoring summaries. The
+      owner framing and the fix order are our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>When a customer signs in to your website, your
+      server hands their browser a small note called a
+      cookie. From then on the browser shows that note
+      with every request, and your server reads it as
+      proof of who the customer is. That makes the
+      sign-in cookie a spare key to the customer's
+      account: whoever presents it is treated as them.
+      The cookie is set by 1 line your server sends,
+      called Set-Cookie. The name and the key itself
+      come first, and everything after the semicolons
+      is instructions to the browser about how that key
+      may travel and who may touch it. Three of those
+      instructions do nearly all the protecting. Secure
+      says the key may only travel over an encrypted
+      connection. HttpOnly says no script running on
+      your pages may read it. SameSite says which
+      requests starting on other websites may carry it.
+      When a security check says your cookie flags are
+      missing, it means your server is handing out the
+      spare key with none of those instructions
+      attached, so the browser falls back on the loosest
+      defaults. The fix is usually 1 line of settings,
+      not a rebuild, and the sections below walk
+      through what each flag stops.</p>
+      <h2>Secure: the key never travels in the open</h2>
+      <p>A cookie without the Secure flag is sent over
+      plain, unencrypted connections as happily as over
+      encrypted ones. Your site may force every normal
+      visit onto the padlocked connection, but 1 stray
+      unencrypted request - an old link, a mistyped
+      address before the redirect catches it, a page
+      asset still pointing at the plain address - can
+      carry the key across the network in readable
+      form, where anyone positioned to watch that
+      traffic can copy it. With Secure set, the browser
+      simply refuses to send the cookie on anything but
+      an encrypted connection, and an unencrypted page
+      cannot set a Secure cookie in the first place.
+      One honest footnote: browsers treat a developer's
+      own machine, addressed as localhost, as an
+      exception, which is why a missing Secure flag can
+      survive testing unnoticed and only matter on the
+      live site. If your site has the padlock, there is
+      no good reason for any cookie it sets to travel
+      without this flag.</p>
+      <h2>HttpOnly: scripts on your own page cannot read the key</h2>
+      <p>Every page on your site runs scripts - yours,
+      your booking widget's, your chat bubble's, your
+      analytics tag's. Without HttpOnly, any of those
+      scripts can read the sign-in cookie through the
+      browser's document.cookie store, the same way it
+      reads a visitor's display preferences. Reading is
+      all a thief needs. If just 1 script on the page
+      is ever compromised, or 1 flaw ever lets an
+      attacker's script onto a page - the cross-site
+      scripting attack covered in our related reading -
+      the key can be copied and replayed from the
+      attacker's own computer, and your server will
+      greet them as your customer. HttpOnly removes the
+      cookie from the script-readable store entirely:
+      the browser still attaches it to requests, but no
+      script can see it, and script interfaces cannot
+      create or overwrite a cookie carrying the flag
+      either. Be clear about what it does not do: it
+      does not stop a bad script from making requests
+      of its own from inside the page, riding on the
+      cookie it cannot read. It stops the theft of the
+      key itself, which is the difference between a bad
+      afternoon on 1 page and an account handed over
+      for good.</p>
+      <h2>SameSite: the key stays home unless you say otherwise</h2>
+      <p>The browser attaches cookies automatically,
+      including to requests that start on somebody
+      else's website. That automatic habit is what
+      makes a forged-request attack possible: a hostile
+      page quietly submits a form to your site from a
+      signed-in customer's browser, and the browser
+      helpfully attaches the customer's key, so the
+      request looks like theirs. SameSite is the
+      instruction that limits this. It takes 1 of 3
+      values. Strict means the cookie is sent only on
+      requests that start on your own site - the
+      tightest setting, with 1 visible cost: a customer
+      who clicks a link to your site from their email
+      or another page arrives looking signed out until
+      they move to a second page, because that first
+      arrival counts as cross-site. Lax, the middle
+      setting, allows that link-click arrival while
+      still withholding the cookie from cross-site form
+      posts, frames and background loads - which is why
+      Lax is the working default for sign-in and cart
+      cookies, and why modern browsers treat a cookie
+      with no SameSite written on it as Lax rather than
+      as wide open. None means the cookie rides on
+      cross-site requests too, which a cookie only
+      needs when another site legitimately embeds your
+      service; browsers require Secure alongside None,
+      and refuse the combination without it. Two
+      definitions keep this straight. SameSite compares
+      sites, not exact addresses: your shop page and
+      your booking page on subdomains of 1 domain are
+      the same site, while the plain and padlocked
+      versions of your own address count as different
+      sites, because the scheme - http or https - is
+      part of the comparison.</p>
+      <h2>What the check can and cannot see</h2>
+      <p>A scanner like Mozilla Observatory reads the
+      cookies your site sets for a visitor who never
+      signs in, and its cookie test takes points off
+      for cookies set without Secure and for session
+      cookies set without HttpOnly, with a small bonus
+      when every cookie carries Secure, session cookies
+      carry HttpOnly and SameSite is in place. That
+      limit cuts both ways. A clean score does not
+      prove your sign-in cookie is flagged, because the
+      scanner never signs in and never meets it. And a
+      flagged score is still worth acting on, because
+      the cookies it can see - the ones set on a first
+      visit - were set by the same server settings that
+      will set the sign-in cookie later. To see the
+      real thing yourself, sign in on your own site in
+      a desktop browser, open the browser's developer
+      tools, and look at the cookie list under storage:
+      each cookie is 1 row, with its own columns for
+      HttpOnly, Secure and SameSite, so you can read
+      your spare key's locks off the screen in about a
+      minute.</p>
+      <h2>What to hand your web person</h2>
+      <p>Our fix order. First, Secure on every cookie
+      your site sets, no exceptions once the padlock is
+      in place - it is the flag with no downside.
+      Second, HttpOnly on the sign-in cookie and any
+      cookie a script does not genuinely need to read;
+      a cookie your own page script reads on purpose,
+      like a display preference, can stay readable, but
+      the account key never should. Third, SameSite set
+      on purpose rather than left to the browser's
+      default: Lax for the normal sign-in cookie,
+      Strict where an admin area deserves it, and None
+      only for a cookie another site truly embeds, and
+      then only together with Secure. Fourth, the belt
+      and braces version your web person may suggest:
+      naming the sign-in cookie with the prefix __Host-
+      makes the browser itself reject the cookie unless
+      it arrives with Secure, the path set to the whole
+      site, and no Domain widening it to subdomains -
+      the rules stop being a promise and become
+      something the browser enforces. None of this
+      replaces patching, passwords or 2-step sign-in.
+      It decides how much damage 1 copied cookie can
+      do, and that is the difference between a scare
+      and a takeover.</p>
+      <p>Sources for the facts above, checked
+      2026-12-25: MDN's Set-Cookie reference, as
+      summarised in the cookie-attribute guides read
+      the same day (a cookie is set by a Set-Cookie
+      response header with the name and value first and
+      attributes after semicolons; Secure restricts the
+      cookie to encrypted requests and an insecure page
+      cannot set it, localhost excepted; HttpOnly hides
+      the cookie from document.cookie and script
+      interfaces can neither create nor overwrite it,
+      though it is still sent with requests scripts
+      initiate; SameSite takes Strict, Lax or None,
+      None requires Secure, an unspecified SameSite is
+      treated as Lax by default, and site means the
+      scheme plus the registrable domain rather than
+      the exact origin; the __Host- prefix is accepted
+      only with Secure, Path set to the root and no
+      Domain attribute); and the Mozilla Observatory
+      cookie test as described in scoring summaries of
+      its source (points off for a session cookie
+      without Secure and without HttpOnly and for any
+      cookie without Secure, a bonus when all cookies
+      carry the 3 protections, and the scanner never
+      signs in, so it only meets the cookies a
+      signed-out visit sets). No statistics are cited,
+      because none are needed: the flags are defined by
+      the specification, not measured by surveys. The
+      owner diagnosis and the fix order are our
+      analysis.</p>
+      <p>Related reading: what a copied key makes
+      possible, in
+      <a href="what-is-session-hijacking-and-can-someone-get-into-my-accounts-without-ever-learning-my-password.html">what
+      session hijacking is</a>; the forged-request
+      attack SameSite exists to blunt, in
+      <a href="what-is-cross-site-request-forgery-and-can-a-link-make-a-signed-in-customer-do-something-they-did-not-choose.html">what
+      cross-site request forgery is</a>; the script
+      flaw HttpOnly limits, in
+      <a href="what-is-cross-site-scripting-and-can-it-steal-from-my-customers.html">what
+      cross-site scripting is</a>; and the full list of
+      flags and headers a check looks for, in
+      <a href="my-security-check-says-missing-security-headers-what-does-that-mean.html">what
+      missing security headers mean</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+are+secure+httponly+and+samesite+cookie+flags+and+why+does+my+security+check+say+mine+are+missing+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
