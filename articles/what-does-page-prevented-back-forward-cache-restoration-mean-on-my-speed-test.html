@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Page Prevented Back/Forward Cache Restoration' Mean on My Speed Test?</title>
+<meta name="description" content="When a customer taps Back, the browser could show your page instantly from a frozen copy in memory. This message means something on your page blocked that copy: the usual blockers, how to test it yourself in 1 minute, and the fix order to hand your web person.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Page Prevented Back/Forward Cache Restoration' Mean on My Speed Test?</h1>
+    <p class="lede">When a customer taps Back, your page could reappear instantly from a frozen copy the browser kept in memory. This message means something on the page refused to be frozen. Here are the usual blockers, and how to test it yourself.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-25 against
+      the web.dev article "Back/forward cache" and the
+      Chrome for Developers Lighthouse page "Ensure the
+      page can be restored from the back/forward
+      cache", as read through web search the same day.
+      The owner framing and the fix order are our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>Think about how your customers actually move
+      around your site. They look at a service, tap to
+      your prices, then tap the Back button to look at
+      the service again. On that return trip the
+      browser has 2 choices. It can build your page all
+      over again - ask the network for the pieces, run
+      every script from the start, lay the page out
+      again - or it can do something much smarter. The
+      back/forward cache, usually shortened to bfcache,
+      is the smarter choice: when a visitor leaves your
+      page, the browser keeps a complete frozen copy of
+      it in memory, scripts paused mid-thought, and if
+      the visitor comes back it simply thaws that copy.
+      The page reappears essentially instantly, with no
+      network request at all. When your speed test says
+      "page prevented back/forward cache restoration",
+      it means the test left your page, tried to come
+      back the fast way, and something on the page
+      refused to be frozen - so every customer who taps
+      Back on your site waits for the full rebuild
+      instead. The test even names the blocker, which
+      makes this one of the more fixable lines on the
+      whole report.</p>
+      <h2>Why the frozen copy beats every other kind of fast</h2>
+      <p>You may already have caching on your site, and
+      it is not the same thing. The ordinary web cache
+      stores the separate pieces of a page - the text
+      file, the photos, the scripts - so a return visit
+      can reuse the pieces instead of downloading them
+      again. That helps, but the browser still has to
+      assemble the page from the pieces and run all the
+      scripts from zero. The frozen copy skips the
+      assembly entirely: web.dev describes it as a
+      snapshot of the entire page held in memory,
+      including the working state of its scripts, with
+      timers and waiting tasks paused while it sits
+      there and resumed if it is restored. That is why
+      Google's guide says a restore from this cache is
+      always faster than even the most well-optimized
+      ordinary return visit: there is nothing left to
+      load, fetch or rebuild. Every major browser ships
+      a version of it - Chrome has since version 96,
+      and Firefox and Safari have their own - so this is
+      not a 1-browser trick. It is the difference
+      between the Back button feeling instant and the
+      Back button feeling broken, and on a phone, where
+      customers hop back and forth between your pages
+      and a competitor's, that feeling is often the
+      visit.</p>
+      <h2>The usual blockers</h2>
+      <p>The list is short, and most pages trip on 1 of
+      3 things. The classic blocker is an unload
+      listener: a small piece of script that asks to be
+      told the moment a visitor leaves the page, often
+      left behind by an old analytics tag, a chat widget
+      or a plugin nobody remembers installing. A page
+      that promises to tidy up on the way out cannot be
+      frozen safely, so browsers refuse it - and the
+      event is unreliable on phones anyway, so the
+      promise was never worth much. The modern
+      replacements are the pagehide event, which can
+      tell the script whether the page is being frozen
+      or truly closed, and the visibilitychange event
+      for saving state when a visitor switches away. The
+      second blocker is a header your server stamps on
+      the page itself: Cache-Control: no-store, the
+      instruction that says keep no copy of this page
+      anywhere. Browsers have historically treated that
+      as covering the frozen copy too, even though this
+      cache is not the ordinary one, so a page carrying
+      it stays out. That setting has a real job - a page
+      showing private account details should never be
+      kept - but on a normal public page it is usually
+      there by accident, inherited from a plugin or a
+      checkout setting that spread too far. The third
+      blocker is a guest: a frame embedded in your page,
+      such as a booking or video box rented from another
+      company, can use a feature that blocks the whole
+      page around it, and the report will name the frame
+      so you know which guest it was.</p>
+      <h2>How the test sorts the blame</h2>
+      <p>The Lighthouse version of this check works the
+      way a customer would: it loads your page, navigates
+      away, then tries to restore it from the history,
+      exactly like a Back tap. If the restore fails, the
+      audit fails and lists every reason it found, with
+      the part of the page responsible for each one. The
+      reasons come in 3 kinds, and the kind matters more
+      than the count. Actionable means it is yours to
+      fix - the unload script and the stray no-store
+      header live here. Pending Support means the browser
+      does not support something yet, so the block is real
+      today but expected to lift as the browser catches
+      up. Not Actionable means something outside your
+      page's control did it, and no amount of work on the
+      page will change it. That sorting is a gift: it
+      stops you paying your web person to chase the 2
+      kinds that are not theirs, and points them straight
+      at the kind that is. One nearby habit is worth
+      clearing up while you are here: the beforeunload
+      event, the one behind "are you sure you want to
+      leave" prompts, does not by itself make a page
+      ineligible in modern browsers, but it is unreliable
+      and Google's advice is to use it only when it is
+      genuinely needed, added at the moment it is needed
+      rather than left sitting on every page.</p>
+      <h2>Test your own page in about a minute</h2>
+      <p>You do not need the speed test to check this.
+      In the Chrome browser on a computer, open your
+      page, open the developer tools, and find the
+      Back/forward cache panel under the Application
+      section. Its test button does the same trip the
+      audit does: it navigates away to a test page and
+      comes back, then tells you plainly whether your
+      page was served from the frozen copy, and if not,
+      lists the reasons in the same 3 kinds. Run it on
+      the pages customers bounce between most - the
+      service page, the price page, the booking page -
+      rather than only the home page, because each page
+      carries its own scripts and headers and can pass
+      or fail on its own. A page that restores is done;
+      there is nothing to tune. A page that fails hands
+      you the work list on the spot.</p>
+      <h2>What to hand your web person</h2>
+      <p>Our fix order. First, hunt the unload listener:
+      find which script adds it - the test names the
+      frame, and the culprit is usually an old tag or
+      widget rather than your own code - and move its
+      job to pagehide or visibilitychange, or remove
+      the tag if nothing uses it any more. Second, lock
+      the door behind it: the response header
+      Permissions-Policy: unload=() tells every script
+      on the page, including rented ones added later,
+      that unload handlers are not allowed, so the
+      blocker cannot quietly come back with the next
+      plugin update. Third, check the Cache-Control
+      header on your normal public pages and take
+      no-store off any page that does not show private
+      information, keeping it only where it belongs -
+      account, checkout and similarly sensitive pages.
+      Fourth, if the named blocker is an embedded frame,
+      ask that provider what changed, or fence the frame
+      with the sandbox and policy settings your web
+      person will know, so a guest stops deciding how
+      your own page behaves. Then re-run the DevTools
+      test and the speed test and confirm the line is
+      gone. What you are buying with this small job is
+      the single fastest navigation your site can offer
+      - the return trip that costs the network nothing
+      at all.</p>
+      <p>Sources for the facts above, checked
+      2026-12-25: the web.dev article "Back/forward
+      cache", published 2023-05-25 and updated
+      2026-10-16 (bfcache enables instant back and
+      forward navigation; instead of destroying a page
+      when the user navigates away, the browser
+      postpones destruction and pauses script execution;
+      the cache is a snapshot of the entire page in
+      memory including the script heap, while the
+      ordinary HTTP cache holds only the responses to
+      requests, so a bfcache restore is always faster
+      than even a well-optimized non-bfcache navigation;
+      all major browsers include a bfcache, Chrome since
+      version 96, plus Firefox and Safari; an unload
+      listener can make a page ineligible, pagehide and
+      visibilitychange are the recommended replacements,
+      the pagehide event's persisted property is true
+      when the page is entering the cache, and the
+      Permissions-Policy header unload=() prevents any
+      script from adding an unload handler; beforeunload
+      does not make a page ineligible in modern browsers
+      but is unreliable and should be added only when
+      needed; Cache-Control: no-store on the page
+      resource has historically made pages ineligible
+      and should be reserved for pages with sensitive
+      information; an embedded frame using a blocking
+      feature can block the main page, which the main
+      page's policy or a sandbox attribute can prevent;
+      Chrome DevTools provides a Back/forward cache test
+      panel); and the Chrome for Developers Lighthouse
+      page "Ensure the page can be restored from the
+      back/forward cache", updated 2023-01-12 (at the end
+      of a standalone navigation Lighthouse navigates
+      away and attempts to restore the page from history;
+      if the page could not be restored the audit fails
+      and lists the reasons with the frames that caused
+      them, sorted as Actionable, Pending Support and
+      Not Actionable). No statistics are cited, because
+      none are needed: the gain is the whole load that
+      does not happen. The owner diagnosis and the fix
+      order are our analysis.</p>
+      <p>Related reading: the other cache, the one for
+      page pieces, in
+      <a href="what-does-serve-static-assets-with-an-efficient-cache-policy-mean-on-my-speed-test.html">what
+      an efficient cache policy means</a>; the wait
+      before anything starts, in
+      <a href="what-does-reduce-initial-server-response-time-mean-on-my-speed-test.html">what
+      reducing initial server response time means</a>;
+      when the plugin that promised speed did not
+      deliver, in
+      <a href="why-didnt-the-caching-plugin-speed-up-my-website.html">why
+      the caching plugin did not speed up your
+      website</a>; and the detours that slow a first
+      visit down, in
+      <a href="what-does-avoid-multiple-page-redirects-mean-on-my-speed-test.html">what
+      avoiding multiple page redirects means</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Paste the URL of the page your ads send people to. Ten seconds later you get one verdict in plain English - how fast it really is on a typical phone, and the three biggest slowdowns translated out of jargon.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Layout shift is one leak - most sites have more, in places an owner never sees. The full Site Health Watch audit covers 40 checks across your website's speed, security, mobile experience, SEO, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+page+prevented+back+forward+cache+restoration+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
