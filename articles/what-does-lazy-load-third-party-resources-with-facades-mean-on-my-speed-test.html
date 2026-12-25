@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Lazy Load Third-Party Resources With Facades' Mean on My Speed Test?</title>
+<meta name="description" content="Your speed test wants your videos, maps and chat widgets replaced with light look-alikes that only load the real thing when a visitor taps. What a facade is, the 3-step pattern behind it, the ready-made facades for YouTube, Vimeo and chat, and when a facade is the wrong fix.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Lazy Load Third-Party Resources With Facades' Mean on My Speed Test?</h1>
+    <p class="lede">Your video player, map and chat widget charge every visitor the full download, even the ones who never press play. A facade is the light look-alike that stands in for them until somebody taps. Here is how it works, and when it is the wrong fix.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-24 against
+      the Chrome for Developers Lighthouse page "Lazy
+      load third-party resources with facades" and the
+      web.dev guide "Best practices for using
+      third-party embeds", as read through web search
+      the same day. The owner framing and the fix order
+      are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Some pieces of your website are not yours. The
+      video player, the map, the chat bubble, the
+      booking widget and the review stars are rented
+      from other companies, and each one arrives with
+      its own pile of code that your visitor's phone
+      has to download and run before the page settles -
+      whether or not the visitor ever touches it. Most
+      visitors never press play. Most never open the
+      chat. They still paid the full download for both.
+      A facade is the stand-in that fixes that: a light
+      picture of the thing - for a video, the thumbnail
+      image with a play button drawn on it - that sits
+      in the same spot, takes almost nothing to load,
+      and swaps in the real player only when a visitor
+      actually taps it. When your speed test says "lazy
+      load third-party resources with facades", it has
+      spotted a rented embed on your page that has a
+      known stand-in available, and it is telling you
+      the real thing loaded anyway. In plain terms:
+      you are paying full price, on every visit, for
+      features most visitors never use.</p>
+      <h2>Why the rented pieces weigh so much</h2>
+      <p>Google's own guide to embeds puts the scale of
+      it plainly: many popular embeds include over
+      100 KB of JavaScript - the code a browser runs -
+      and some go up to 2 MB. That code takes time to
+      download on a phone connection and then keeps the
+      phone's processor busy while it runs, which is
+      time your own words and photos wait behind. An
+      embed can also shove the page around as it loads,
+      because the rented piece often arrives without
+      reserving its space, so the text a visitor is
+      reading jumps when the player or map finally
+      appears. None of this is the embed company being
+      careless with you in particular: the player is
+      built to work on every website on earth, so it
+      carries everything it might need, everywhere it
+      goes. The cost lands on your page because your
+      page is where it moved in. That is the whole
+      reason the speed test keeps a separate list for
+      this: the audit knows which popular embeds can be
+      deferred - video players and social widgets are
+      the named examples - and it fails when the page
+      loads the resources of one of those embeds up
+      front anyway. The list of deferrable products and
+      their available facades is kept in a shared data
+      set called third-party-web, so the test is not
+      guessing; it is matching your page against embeds
+      the industry already knows how to stand in for.</p>
+      <h2>How a facade works, in 3 steps</h2>
+      <p>The pattern the Lighthouse page describes has
+      3 beats. First, on load: the page shows the
+      facade, a static element that looks similar to
+      the real embed but does none of its work - an
+      image, a title, a play button. Second, on
+      mouseover, when a visitor's pointer drifts over
+      it and interest looks real: the facade quietly
+      opens the connection to the embed company's
+      servers, so the real thing can start faster when
+      asked. Third, on click: the facade replaces
+      itself with the actual product, which loads and
+      plays. The visitor sees a picture of a video,
+      taps it, and watches the video - 1 extra moment
+      of loading they chose, traded for every other
+      visitor paying nothing at all. Your web person
+      rarely has to build this from scratch. The
+      Lighthouse page recommends ready-made open-source
+      facades: lite-youtube-embed for YouTube videos,
+      which Google's guide describes as looking like
+      the real player but being 224 times faster;
+      lite-vimeo-embed for Vimeo; a loader called
+      react-live-chat-loader for live chat widgets from
+      the big chat companies; and, as the plainer
+      option, a lazy iframe loader that simply holds
+      the embed back until it is needed. The names
+      matter less than the shape: something light
+      stands in the window, and the heavy stock only
+      comes out of the back room when a customer
+      actually asks for it.</p>
+      <h2>When a facade is the wrong fix</h2>
+      <p>Our advice has edges, and here they are. A
+      facade suits embeds that are a choice, not the
+      reason the page exists. If the video is the whole
+      point of the page - it is the product demo the
+      visitor came for, sitting at the very top - making
+      them tap a picture and wait can cost more goodwill
+      than the speed is worth, and a facade picture that
+      is itself the biggest thing on the page should
+      never be lazy-loaded, or you have slowed the main
+      event to speed up the sideshow. A booking widget
+      that most visitors genuinely use on most visits is
+      a weaker candidate than the chat bubble almost
+      nobody opens. And a facade has to reserve exactly
+      the same space as the real embed, or the swap
+      itself shoves the page around and trades 1 problem
+      for another. One more honest note: newer versions
+      of the speed test no longer list this suggestion
+      under its old name - the advice was folded into
+      the broader picture the test paints of third-party
+      code, per the summaries we checked. Do not let a
+      vanished label fool anyone: the download is still
+      real, it still shows up in what the test reports
+      about third-party weight, and the fix still works
+      exactly as it did when the test named it.</p>
+      <h2>What to hand your web person</h2>
+      <p>Ask them, in this order. First, list every
+      rented embed on your busy pages - players, maps,
+      chat, booking, reviews, social feeds - with what
+      each one costs to load, which the speed test's
+      third-party breakdown already shows. Second, ask
+      the rude question of each one: do visitors
+      actually use it? An embed nobody touches does not
+      need a facade, it needs removing, and that is the
+      cheapest speed there is. Third, for the keepers
+      that are choices rather than the main event, swap
+      in the ready-made facade for that product - the
+      YouTube, Vimeo and chat stand-ins named above -
+      with the same space reserved so nothing jumps.
+      Fourth, for embeds that cannot take a facade but
+      sit far down the page, plain lazy loading is the
+      fallback: the browser holds them back until the
+      visitor scrolls near. Then re-run the test and
+      compare the third-party weight before and after,
+      on a phone-sized run, because that is where this
+      cost bites. What you should see is simple: your
+      own page arrives fast for everyone, and the rented
+      heavyweights only get carried in for the visitors
+      who asked for them.</p>
+      <p>Sources for the facts above, checked 2026-12-24:
+      the Chrome for Developers Lighthouse page "Lazy
+      load third-party resources with facades", updated
+      2020-12-01 (the audit highlights third-party
+      embeds which can be lazily loaded on interaction,
+      with a facade used in place of the third-party
+      content until the user interacts with it; it
+      looks for third-party products which can be
+      deferred, such as social button widgets or video
+      embeds, with the data on deferrable products and
+      available facades maintained in third-party-web;
+      the audit fails if the page loads resources
+      belonging to 1 of these embeds; the pattern is
+      facade on load, preconnect to the third-party
+      resources on mouseover, and replacement by the
+      third-party product on click; recommended
+      open-source facades include paulirish/
+      lite-youtube-embed and other YouTube facades,
+      luwes/lite-vimeo-embed for Vimeo, and
+      calibreapp/react-live-chat-loader for live chat
+      such as Intercom, Drift, Help Scout and Facebook
+      Messenger, with vb/lazyframe named as a lazy
+      iframe loader alternative); and the web.dev
+      article "Best practices for using third-party
+      embeds" (third-party embeds are typically loaded
+      in iframe elements; many popular embeds include
+      over 100 KB of JavaScript, sometimes even up to
+      2 MB, taking more time to load and keeping the
+      main thread busy; embeds may also cause layout
+      shifts as they load; the click-to-load concept
+      combines lazy loading and facades - on page load
+      the facade is included, on mouseover it
+      preconnects, on click it is replaced by the
+      third-party product; lite-youtube-embed looks
+      like the real player but is 224 times faster).
+      The note that newer Lighthouse versions no longer
+      name this audit, folding it into the third-party
+      reporting, is from practitioner summaries of the
+      Lighthouse 13 changes read the same day. No other
+      statistics are cited. The owner diagnosis, the
+      when-not-to-use-it edges and the fix order are
+      our analysis.</p>
+      <p>Related reading: the bigger bill these embeds
+      run up, in
+      <a href="what-does-reduce-the-impact-of-third-party-code-mean-on-my-speed-test.html">what
+      reducing the impact of third-party code
+      means</a>; the small rented buttons with the same
+      habit, in
+      <a href="do-those-share-buttons-on-my-website-slow-it-down.html">whether
+      those share buttons slow your website down</a>;
+      the plain lazy loading a facade builds on, in
+      <a href="what-does-defer-offscreen-images-mean-on-my-speed-test.html">what
+      deferring offscreen images means</a>; and the 1
+      picture you should never hold back, in
+      <a href="is-lazy-loading-my-hero-image-slowing-down-my-website.html">whether
+      lazy-loading your hero image is slowing your
+      website down</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Paste the URL of the page your ads send people to. Ten seconds later you get one verdict in plain English - how fast it really is on a typical phone, and the three biggest slowdowns translated out of jargon.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Layout shift is one leak - most sites have more, in places an owner never sees. The full Site Health Watch audit covers 40 checks across your website's speed, security, mobile experience, SEO, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+lazy+load+third+party+resources+with+facades+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
