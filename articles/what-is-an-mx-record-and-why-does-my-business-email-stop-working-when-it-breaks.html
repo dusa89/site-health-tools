@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is an MX Record - and Why Does My Business Email Stop Working When It Breaks?</title>
+<meta name="description" content="Your MX record is the signpost that tells every mail server on earth where to deliver email sent to your business. How it works, why the lowest number wins, the 3 rules a record must follow, and what actually happens to your mail when it is wrong, missing or left over from an old provider.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is an MX Record - and Why Does My Business Email Stop Working When It Breaks?</h1>
+    <p class="lede">Your MX record is the signpost that tells every mail server where to deliver email sent to your business. Here is how it works, why the lowest number wins, and what happens to your mail when the record is wrong, missing or left over.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-25 against
+      summaries of RFC 5321 section 5.1, RFC 1035,
+      RFC 2181 section 10.3 and RFC 7505, and provider
+      setup guides for Google Workspace and Microsoft
+      365, as read through web search the same day.
+      The owner framing and the fix order are our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>MX is short for mail exchanger. An MX record
+      is a line in your domain's public directory - the
+      same directory that tells browsers where your
+      website lives - and it answers 1 question for
+      every other mail server on earth: where do we
+      deliver email addressed to this business? When a
+      customer writes to you, their mail server takes
+      the part of the address after the @ sign, looks
+      up your MX records, and delivers the message to
+      the server named there. That is the whole job,
+      and it is only about incoming mail. It says
+      nothing about who is allowed to send mail as your
+      business - that is the separate work of SPF,
+      DKIM and DMARC. When an MX record breaks, points
+      at the wrong place, or gets deleted by accident,
+      the sending servers are not being difficult. They
+      are following a signpost that now points at a
+      closed door, an empty building, or a business you
+      stopped using a year ago.</p>
+      <h2>What is actually in the record</h2>
+      <p>Each MX record holds just 2 things: a number,
+      called the preference or priority, and a host
+      name, the name of a server that accepts mail for
+      your domain. A business can have several records,
+      and the number decides the order senders try
+      them. The lowest number is tried first. If that
+      server cannot be reached, the sender moves to the
+      next number, and so on. Records that share the
+      same number are tried in random order, which
+      spreads the mail between them. Only the order
+      matters, not the size of the numbers or the gaps
+      between them: 1, 5 and 10 behave exactly like 10,
+      20 and 30. Once a sender picks a host name, it
+      looks up that name's own address record, connects
+      to it on the standard mail port, port 25, and
+      hands the message over. Big providers hide a lot
+      behind 1 name: current Google Workspace setups,
+      for example, use a single record pointing at
+      smtp.google.com, and that 1 name stands for a
+      whole fleet of Google servers. Older Google
+      setups used a small set of names at different
+      numbers, which is why some domains still show 5
+      records that all belong to the same provider.</p>
+      <h2>The 3 rules every MX record must follow</h2>
+      <p>Most broken setups break 1 of 3 rules, and all
+      3 come straight from the standards. First, the
+      target must be a host name, never an IP address -
+      a string of numbers where the name belongs is
+      invalid, and some senders will not use it at all.
+      Second, the target must not be an alias, the kind
+      of record called a CNAME that just points at
+      another name; RFC 2181 says the name in an MX
+      record must have its own address records and must
+      never be an alias. Third, the target must
+      actually resolve: the named host needs an address
+      record of its own, or delivery is a dead end.
+      That third break is the quiet classic after a
+      move - the old mail host name gets deleted during
+      a website or server change while the MX record
+      still points at it, so mail is aimed at a name
+      that no longer exists anywhere.</p>
+      <h2>What happens to mail when it breaks</h2>
+      <p>Email is more patient than the web, which hides
+      MX trouble for days. If no server in your list
+      can be reached, the sending server does not bounce
+      the message at once: it keeps the message in its
+      queue and tries again later. The standard suggests
+      waiting at least 30 minutes between tries and
+      generally keeping at it for 4 to 5 days before
+      giving up, so a short outage or a record fixed
+      the same day usually loses nothing - the queued
+      mail arrives late, all at once. The worse case is
+      a record that points somewhere that answers and
+      says no, or somewhere that accepts mail into a
+      system nobody reads: the first gives the sender a
+      permanent bounce straight away, and the second
+      gives nobody anything at all, which is why
+      customers say they emailed you and you honestly
+      never saw it. A wrong record is worse than a
+      missing one for a second reason too: if any MX
+      record exists, senders must use it. The fallback
+      described next only applies when there are no MX
+      records at all.</p>
+      <h2>Missing is not the same as closed</h2>
+      <p>If a domain has no MX records at all, senders
+      do not simply give up. RFC 5321 treats the domain
+      itself as an implied record with preference 0, so
+      they try delivering to whatever the domain's own
+      address record points at - usually your website
+      server, which normally does not accept mail, so
+      attempts fail slowly after days of retries. That
+      fallback means a domain with no record is not
+      clearly saying anything. A domain that should
+      never receive mail can say so cleanly with a null
+      MX: a single record, preference 0, whose target
+      is just a dot, defined in RFC 7505. Senders then
+      fail the message at once instead of queuing it.
+      That record has its own full guide on this site.
+      The practical point for a trading business is
+      simpler: you should have real MX records, they
+      should be exactly the set your current email
+      provider gave you, and there should be nothing
+      else in the list.</p>
+      <h2>The leftover record problem</h2>
+      <p>The most common real-world MX fault is not a
+      typo. It is history. When a business moves email -
+      from the mail that came with its web hosting to
+      Google Workspace or Microsoft 365, say - the new
+      provider's records get added, and the old
+      provider's record sometimes stays in the list.
+      That leftover is not dead paper. It is a live
+      instruction. Give it the lowest number and most
+      mail keeps going to the old provider. Give it the
+      same number as the new record and mail splits
+      between the 2 at random. Leave it at a higher
+      number and it sits there as the backup, so on the
+      1 day the main server is briefly unreachable,
+      customer mail lands in the old system - accepted,
+      not bounced, and invisible to you. That is why
+      provider setup guides say to remove every other
+      MX record, and why a mail move is not finished
+      until the list has been read back and contains
+      only the current provider's records. The same
+      logic is why you add your people and mailboxes at
+      the new provider before you change the record:
+      from the moment the record changes, new mail goes
+      where it points.</p>
+      <h2>What to hand your web person</h2>
+      <p>Our fix order. First, look the records up -
+      any free MX lookup tool shows exactly what a
+      sending server sees - and compare the list, line
+      by line, with the records your current email
+      provider publishes in its own admin help. Second,
+      remove every record that is not on that list,
+      however harmless it looks. Third, check each
+      remaining target follows the 3 rules: a host name,
+      not an address; not an alias; and a name that
+      resolves to a real address. Fourth, if you have
+      just moved providers, wait before judging: record
+      changes take time to spread, and provider guidance
+      allows up to 72 hours for new records to be
+      recognised everywhere, though most mail finds the
+      new home far sooner. Fifth, send yourself test
+      mail from an outside account, a personal Gmail or
+      a phone on mobile data, and confirm it lands in
+      the inbox your team actually reads - not just that
+      no error came back. What you are protecting is the
+      front door for quotes, invoices and orders: the
+      record nobody thinks about until the day customers
+      start calling to ask why you never replied.</p>
+      <p>Sources for the facts above, checked
+      2026-12-25: RFC 5321 section 5.1 as summarised in
+      MX guides returned by web search (a sending server
+      looks up the MX records for the part of the
+      address after the @, sorts them by preference with
+      lower numbers more preferred, randomizes records
+      that share a preference, resolves each host to its
+      address records and tries them in order on port
+      25, and should try at least 2 addresses before
+      giving up for that attempt; if no MX records are
+      returned the domain is treated as an implicit MX
+      with preference 0 pointing at itself, and that
+      fallback is not used when MX records exist); RFC
+      5321 section 4.5.4.1 as summarised in the same
+      guides (retry interval at least 30 minutes,
+      give-up time generally at least 4 to 5 days); RFC
+      1035 (an MX record is a preference value plus the
+      domain name of a host willing to act as mail
+      exchange, and the target must be a domain name,
+      never an IP address); RFC 2181 section 10.3 (the
+      value of an MX record must not be an alias and
+      must resolve to address records); RFC 7505 (a
+      null MX is a single record with preference 0 and
+      a dot as its target, announcing that the domain
+      accepts no mail, and it must be the only MX
+      record); and provider setup summaries for Google
+      Workspace and Microsoft 365 (current Google
+      setups use 1 record, smtp.google.com at priority
+      1, older setups use the aspmx host set; setup
+      guidance says to remove any other MX records
+      because incorrect records can stop email working,
+      to create mailboxes before changing the record,
+      and that new records can take up to 72 hours to
+      be recognised). No statistics are cited, because
+      none are needed: the record either points at the
+      right door or it does not. The owner diagnosis
+      and the fix order are our analysis.</p>
+      <p>Related reading: the record for domains that
+      should take no mail at all, in
+      <a href="what-is-a-null-mx-record-and-which-of-my-domains-should-have-one.html">what
+      a null MX record is</a>; the address check that
+      runs in the other direction, in
+      <a href="what-is-reverse-dns-and-why-does-my-email-checker-say-my-ptr-record-does-not-match.html">what
+      reverse DNS means for your email</a>; choosing
+      where your mail should live, in
+      <a href="google-workspace-or-microsoft-365-which-should-my-business-email-live-on.html">Google
+      Workspace or Microsoft 365 for your business
+      email</a>; and the records a domain that never
+      sends still needs, in
+      <a href="do-i-need-email-authentication-on-a-domain-that-never-sends-email.html">whether
+      a non-sending domain needs email
+      authentication</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+an+mx+record+and+why+does+my+business+email+stop+working+when+it+breaks+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
