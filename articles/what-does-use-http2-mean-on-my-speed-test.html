@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Use HTTP/2' Mean on My Speed Test?</title>
+<meta name="description" content="Your speed test flagged the old way your server talks to browsers. What HTTP/2 changes - many files at once over 1 connection instead of a queue - why it needs HTTPS, why no plugin can switch it on, and what to ask your host.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Use HTTP/2' Mean on My Speed Test?</h1>
+    <p class="lede">Your files may still be arriving 1 at a time through a protocol from a simpler era of the web. Here is what the newer one changes, why it needs a padlock first, and the 1 question to ask your host.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-24 against
+      Chrome for Developers' Lighthouse guide to this
+      audit, the Lighthouse 13 announcement, and HTTP/2
+      explainers summarising the current standard,
+      RFC 9113, as read through web search the same day.
+      The owner framing and the fix order are our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>Every page on your site is not 1 file. It is
+      dozens: the page itself, its styling, its scripts,
+      your logo, your photos, your fonts. Before any of
+      them can travel, your server and your customer's
+      browser have to agree on the language they will
+      use to pass files back and forth. That language
+      has versions. The old version, HTTP/1.1, can handle
+      only 1 request at a time on each connection, so
+      browsers work around it by opening about 6
+      connections at once and still end up queueing.
+      The newer version, HTTP/2, sends many files at
+      the same time over a single connection. When a
+      speed test says use HTTP/2 - or, in the newest
+      version of the test, flags you under a heading
+      called Modern HTTP - it means at least some of
+      your files are still arriving the old, queueing
+      way. Nothing on your pages needs rewriting. This
+      is a server setting, decided by your host or by
+      the service standing in front of your site, and
+      that is exactly why owners get stuck on it: they
+      go looking for a page fix for a plumbing
+      problem.</p>
+      <h2>Why the old way queues</h2>
+      <p>HTTP/1.1 dates from an era of much simpler
+      pages. On 1 connection it sends a request, waits
+      for the full answer, then sends the next request.
+      Put a slow file at the front - a big photo, a
+      sluggish script - and everything lined up behind
+      it on that connection waits, even if those files
+      are tiny and ready. That is called head-of-line
+      blocking: the line is only as fast as whoever is
+      at the front of it. Browsers soften it by opening
+      about 6 parallel connections to your server, but
+      each of those connections still queues, and each
+      one costs its own setup work before a single file
+      moves. The old way also repeats itself constantly:
+      every request carries the full set of headers -
+      the labels that say who is asking, what they can
+      accept, and the tracking cookies your site set -
+      written out in full, every time, even when nothing
+      changed since the request a split second earlier.
+      On a page with a few files, none of this matters
+      much. On a modern small business page with
+      dozens of files, the queue and the repetition are
+      a real slice of the wait your customers feel.</p>
+      <h2>What HTTP/2 actually changes</h2>
+      <p>HTTP/2 was first standardised in 2015 and the
+      current version of its standard, RFC 9113, was
+      published in June 2022. It keeps HTTP's meaning
+      exactly the same - the same requests, the same
+      status codes, the same addresses - and changes
+      only how the messages travel. Instead of plain
+      text lines, each message is cut into small binary
+      pieces called frames, and each frame is tagged
+      with which file it belongs to. That tagging is
+      what unlocks the headline change, called
+      multiplexing: many files share 1 connection at
+      the same time, their pieces interleaved as each
+      becomes ready, and sorted back into whole files
+      at the other end. A slow photo no longer blocks
+      the styling behind it, because they are no longer
+      in a line. The browser needs 1 connection instead
+      of about 6, so there is 1 setup instead of 6.
+      And the repeated headers are compressed by a
+      scheme named HPACK, built for this job: labels
+      that have already been sent are referred to
+      afterwards instead of being written out in full
+      again. Two honest limits belong here. HTTP/2
+      does not make any file smaller - your photos and
+      scripts still need their own fixes. And because
+      all those streams still travel over 1 connection
+      of the older transport underneath, a lost piece
+      of data can still stall the whole connection
+      briefly; removing that last form of blocking is
+      what the even newer HTTP/3 exists for, and a test
+      that is happy with HTTP/2 is generally happy with
+      HTTP/3 too.</p>
+      <h2>Why HTTPS comes first, and why push does not matter</h2>
+      <p>Two details decide most real cases. First,
+      browsers only use HTTP/2 over a secure connection.
+      If your site, or any part of it, is still served
+      without HTTPS - no working padlock - HTTP/2 is
+      not available to it at all, no matter what the
+      server supports. For most owners this is good
+      news in disguise: any host decent enough to have
+      switched on a proper certificate has usually
+      switched on HTTP/2 in the same job, so a site
+      flagged for HTTP/2 in 2026 is often a site whose
+      hosting has simply not been touched in years.
+      Second, ignore any old guide that sells HTTP/2
+      by its server push feature - the idea that your
+      server would send files before the browser asked
+      for them. In practice servers kept pushing files
+      visitors already had, wasting their data, and the
+      browsers gave up on it: Chrome disabled it by
+      default in version 106 in 2022 and other major
+      browsers removed support after it. Push is not a
+      reason to switch, and a web person quoting it as
+      the main benefit is working from an old script.
+      The reason to switch is the multiplexing and the
+      header compression, which are real and still
+      working on every visit.</p>
+      <h2>What to hand your web person</h2>
+      <p>Our advice, in order. First, find out whose
+      files are flagged: the test lists the resources
+      that did not arrive over HTTP/2, and they split
+      into yours - served from your own domain - and
+      other people's, served by a booking tool, a chat
+      widget or a tracking script. Only your host or
+      your front-door service can fix yours; theirs is
+      fixed by that provider updating, or by you
+      replacing the provider. Second, ask your host
+      the direct question: is HTTP/2 switched on for
+      my account, on my secure address? It is a server
+      setting. No plugin can switch it on, and any
+      plugin sold as doing so is selling you a label.
+      Third, know the shortcut: putting a content
+      delivery network in front of the site usually
+      fixes the visitor-facing side at once, because
+      the network serves your files to browsers using
+      modern protocols such as HTTP/2 or HTTP/3 even
+      when the server behind it is old. Fourth, after
+      any change, check the result the way the test
+      does: in a browser's network tools the protocol
+      for your files should read h2 or h3, not
+      http/1.1. If your host says HTTP/2 cannot be
+      enabled on your plan at all, treat that as
+      information about the plan, not about this 1
+      warning - a host that has not made this switch
+      is behind on the rest of the speed plumbing
+      too, and that belongs in your next renewal
+      conversation.</p>
+      <p>Sources for the facts above, checked 2026-12-24:
+      Chrome for Developers, "Does not use HTTP/2 for
+      all of its resources" (updated 2019-05-02:
+      HTTP/2 serves a page's resources faster and with
+      less data over the wire; the audit lists all
+      resources not served over HTTP/2; the way to
+      pass is to serve resources over HTTP/2); the
+      Chrome Lighthouse 13 announcement and the
+      moving-to-insights post, 2025 (the uses-http2
+      audit is replaced by the modern-http insight in
+      Lighthouse 13); and HTTP/2 explainers summarising
+      RFC 9113, read the same day (standardised in
+      2015 as RFC 7540 and revised as RFC 9113 in June
+      2022; the meaning of HTTP is unchanged and only
+      the travel changes; messages are split into
+      binary frames tagged by stream and interleaved
+      over a single connection; HTTP/1.1 handles 1
+      request at a time per connection, browsers open
+      about 6 parallel connections per host, and a slow
+      response blocks those behind it; headers are
+      compressed with HPACK; browsers use HTTP/2 only
+      over HTTPS; server push was disabled by default
+      in Chrome 106 in 2022 and removed by other major
+      browsers; head-of-line blocking at the transport
+      level remains in HTTP/2 and is addressed by
+      HTTP/3). No other statistics are cited. The
+      owner diagnosis and the fix order are our
+      analysis.</p>
+      <p>Related reading: the early connection setup
+      HTTP/2 still benefits from, in
+      <a href="what-does-preconnect-to-required-origins-mean-on-my-speed-test.html">what
+      preconnect to required origins means on your
+      speed test</a>; the wait before any protocol can
+      help, in
+      <a href="what-does-reduce-initial-server-response-time-mean-on-my-speed-test.html">what
+      reduce initial server response time means on
+      your speed test</a>; the front-door service that
+      often switches modern protocols on for you, in
+      <a href="will-pointing-my-website-at-cloudflare-make-it-faster.html">whether
+      pointing your website at Cloudflare will make it
+      faster</a>; and the files that still block the
+      page no matter which protocol carries them, in
+      <a href="what-does-eliminate-render-blocking-resources-mean-on-my-speed-test.html">what
+      eliminate render-blocking resources means on your
+      speed test</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Paste the URL of the page your ads send people to. Ten seconds later you get one verdict in plain English - how fast it really is on a typical phone, and the three biggest slowdowns translated out of jargon.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Layout shift is one leak - most sites have more, in places an owner never sees. The full Site Health Watch audit covers 40 checks across your website's speed, security, mobile experience, SEO, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+use+http2+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
