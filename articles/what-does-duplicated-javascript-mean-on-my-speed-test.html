@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Duplicated JavaScript' Mean on My Speed Test?</title>
+<meta name="description" content="Your speed test found the same library packed inside 2 different script files, so every visitor downloads and runs it twice. What duplicated JavaScript is, where the second copy hides, why your score may not move, and the fix order to hand your web person.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Duplicated JavaScript' Mean on My Speed Test?</h1>
+    <p class="lede">Your speed test found the same library packed inside 2 different files, so every visitor downloads it twice. Here is where the second copy hides, and the fix to hand your web person.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-25 against
+      Chrome for Developers' Duplicated JavaScript
+      insight page, published October 8, 2025, as read
+      through web search the same day. The owner framing
+      and the fix order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>JavaScript is the code that makes your pages
+      interactive - menus, sliders, booking forms, chat
+      boxes. That code is usually delivered in bundles:
+      files that pack together the page's own code plus
+      the ready-made libraries it relies on. Duplicated
+      JavaScript means the same library has been packed
+      into 2 or more of those bundles. A visitor's phone
+      cannot tell it already has the library from the
+      first file, so it downloads the second copy too,
+      and then spends time reading and running code it
+      already had. Chrome's own wording for the fix is
+      to remove large, duplicate JavaScript modules from
+      bundles to reduce unnecessary bytes consumed by
+      network activity. Nothing on your page looks broken
+      and nothing behaves differently. The cost is pure
+      waste: extra download on every visit, worst for
+      customers on slower phones and weaker connections,
+      and extra work for the phone before the page
+      settles.</p>
+      <h2>Where the second copy comes from</h2>
+      <p>The usual cause is separate building. Each part
+      of a modern site is often built on its own - the
+      main site by 1 tool or team, a booking widget by
+      another, a shop section by a third - and each build
+      packs in every library its own code uses. If 2
+      parts both rely on the same popular library, each
+      ships its own copy, and your page delivers both.
+      The second common cause is versions: 2 parts of the
+      site depend on the same library but ask for
+      different versions of it, so both versions get
+      installed and both get packed. The plainest cause
+      is the same file loaded twice through 2 tags on the
+      page, which happens when a theme and an add-on each
+      add it, or a tracking setup is pasted in 2 places.
+      On hosted site builders there is a version of this
+      you cannot fully control: the platform's own files
+      and each app you add can each bundle their own
+      copies of the same libraries, so every app added to
+      a page is a chance for another copy to arrive.</p>
+      <h2>How the test can see a copy you cannot</h2>
+      <p>You cannot spot this by looking at the page, and
+      often not even by looking at the file list, because
+      the duplicate is inside the bundles, not beside
+      them. The test finds it using source maps. A source
+      map is a companion file published next to a packed
+      script that lists which original packages were
+      packed inside it. The test reads the source maps of
+      every script on the page, and when the same package
+      appears in the maps of 2 different scripts, it
+      counts a duplicate. In the report table, the largest
+      copy is treated as the original and the bytes of
+      the other copies are shown as the duplicated bytes -
+      that is the estimated saving if the extra copies
+      went away. The report's View Treemap button draws
+      each bundle as a set of boxes sized by how much room
+      each package takes, with the duplicate modules
+      highlighted, so your web person can see the same
+      library sitting in 2 boxes at once. One honest limit
+      follows from the method: the test can only compare
+      scripts that publish a source map. A library packed
+      without one is invisible to this check, so a clean
+      result means no duplicates were found among the
+      scripts that could be inspected, not a guarantee
+      that none exist.</p>
+      <h2>Why your score may not move - and why it still matters</h2>
+      <p>This finding appears as an insight with an
+      estimated saving, not as one of the big scored
+      metrics, so removing a duplicate may leave your
+      headline performance score exactly where it was.
+      That does not make it free to ignore. The score is
+      a summary; your customers pay the real bill, which
+      is measured in downloaded bytes and in the time a
+      phone spends processing code before it can respond.
+      A duplicate sitting in a script that loads early can
+      also hold up the first thing a customer sees and the
+      largest thing on the page, because the phone is busy
+      fetching and reading a second copy while it should
+      be painting the page. Think of it as paying for the
+      same delivery twice: the invoice total for the job
+      may be filed under different lines, but the money
+      still left your account 2 times.</p>
+      <h2>What to hand your web person</h2>
+      <p>Our fix order. First, work from the report, not
+      from guesses: the table names the duplicated package
+      and the scripts carrying it, and the Treemap view
+      shows the sizes, so start with the largest duplicated
+      bytes, not the longest list. Second, where the site
+      is built with a bundling tool, split the shared
+      library out into 1 common bundle that every part of
+      the page loads - Chrome's guidance names code
+      splitting in webpack, rollup, esbuild and Parcel as
+      the route, and it is a settings change in the build,
+      not a rewrite of your pages. Third, where the
+      duplicate is 2 versions of 1 library, align the site
+      on 1 version so only that version is packed; 2
+      versions is a decision nobody made on purpose, and
+      it should be made once, deliberately. Fourth, where
+      the same file is simply loaded twice, remove 1 of
+      the tags and confirm the feature it powered still
+      works - check the menu, the form or the widget on a
+      phone afterwards, not just on a desktop. Fifth, on a
+      hosted builder, count your apps: each add-on is a
+      possible extra copy, so removing an app you no
+      longer use is sometimes the whole fix. Sixth, re-run
+      the test and keep the before and after reports; the
+      duplicated bytes line should fall, and the page
+      weight with it. What you are buying back is every
+      visit made a little cheaper for every customer,
+      forever, for a fix that is done once.</p>
+      <p>Sources for the facts above, checked 2026-12-25:
+      Chrome for Developers, Duplicated JavaScript
+      insight, published October 8, 2025 (remove large,
+      duplicate JavaScript modules from bundles to reduce
+      unnecessary bytes consumed by network activity; to
+      pass, for pages with multiple JavaScript bundles,
+      code-split large dependencies needed by multiple
+      bundles to a common bundle, and within individual
+      bundles ensure there is only 1 version of large
+      dependencies; the View Treemap button in PageSpeed
+      Insights and the Lighthouse report opens the page's
+      bundles with duplicate modules shown; stack-specific
+      guidance covers webpack, rollup, esbuild and
+      Parcel); and specialist summaries of the same
+      insight returned by the same search (detection reads
+      each script's source map and counts a package found
+      in the maps of 2 scripts as a duplicate, with the
+      largest copy treated as the original and the other
+      copies counted as duplicated bytes; the usual causes
+      are 2 separately built bundles each containing the
+      same library, 2 versions of 1 package, and the same
+      file loaded twice; only scripts with source maps can
+      be compared). No statistics are cited, because the
+      saving on your site is the number in your own report,
+      not an average from someone else's. The owner
+      diagnosis and the fix order are our analysis.</p>
+      <p>Related reading: the close cousin, code your page
+      downloads but never uses, in
+      <a href="what-does-reduce-unused-javascript-mean-on-my-speed-test.html">what
+      reduce unused JavaScript means</a>; the time the
+      phone spends running the code once it arrives, in
+      <a href="what-does-reduce-javascript-execution-time-mean-on-my-speed-test.html">what
+      reduce JavaScript execution time means</a>; older
+      code served to phones that do not need it, in
+      <a href="what-does-avoid-serving-legacy-javascript-to-modern-browsers-mean-on-my-speed-test.html">what
+      serving legacy JavaScript means</a>; and the outside
+      code that brings many of these libraries in, in
+      <a href="what-does-reduce-the-impact-of-third-party-code-mean-on-my-speed-test.html">what
+      reduce the impact of third-party code means</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Paste the URL of the page your ads send people to. Ten seconds later you get one verdict in plain English - how fast it really is on a typical phone, and the three biggest slowdowns translated out of jargon.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Layout shift is one leak - most sites have more, in places an owner never sees. The full Site Health Watch audit covers 40 checks across your website's speed, security, mobile experience, SEO, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+duplicated+javascript+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
