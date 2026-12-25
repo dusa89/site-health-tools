@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is Google Postmaster Tools - and What Is Gmail Saying About My Business Email?</title>
+<meta name="description" content="Google keeps a free report card on every domain that sends to Gmail: your spam rate, your domain reputation grade, and whether your email passes its checks. What Postmaster Tools shows, why your dashboard may be empty, and the order to read it in.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is Google Postmaster Tools - and What Is Gmail Saying About My Business Email?</h1>
+    <p class="lede">Gmail keeps a free report card on your sending domain - spam rate, reputation grade, and whether your mail passes its identity checks. Here is what Postmaster Tools shows, and why yours may be empty.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-25 against
+      Google's own Postmaster Tools dashboards page, as
+      read through web search the same day, with the
+      spam-rate limits taken from specialist summaries
+      of Gmail's sender guidelines returned by the same
+      search. The owner framing and the reading order
+      are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Postmaster Tools is a free dashboard run by
+      Google that shows what Gmail thinks of the email
+      your domain sends. Not what your email tool
+      thinks, and not what a test site guesses - what
+      Gmail itself recorded: how much of your mail
+      people marked as spam, how Gmail grades your
+      domain's reputation, what share of your mail
+      passed its identity checks, and how much was
+      rejected or held up, with the reasons named. You
+      sign in with a Google account, add the domain you
+      send from, and prove you own it by adding a
+      record Google gives you to your domain's public
+      directory - the same directory where your other
+      email records live. Until that proof is done, the
+      domain does not even appear in the dashboard
+      menus. There is no fee and no application. If
+      your business sends email to customers with Gmail
+      addresses - which is most businesses - this is
+      the closest thing that exists to asking Gmail
+      directly how your mail is doing.</p>
+      <h2>What the dashboards actually show</h2>
+      <p>Google splits the report into separate
+      dashboards. The spam rate dashboard shows the
+      percentage of your messages that recipients
+      manually marked as spam in Gmail - real people
+      pressing the spam button, not a filter's guess.
+      The domain reputation and IP reputation
+      dashboards each give a quality grade: one for
+      your domain name, one for the addresses of the
+      servers that send for you. The authentication
+      dashboard shows what percentage of your email
+      passes SPF, DKIM and DMARC, the 3 identity checks
+      that prove a message is really from you. The
+      delivery errors dashboard shows what percentage
+      of your authenticated messages were rejected or
+      temporarily failed, and names the reasons -
+      Google's own list includes sending too fast and
+      hitting a rate limit, and having a domain or IP
+      reputation so low that Gmail will not take the
+      mail. There are also dashboards for the feedback
+      loop, for encryption, and a compliance status
+      dashboard that lines your domain up against
+      Gmail's published sender requirements and marks
+      where you stand. One scope limit matters: all of
+      this covers mail sent to personal Gmail accounts.
+      It says nothing about Outlook, Yahoo or a
+      customer's work mailbox, so a clean report here
+      is a strong signal, not the whole picture.</p>
+      <h2>The 4 reputation grades, in plain English</h2>
+      <p>Gmail does not give you a score out of 100. It
+      puts your domain, and each sending address, into
+      1 of 4 grades. High means a history of very low
+      spam rates and following Gmail's sender
+      guidelines, so your mail is rarely caught by the
+      spam filter. Medium means you are known for
+      sending good email but have occasionally sent a
+      low volume of spam, so most mail gets a fair
+      chance except when spam levels jump. Low means a
+      history of sending a significant volume of spam
+      regularly, and mail from you is likely to be
+      marked as spam. Bad means a history of sending a
+      high volume of spam regularly, and mail is almost
+      always marked as spam or rejected outright.
+      Reputation is built from sending behaviour over
+      time, which cuts both ways: 1 bad campaign can
+      drag a grade down, and no single good day lifts
+      it back. The grade also follows the exact domain
+      your mail is authenticated with - the domain in
+      your DKIM signature and your SPF record - so if
+      a tool sends for you under its own domain, that
+      sending builds the tool's grade, not yours, and
+      your own dashboard stays thin.</p>
+      <h2>The spam-rate line to stay under</h2>
+      <p>Of everything on the report, the spam rate is
+      the number Gmail enforces. Under Gmail's sender
+      guidelines, senders must keep the user-reported
+      spam rate below 0.3%, and the working target is
+      below 0.1% - in plain terms, fewer than 1 spam
+      report per 1,000 inbox deliveries as the goal,
+      and never as many as 3. 2 honest limits on
+      reading it. First, the rate only counts mail that
+      reached the inbox: messages Gmail already sent
+      straight to the spam folder are not in the
+      percentage, so a low rate next to falling replies
+      can still mean a placement problem. Second, it
+      moves slowly - after you fix the cause, Google's
+      own guidance summaries say the rate can take up
+      to 7 days to fall back into line, so judge a fix
+      a week later, not the next morning. A change is
+      also coming to how this is displayed: specialist
+      summaries of Google's notices say the newer
+      version of Postmaster Tools adds the compliance
+      status dashboard and retires the separate domain
+      and IP reputation dashboards, so if you cannot
+      find the grades, look for the compliance verdict
+      and the spam rate instead - those are the signals
+      Google is keeping.</p>
+      <h2>Why your dashboard may be empty</h2>
+      <p>An empty dashboard is the normal first
+      experience for a small business, and it is not a
+      verdict on your email. Google states plainly that
+      to protect Gmail users' privacy, dashboards might
+      not include all data on days when your outgoing
+      email volume is low. Google does not publish the
+      exact volume a day needs before it appears, and
+      we are not going to invent one for you - third
+      parties guess at a threshold, but a guess is not
+      a fact about your account. The data is also not
+      live: Google says changes are typically reflected
+      within 24 hours but can take longer, and the
+      views cover set ranges of the last 7, 30, 60, 90
+      or 120 days. Google also tries to leave forwarded
+      messages out of the numbers, while warning that
+      some can still slip in. So the honest reading of
+      an empty or patchy dashboard is that Gmail does
+      not yet have enough of your mail to show you a
+      report - which is itself a reason to set the
+      verification up now, while nothing is wrong, so
+      the record exists on the day something breaks.</p>
+      <h2>What to hand your web person</h2>
+      <p>Our reading order. First, verify the domain
+      you actually send from - the one your mail is
+      signed with - not just the one on your website,
+      and keep the Google account that owns it somewhere
+      the business controls. Second, read in this
+      order: spam rate first, because it is the number
+      with a hard line; authentication second, because
+      a pass rate under 100% means some of your mail is
+      arriving without proof it is from you, and that
+      is a settings fix, not a reputation problem;
+      reputation or compliance status third, as the
+      summary of the first 2; delivery errors last, for
+      the named reasons when mail bounces. Third, if
+      the spam rate is the problem, the fix is in who
+      receives your mail, not in the dashboard: send
+      only to people who asked, make leaving easier
+      than pressing spam, and take out addresses that
+      never open anything. Fourth, check monthly and
+      after any change of email tool, because a new
+      tool that signs with its own domain will move
+      your report to a dashboard you have not verified.
+      What you are getting, for the price of 1 DNS
+      record, is the sender's side of the story told by
+      the largest mailbox provider your customers use.</p>
+      <p>Sources for the facts above, checked
+      2026-12-25: Google's Postmaster Tools dashboards
+      support page, as returned by web search (the
+      dashboards cover outgoing email sent to personal
+      Gmail accounts and report spam rate, IP and
+      domain reputation, feedback loop, authentication,
+      encryption, delivery errors and compliance
+      status; unverified domains do not appear in the
+      menus; dashboard data is not real-time and is
+      typically updated within 24 hours but can take
+      longer; data may be withheld on low-volume days
+      to protect Gmail users' privacy; time ranges of
+      7, 30, 60, 90 and 120 days; spam rate is the
+      percent of messages recipients manually mark as
+      spam; reputation ratings Bad, Low, Medium and
+      High with the meanings given above; domain
+      reputation displays only messages sent from the
+      exact domain used for DKIM and SPF
+      authentication; delivery errors are the percent
+      of authenticated messages rejected or temporarily
+      failed, with reasons including rate limit
+      exceeded and low sending domain or IP
+      reputation); and specialist summaries of Gmail's
+      sender guidelines and of Google's Postmaster
+      Tools v2 notices, returned by the same search
+      (keep the user-reported spam rate below 0.3% and
+      aim below 0.1%; after a fix the rate can take up
+      to 7 days to return to compliance; v2 adds a
+      compliance status dashboard and retires the
+      domain and IP reputation dashboards). No
+      statistics are cited beyond Google's own stated
+      limits, and no volume threshold is quoted,
+      because Google does not publish one. The owner
+      reading order and the fix order are our
+      analysis.</p>
+      <p>Related reading: where spam complaints are
+      reported back to senders campaign by campaign, in
+      <a href="what-is-an-email-feedback-loop-and-why-am-i-getting-spam-complaint-reports.html">what
+      an email feedback loop is</a>; the first checks
+      when your mail is already landing in spam, in
+      <a href="are-customer-emails-landing-in-your-spam-folder.html">whether
+      customer emails are landing in your spam
+      folder</a>; the header that lets people leave
+      with 1 click instead of a spam report, in
+      <a href="what-does-one-click-unsubscribe-mean-and-does-my-business-email-need-it.html">what
+      one-click unsubscribe means</a>; and the
+      do-not-send list that keeps complainers and dead
+      addresses out of your next send, in
+      <a href="what-is-a-suppression-list-and-why-did-a-customer-who-wants-my-emails-stop-getting-them.html">what
+      a suppression list is</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+google+postmaster+tools+and+what+is+gmail+saying+about+my+business+email+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
