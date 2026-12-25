@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is a CAA Record - and Can It Stop My Website Certificate From Renewing?</title>
+<meta name="description" content="A CAA record is a line in your domain's public directory that lists which companies may issue your website's security certificate. How it protects you, why adding one for the wrong company breaks nothing today and blocks renewal months later, and how to set one safely.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is a CAA Record - and Can It Stop My Website Certificate From Renewing?</h1>
+    <p class="lede">A CAA record is the allow-list that says which companies may issue your website's security certificate. Here is how it protects you, and why a record added for the wrong company can block your renewal months later.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-25 against
+      summaries of RFC 8659 and Let's Encrypt's CAA
+      guidance, as read through web search the same
+      day. The owner framing and the fix order are our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>Your website's security certificate - the thing
+      behind the padlock - is issued by a company called
+      a certificate authority. By default, any trusted
+      authority on earth may issue a certificate for
+      your domain, as long as the person asking proves
+      they control the domain. A CAA record narrows
+      that. CAA is short for Certification Authority
+      Authorization, and it is a line in your domain's
+      public directory, the same directory that holds
+      your email and website records. It lists the
+      authorities that are allowed to issue certificates
+      for your business, by name. Since September 8,
+      2017, every publicly trusted authority must look
+      for this record before it issues, and must refuse
+      if it is not on your list. So yes, it can stop a
+      certificate from renewing - that is literally its
+      job - and the catch is timing: the record is only
+      checked at the moment a new certificate is issued,
+      so a wrong record changes nothing today and then
+      blocks the renewal you were counting on months
+      later, usually days before the old certificate
+      expires.</p>
+      <h2>No record means open, 1 record means a closed list</h2>
+      <p>This is the part that catches owners out. If
+      your domain has no CAA record at all, any trusted
+      authority may issue for it. The moment you add
+      even 1 CAA record, the list becomes closed: only
+      the authorities named in it may issue, and every
+      other authority must refuse, no matter how cleanly
+      you proved control of your own domain. That is
+      good protection when the list is right - a flaw
+      or a mistake at an authority you never use can no
+      longer produce a certificate for your name. It is
+      a quiet trap when the list is wrong, because
+      nothing visibly breaks. Your current certificate
+      keeps working, your site stays padlocked, and the
+      problem sits in your directory until renewal day.
+      A common real-world path: a business buys a
+      certificate from 1 provider, is told to add a CAA
+      record naming that provider, and later moves to a
+      host whose free automatic certificates come from a
+      different authority. The paid certificate works to
+      its last day. The automatic renewal then fails,
+      over and over, for a reason written in a record
+      nobody remembers adding.</p>
+      <h2>What is actually in the record</h2>
+      <p>Each CAA record has 3 parts after the name: a
+      flags number, a tag, and a value. The flags number
+      is almost always 0. The value 128 marks the record
+      critical, meaning an authority that does not
+      understand the tag must refuse to issue rather
+      than guess. The tag says what the line controls,
+      and there are 3 standard tags. The issue tag names
+      an authority that may issue certificates for the
+      name. The issuewild tag names who may issue a
+      wildcard certificate, the kind that covers every
+      subdomain at once; when an issuewild record is
+      present, it replaces the issue records for
+      wildcard requests only. The iodef tag gives an
+      address - an email address or a web address -
+      where an authority may report a request it had to
+      refuse. The value in an issue record is the
+      authority's own identifying domain, not the brand
+      name on your invoice and not your reseller's name.
+      For Let's Encrypt, the authority behind most free
+      automatic certificates, that value is
+      letsencrypt.org. A guessed or misspelled value is
+      the same as not being listed at all. One special
+      case matters: an issue record whose value is just
+      a semicolon means no authority may issue for that
+      name at all - a deliberate closed sign for a name
+      that should never have a certificate.</p>
+      <h2>How the authority finds your list</h2>
+      <p>The authority does not just check your main
+      domain and stop. For a certificate covering, say,
+      your shop subdomain, it asks for CAA records at
+      that exact name first. If there are none, it
+      climbs to the parent name, then the parent above
+      that, and it stops at the first name that has any
+      CAA records at all. That first set is the whole
+      ruling list - records higher up are not added in.
+      So 1 record set on your main domain normally
+      governs every subdomain, unless a subdomain carries
+      its own set, which then governs that subdomain
+      alone. Aliases are followed too: if a name points
+      at a provider's address through the kind of record
+      called a CNAME, the authority checks the target's
+      records as well. And a failed look-up is not a
+      pass. If the directory lookup itself errors - the
+      failure called SERVFAIL, often a signing problem
+      in the directory itself - the authority cannot
+      tell whether it is allowed to issue, so it must
+      not issue. That means broken directory plumbing
+      can block a renewal even on a domain that has no
+      CAA records at all.</p>
+      <h2>What CAA does not do</h2>
+      <p>Be clear about the limits, because they decide
+      how much weight to put on this record. Browsers
+      never check CAA. It is a rule authorities follow
+      at the moment they issue, not a test a visitor's
+      browser runs, so a certificate wrongly issued by
+      an authority that ignored your record would still
+      be accepted until it was withdrawn. CAA also does
+      nothing to a certificate that already exists:
+      adding, changing or deleting records today does
+      not shorten or extend the certificate your site is
+      using right now. And it is not proof of control -
+      the authority still has to check that the person
+      asking for the certificate controls your domain;
+      CAA only decides whether that authority is on your
+      allowed list at all. Think of it as the guest list
+      on the door of the issuing office, not as the
+      lock on your website. Worth having, cheap to have,
+      and dangerous only when the list is out of date.</p>
+      <h2>What to hand your web person</h2>
+      <p>Our fix order. First, inventory before you
+      restrict: find out who issued your current
+      certificate - the issuer is written inside it and
+      any browser shows it - and check the public
+      certificate logs for your domain to see every
+      authority that has issued for you recently,
+      including any subdomain services. Second, list
+      every one of those authorities in your record,
+      using each authority's own published identifying
+      value, copied exactly - your host's automatic
+      issuer counts, even if you also buy a certificate
+      elsewhere. Third, if you are changing hosts or
+      certificate providers, update the CAA record
+      before the first renewal with the new provider,
+      not after it fails. Fourth, test a real issuance
+      straight away rather than waiting for the live
+      renewal: a test renewal run the same day proves
+      the new authority is truly on your list while
+      there is still time to fix it. Fifth, remember
+      the timing rule when you edit: an authority must
+      issue within 8 hours of its CAA check, or within
+      the record's own lifetime if that is longer, so a
+      record changed this morning can still govern a
+      check made from yesterday's copy for a few hours.
+      What you are protecting is the renewal itself -
+      the quiet, automatic event that keeps the padlock
+      on your site - and the record that guards it
+      deserves the same care as the certificate.</p>
+      <p>Sources for the facts above, checked
+      2026-12-25: RFC 8659 as summarised in CAA guides
+      returned by web search (CAA is a DNS record that
+      tells certificate authorities which of them may
+      issue for a domain; a compliant authority must
+      check for the record set before issuing and must
+      refuse if not authorised; the standard was
+      published in 2019 and replaced RFC 6844; a record
+      is flags, tag and value, flags normally 0 and 128
+      marking the tag critical so an authority that does
+      not understand it must refuse; the tags are issue,
+      issuewild, which replaces issue for wildcard
+      certificates when present, and iodef, a mailto or
+      https address for reports of refused requests; an
+      issue value of a semicolon alone authorises no
+      authority; the authority climbs from the exact
+      name toward the root and stops at the first name
+      with any CAA records, following aliases; browsers
+      do not check CAA and existing certificates are
+      unaffected, because the record applies only at
+      issuance); the CA/Browser Forum rule as summarised
+      in the same guides (checking CAA has been
+      mandatory for publicly trusted authorities since
+      September 8, 2017, under Ballot 187, and an
+      authority must issue within 8 hours of its check
+      or the record's lifetime if longer); and Let's
+      Encrypt's CAA guidance as summarised in renewal
+      guides (it checks CAA before every certificate,
+      renewals included, rechecks close to issuance,
+      uses letsencrypt.org as its identifying value, and
+      treats a failed lookup such as SERVFAIL as a
+      reason not to issue, since it cannot tell whether
+      issuance is allowed; 1 refused name fails a whole
+      multi-name order). No statistics are cited,
+      because none are needed: the authority is either
+      on your list or it is not. The owner diagnosis
+      and the fix order are our analysis.</p>
+      <p>Related reading: what customers see when the
+      renewal does fail and the certificate lapses, in
+      <a href="my-websites-security-certificate-expired-what-are-customers-seeing.html">what
+      an expired certificate shows your customers</a>;
+      the directory attack CAA cannot stop, in
+      <a href="what-is-dns-spoofing-and-can-someone-send-my-customers-to-a-fake-copy-of-my-website.html">what
+      DNS spoofing is</a>; a forgotten subdomain pointing
+      at a stranger's service, in
+      <a href="what-is-a-subdomain-takeover-and-can-a-stranger-put-their-page-on-my-address.html">what
+      a subdomain takeover is</a>; and whether the
+      padlock itself costs you speed, in
+      <a href="will-adding-ssl-slow-down-my-website.html">whether
+      adding SSL slows your website down</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+a+caa+record+and+can+it+stop+my+website+certificate+from+renewing+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
