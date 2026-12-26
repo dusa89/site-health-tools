@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is DNSSEC - and Why Does My Security Check Say It Is Not Turned On?</title>
+<meta name="description" content="DNSSEC adds a signature to your domain's public directory records so a customer's device can prove an answer really came from you and was not faked on the way. How the chain of trust works, what the DS record at your registrar does, and why turning it on carelessly can make your site vanish for some visitors.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is DNSSEC - and Why Does My Security Check Say It Is Not Turned On?</h1>
+    <p class="lede">DNSSEC puts a checkable signature on your domain's directory records, so a forged answer sending customers to a fake site can be spotted. Here is how the chain of trust works, and why a careless setup can make your site vanish for some visitors.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-25 against
+      DNSSEC explainers summarising RFC 4033, 4034 and
+      4035 and ICANN and IANA practice, as read through
+      web search the same day. The owner framing and
+      the fix order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Every time a customer types your web address,
+      their device first asks a public directory -
+      the DNS - where your website and your email
+      actually live. Plain DNS answers that question
+      with no proof at all: the first answer that
+      looks right is accepted, which is why a forged
+      answer can send your customers to a fake copy
+      of your site. DNSSEC is short for DNS Security
+      Extensions, and it adds proof. Your domain's
+      records get a digital signature, and the
+      computers that look your domain up can check
+      that signature against a chain of trust that
+      runs from the top of the directory down to your
+      domain. If the signature checks out, the answer
+      is known to have come from you and to have
+      arrived unchanged. If your security check says
+      DNSSEC is not turned on, it means your records
+      carry no signature a checker can follow - your
+      site still works exactly as before, but nothing
+      stops a forged answer from being believed by
+      the computers that would have checked.</p>
+      <h2>What DNSSEC proves, and what it does not</h2>
+      <p>DNSSEC proves 2 things about a directory
+      answer: that it was signed by the owner of that
+      part of the directory, and that it is identical
+      to what was signed. A third proof comes with
+      it: the signed records can also prove that a
+      name genuinely does not exist, instead of a
+      forger simply claiming it does not. That is the
+      whole job, and its limits matter as much as its
+      strengths. DNSSEC does not encrypt anything -
+      your customers' lookups still travel readable,
+      and hiding them is a different feature, DNS
+      over HTTPS or DNS over TLS, which protects the
+      trip to the directory rather than the answer
+      itself. DNSSEC does not make a website safe: a
+      criminal's own domain can be perfectly signed.
+      And it does not protect you if someone takes
+      over your registrar account or your DNS host,
+      because that person can simply change the keys.
+      Think of it as a wax seal on a letter, not a
+      locked box: anyone can read the letter, but a
+      broken seal shows it was opened or swapped.</p>
+      <h2>The chain of trust, in plain English</h2>
+      <p>The seal works because each level of the
+      directory vouches for the level below it. Your
+      domain signs its records with a private key and
+      publishes the matching public keys as DNSKEY
+      records - normally 2 of them: a key signing key
+      that signs only the key set itself, and a zone
+      signing key that signs everything else, so the
+      busy key can be changed without involving your
+      registrar. Every group of records also carries
+      an RRSIG, the signature itself, with a start
+      and an expiry time. Your registrar then
+      publishes a DS record - a fingerprint, a hash,
+      of your key signing key - in the level above
+      you, the .com or .co.uk directory. That level's
+      own key is in turn fingerprinted in the root,
+      the top of the whole directory, which ICANN and
+      IANA signed on July 15, 2010, and whose key is
+      built into lookup software as the starting
+      point of trust. To check an answer for your
+      domain, a validating lookup walks that chain:
+      your record's signature against your key, your
+      key against the DS fingerprint above it, and so
+      on up to the root key it already trusts. When
+      every link verifies, the answer is marked
+      authenticated - the AD flag in the reply. One
+      broken link and the whole answer fails.</p>
+      <h2>Why broken is worse than off</h2>
+      <p>Here is the part that surprises owners. If
+      your domain has no DS record, the level above
+      can prove there is nothing to check, the lookup
+      treats your domain as unsigned, and everything
+      resolves normally - unprotected, but working.
+      If you do have a DS record and something under
+      it is wrong, a validating lookup does not shrug
+      and accept the answer anyway. It refuses the
+      answer completely and returns an error called
+      SERVFAIL, and to that visitor your website,
+      your email and anything else on the domain
+      simply do not exist. The common causes are a DS
+      fingerprint at the registrar that no longer
+      matches the key your DNS provider is signing
+      with - the classic result of moving DNS hosts
+      or registrars with DNSSEC still on - and
+      signatures that have expired because a provider
+      stopped re-signing. Because big public lookup
+      services such as Google Public DNS and
+      Cloudflare's 1.1.1.1 do validate, while some
+      other resolvers do not, a broken setup looks
+      maddeningly patchy: your site works for you,
+      works for half your customers, and is gone for
+      the rest, starting right after a change nobody
+      connected to the outage.</p>
+      <h2>What to hand your web person</h2>
+      <p>Our order for turning this on safely. First,
+      turn DNSSEC on at the DNS provider that hosts
+      your records, and let it sign everything before
+      anything is published above you - a DS record
+      pointing at a half-signed domain is the outage
+      described above, self-inflicted. Second, publish
+      the DS record at your registrar exactly as the
+      provider gives it, and confirm the chain with an
+      outside checker before you walk away; the check
+      takes minutes and is the whole difference
+      between protected and vanished. Third, write
+      down where DNSSEC lives - provider, registrar,
+      and who holds each login - because the dangerous
+      day is not today, it is the future move: before
+      any change of DNS host or registrar, DNSSEC is
+      turned off first, the move happens, and it is
+      turned back on at the new home, in that order.
+      Fourth, if your site ever vanishes for some
+      visitors right after a domain change, ask the
+      DNSSEC question before the hosting question -
+      the split pattern, fine here and gone there, is
+      its fingerprint. None of this costs money at
+      most providers; it is a setting, a record, and a
+      note in the file about where it lives.</p>
+      <p>Sources for the facts above, checked
+      2026-12-25: DNSSEC explainers summarising RFC
+      4033, 4034 and 4035, as returned by web search
+      (DNSSEC adds cryptographic signatures to DNS
+      data so a validating resolver can verify origin
+      and integrity and authenticated denial of
+      existence; it does not encrypt queries or
+      answers, which is the job of DNS over HTTPS and
+      DNS over TLS; each record set carries an RRSIG
+      signature with inception and expiry times; a
+      zone publishes DNSKEY records, a key signing key
+      with flags 257 signing only the DNSKEY set and a
+      zone signing key with flags 256 signing the
+      rest; the parent zone publishes a DS record, a
+      hash of the child's key signing key, linking the
+      zone into a chain of trust anchored at the root,
+      whose key is built into resolvers as the trust
+      anchor and whose zone ICANN and IANA signed on
+      July 15, 2010; NSEC and NSEC3 provide the signed
+      denial of existence; a delegation the parent
+      proves has no DS is insecure and resolves
+      normally without protection, while a failed link
+      makes the answer bogus and a validating resolver
+      returns SERVFAIL rather than falling back;
+      validating resolvers named in the guides include
+      Google Public DNS, Cloudflare 1.1.1.1 and Quad9;
+      common failure causes are a DS record that
+      matches none of the zone's current keys and
+      expired signatures; the AD, Authenticated Data,
+      flag is set only when validation succeeded). No
+      statistics are cited, because none are needed:
+      the chain either verifies to the root or it
+      does not. The owner fix order is our
+      analysis.</p>
+      <p>Related reading: the attack DNSSEC is built
+      to stop, in
+      <a href="what-is-dns-spoofing-and-can-someone-send-my-customers-to-a-fake-copy-of-my-website.html">what
+      DNS spoofing is</a>; the other registrar-side
+      record that can break a renewal months later, in
+      <a href="what-is-a-caa-record-and-can-it-stop-my-website-certificate-from-renewing.html">what
+      a CAA record is</a>; a forgotten subdomain
+      pointing at a service you no longer use, in
+      <a href="what-is-a-subdomain-takeover-and-can-a-stranger-put-their-page-on-my-address.html">what
+      a subdomain takeover is</a>; and the companion
+      protection for email in transit, in
+      <a href="what-is-dane-and-can-it-stop-someone-reading-my-business-email-on-its-way-to-me.html">what
+      DANE is</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+dnssec+and+why+does+my+security+check+say+it+is+not+turned+on+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
