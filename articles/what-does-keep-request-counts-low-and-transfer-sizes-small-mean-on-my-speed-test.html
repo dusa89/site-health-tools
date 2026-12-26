@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Keep Request Counts Low and Transfer Sizes Small' Mean on My Speed Test?</title>
+<meta name="description" content="Your speed test printed a bill for your page: how many files it fetched and how much data each kind of file cost. What a request and a transfer size really are, how to read the table row by row, why the third-party line is shown separately, and the fix order to hand your web person.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Keep Request Counts Low and Transfer Sizes Small' Mean on My Speed Test?</h1>
+    <p class="lede">Your speed test printed a bill for your page: every file it fetched, and what each kind cost. Here is how to read that table, why the third-party line is shown separately, and which row to shrink first.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-25 against
+      Chrome for Developers' Lighthouse page for this
+      check, updated May 2, 2019, as read through web
+      search the same day. The owner framing and the
+      fix order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>This line is not an accusation and it is not
+      a repair with a savings figure attached. It is
+      the itemised bill for loading your page. Every
+      page is assembled from separate files: the page
+      itself, its styling, its scripts, its pictures,
+      its fonts, its videos. Each file the browser
+      fetches is 1 request, and the amount of data
+      that actually crossed the network to deliver it
+      is its transfer size. This check simply counts
+      both, kind by kind, and prints the table: so
+      many requests and so much data for images, so
+      much for scripts, so much for fonts, and a total
+      at the bottom. It sits in the Diagnostics part
+      of the report because its job is to show you
+      where the weight is, not to score you. A page
+      with a long bill is not automatically slow, and
+      a short bill is not automatically fast - but
+      every extra file is another trip, another place
+      in the queue, and another chance for 1 slow
+      server to hold up the whole page, and every
+      extra chunk of data is time on a customer's
+      phone connection. The table tells you which
+      kind of file is doing the damage before you pay
+      anyone to fix the wrong one.</p>
+      <h2>How to read the table, row by row</h2>
+      <p>The total at the bottom is just the rows
+      added up: Image, Script, Font, Stylesheet,
+      Other, Document and Media. Document is the page
+      itself, 1 request by definition. Stylesheet is
+      the styling that decides how everything looks.
+      Script is the code that makes things move and
+      respond. Font is your lettering files. Media is
+      video and audio. Other is everything that fits
+      nowhere else, such as data the page fetches
+      behind the scenes. Read the table by asking 1
+      question per row: is this row big because the
+      page genuinely needs this much of that kind of
+      file, or because something was added and never
+      cleaned up? On a typical small business page the
+      honest answer differs by row. Images are often
+      heavy because photos went up at full camera
+      size. Scripts are often heavy because every
+      add-on, chat bubble, booking widget and tracking
+      tag brought its own code. Fonts are occasionally
+      heavy because a design loads 6 weights of a
+      typeface to use 2. The count matters as well as
+      the size: 80 small files can cost more waiting
+      than 10 larger ones, because each request has
+      to be asked for, queued and answered.</p>
+      <h2>Why the kind of file changes the harm</h2>
+      <p>The rows are not equal, and the check's own
+      guidance spells out why. Styling and script
+      requests block rendering by default: the
+      browser will not paint your page until they
+      arrive, so if even 1 of those files sits on a
+      slow server, that single slow server can delay
+      the entire page for every visitor. Images do
+      not block the page that way, but they still
+      drag on the moments customers judge you by -
+      the first thing appearing, the biggest thing
+      appearing, and how quickly the page looks
+      finished. Fonts loaded carelessly can leave
+      text invisible while the lettering travels,
+      so visitors stare at blanks where your words
+      should be. A bloated page document itself
+      costs time twice: more data to fetch, then
+      more work for the phone to read it and build
+      the page out of it. And media is the quiet
+      heavyweight: an animated GIF in particular is
+      often far larger than the short video clip
+      that could replace it. This is why the fix is
+      never just make the number smaller. It is
+      shrink the row that is hurting the moment your
+      customers actually feel.</p>
+      <h2>The third-party line is a warning label</h2>
+      <p>One row confuses almost everyone: Third-party.
+      It is not added into the total, and it is not a
+      kind of file. It is a recount of the rows above
+      it, answering a different question: how many of
+      these requests, and how much of this data, came
+      from other companies' servers instead of your
+      own? The review tool, the chat widget, the map,
+      the video embed, the advertising and tracking
+      tags - each is a guest your page invites in,
+      and each guest arrives with its own files from
+      its own server, at its own speed, under nobody's
+      control but its owner's. The line exists to make
+      that visible, because third-party weight is the
+      weight owners most often do not know they are
+      carrying: nobody remembers approving every tag,
+      and old tools are rarely removed when a new one
+      is added. If your third-party line is a large
+      share of your total, your page is only as fast
+      and as reliable as the slowest guest on it.</p>
+      <h2>What to hand your web person</h2>
+      <p>Our order for working this bill down. First,
+      name the biggest row and the biggest single
+      files before changing anything - the table and
+      the detailed file list under it already say
+      which they are, and fixing the wrong row is the
+      expensive mistake. Second, cut guests before
+      cutting your own content: remove third-party
+      tools nobody uses, and replace heavy embeds
+      with lighter stand-ins where the report offers
+      them. Third, shrink what stays: right-sized and
+      compressed images, only the font weights the
+      design actually uses, and code trimmed to what
+      the page needs. Fourth, once the bill is down,
+      agree a simple budget - a ceiling for total
+      requests and total size - and re-run the test
+      whenever the site changes, because the named
+      purpose of a budget is to stop the weight
+      quietly creeping back. A page rarely gets heavy
+      in 1 big mistake; it gets heavy 1 forgotten
+      add-on at a time, and the budget is how you
+      notice the next one.</p>
+      <p>Sources for the facts above, checked
+      2026-12-25: Chrome for Developers, Lighthouse
+      resource summary page, updated May 2, 2019, as
+      returned by web search (Lighthouse reports how
+      many network requests were made and how much
+      data was transferred while the page loaded; the
+      Requests and Transfer Size values for the Total
+      row are computed by adding the Image, Script,
+      Font, Stylesheet, Other, Document and Media
+      rows; the Third-party row does not factor into
+      the Total row - its purpose is to make you aware
+      of how many of the total requests and how much
+      of the total transfer size came from third-party
+      domains, and third-party requests can be a
+      combination of any of the other resource types;
+      CSS and JavaScript requests are render-blocking
+      by default, so a single slow server hosting one
+      can delay the entire rendering process, with all
+      metrics affected; image requests are not
+      render-blocking but affect First Contentful
+      Paint, Largest Contentful Paint and Speed Index;
+      inefficient font loading can cause invisible
+      text during load; a large HTML document costs
+      more time parsing and constructing the DOM tree;
+      animated GIF files are often very large; and
+      once resource counts and transfer sizes are
+      reduced, setting performance budgets is the
+      documented way to prevent regressions). No
+      statistics are cited, because none are needed:
+      the bill is printed on your own report, in your
+      own rows. The owner fix order is our
+      analysis.</p>
+      <p>Related reading: the close cousin that looks
+      at the total alone, in
+      <a href="what-does-avoid-enormous-network-payloads-mean-on-my-speed-test.html">what
+      enormous network payloads means</a>; the guests
+      on your page and what they cost, in
+      <a href="what-does-reduce-the-impact-of-third-party-code-mean-on-my-speed-test.html">what
+      reducing third-party code means</a>; the row
+      most owners can shrink first, in
+      <a href="what-does-properly-size-images-mean-on-my-speed-test.html">what
+      properly sized images means</a>; and the picture
+      of the same load, drawn as a timeline, in
+      <a href="how-do-i-read-the-waterfall-chart-on-my-speed-test.html">how
+      to read the waterfall chart</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Paste the URL of the page your ads send people to. Ten seconds later you get one verdict in plain English - how fast it really is on a typical phone, and the three biggest slowdowns translated out of jargon.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Layout shift is one leak - most sites have more, in places an owner never sees. The full Site Health Watch audit covers 40 checks across your website's speed, security, mobile experience, SEO, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+keep+request+counts+low+and+transfer+sizes+small+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
