@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is an Incomplete Certificate Chain - and Why Do Some Phones Reject My Website?</title>
+<meta name="description" content="Your site shows a padlock in your browser but a certificate error on some phones, apps and payment tools. That is usually an incomplete chain: your server sends your own certificate but not the intermediate that links it to a trusted root. How the chain works, why your browser hides the gap, and the full-chain fix.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is an Incomplete Certificate Chain - and Why Do Some Phones Reject My Website?</h1>
+    <p class="lede">Your padlock looks fine in your browser, yet some phones, apps and payment tools reject your site. That split is the signature of an incomplete certificate chain - your server sends your certificate but not the link that connects it to a trusted root.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-31 against
+      published certificate-chain guides and fix guides
+      (Yali Security, VallaDNS, SSL Expiry Checker,
+      CertHalo, ipdesk, My-SSL and ToolHQ), all as read
+      through web search the same day. The owner verdict
+      and the fix order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Your website certificate does not stand alone.
+      It is the last link in a chain of 3. Your own
+      certificate, called the leaf, names your domain
+      and was signed by an intermediate certificate. The
+      intermediate was signed by a root certificate. The
+      root is already built into every phone, computer
+      and browser as a trusted starting point - nobody
+      needs your server to send it. The intermediate is
+      the opposite: no device ships with it, so your
+      server must send it, every time, right after your
+      leaf. An incomplete chain means your server sends
+      the leaf and stops. A visitor who cannot fill the
+      gap on their own is left holding a certificate
+      signed by a stranger they have never seen, with no
+      path to anything they trust, and their software
+      does the only honest thing it can: it refuses the
+      connection. That is why the same site can look
+      perfect on your laptop and broken on a customer's
+      phone. Your laptop filled the gap for you. Their
+      phone did not.</p>
+      <h2>The 3 links, and who is supposed to supply each one</h2>
+      <p>The leaf is yours: it names your domain, it is
+      short-lived, and the intermediate signed it. The
+      intermediate does the day-to-day signing for the
+      certificate company; roots are kept offline and
+      used sparingly, which is exactly why intermediates
+      exist. There can be 1 intermediate or 2 in a row.
+      The root is self-signed and lives in the trust
+      store of the visitor's device or software, put
+      there by the maker of the operating system, browser
+      or runtime. So the rule for a server fits in 1
+      sentence: send the leaf plus all the intermediates,
+      in that order, and do not send the root. The TLS
+      1.3 rulebook, RFC 8446, says the same: the leaf
+      comes first, each following certificate should
+      certify the one before it, and the root may be left
+      out because the client must already have it.
+      Sending the root anyway wastes bytes on every
+      visit and proves nothing - a client that does not
+      already trust that root will not start trusting it
+      because your server mailed it a copy.</p>
+      <h2>Why your browser hides the problem</h2>
+      <p>Desktop browsers work hard to repair a broken
+      chain, in 3 ways. First, fetching: your leaf
+      carries an Authority Information Access extension
+      with a web address for the intermediate that issued
+      it, and Chrome, Safari and the Windows system
+      behind Edge will download the missing intermediate
+      from that address mid-handshake and carry on.
+      Second, caching: once a browser has seen an
+      intermediate on any other website, it may keep it
+      and reuse it on yours, so your own machine - which
+      has visited plenty of sites from the same issuer -
+      is the worst test device you own. Third,
+      preloading: Firefox has shipped with common
+      intermediates downloaded in advance since version
+      75, so the gap is practically never noticed there.
+      None of this means your chain is fine. It means
+      the browser quietly did the job your server was
+      supposed to do.</p>
+      <h2>Who refuses - and what it costs you</h2>
+      <p>Most non-browser software fetches nothing and
+      caches nothing. OpenSSL, and everything built on
+      it such as curl, wget, PHP and Python's requests
+      library, plus Go, Java, most mobile apps, payment
+      gateways, webhook senders, monitoring tools and
+      small connected devices all judge your site on
+      exactly what your server sent plus the roots they
+      already trust. Faced with a leaf-only chain they
+      fail, correctly, with errors an owner may hear
+      about second-hand if at all: unable to get local
+      issuer certificate, unable to verify the first
+      certificate, CERTIFICATE_VERIFY_FAILED, or Java's
+      PKIX path building failed. The customer version is
+      blunter: a certificate warning or a dead page on
+      some Android phones and older devices, a checkout
+      or booking call that never connects, a payment
+      provider's webhook that silently stops arriving.
+      The pattern to recognise is works here, fails
+      there - especially fails only after a renewal,
+      because the classic cause is a new certificate
+      installed without its chain file.</p>
+      <h2>How to prove it in 1 command</h2>
+      <p>Ask the server what it actually sends:
+      openssl s_client -connect yourdomain:443
+      -servername yourdomain -showcerts. Count the
+      certificate blocks that come back - each sits
+      between a pair of BEGIN and END lines. 1 block
+      means leaf only: that is the bug, no matter what
+      your browser shows. Then read the verify line at
+      the end. Verify return code 0 means the chain
+      checks out. Code 20, unable to get local issuer
+      certificate, or code 21, unable to verify the first
+      certificate, both point at the missing
+      intermediate. A plain curl test on a machine that
+      has never visited the site tells the same story,
+      because curl does not fetch what your server left
+      out. An online chain checker that inspects what
+      the server sends - not what a forgiving browser
+      assembled - gives the same answer without the
+      command line.</p>
+      <h2>The fix: serve the full chain</h2>
+      <p>This is a configuration fix, not new
+      cryptography. Your certificate company hands you
+      several files with unhelpful names, and picking
+      the leaf-only one is the whole mistake. With Let's
+      Encrypt's Certbot the set is: cert.pem, the leaf
+      only; chain.pem, the intermediates only;
+      fullchain.pem, leaf plus intermediates in order;
+      and privkey.pem, your private key. Point the
+      server at the full chain - on Nginx the
+      ssl_certificate line takes fullchain.pem, and on
+      Apache 2.4.8 and later SSLCertificateFile takes
+      the same full-chain file. On IIS the intermediate
+      must be present in the Windows Intermediate
+      Certification Authorities store. The order inside
+      the file matters: leaf first, intermediates after
+      it, root not included. A wrong or out-of-order
+      intermediate produces the same class of random
+      failures, so after the change, re-run the OpenSSL
+      count and confirm at least 2 blocks and verify
+      code 0, then test once from a strict client such
+      as curl - not just from the browser that was hiding
+      the problem all along.</p>
+      <h2>The owner verdict</h2>
+      <p>An incomplete chain is one of the cheapest
+      serious faults a website can carry: no new
+      certificate to buy, no redesign, usually 1 file
+      setting between broken and fixed. It is also one
+      of the easiest to live with unknowingly, because
+      the person who checks the site - you, in your
+      browser - is the person least likely to ever see
+      it fail. If any customer, phone, app or payment
+      tool has ever reported a certificate error while
+      your own screen showed a clean padlock, do not
+      argue with the report. Count what your server
+      sends. If the count is 1, you have found it.</p>
+      <p>Sources for the facts above, checked
+      2026-12-31: Yali Security, VallaDNS, SSL Expiry
+      Checker and CertHalo incomplete-chain fix guides
+      (server must send leaf and every intermediate, not
+      the root; browsers cache intermediates and fetch
+      missing ones through the Authority Information
+      Access address in the leaf; curl, Go, Java, Python,
+      OpenSSL, payment gateways, mobile apps and webhooks
+      verify strictly on what the server sent and fail;
+      OpenSSL verify errors 20 and 21 name the missing
+      intermediate; the fix is the full-chain file, leaf
+      first); ipdesk and PKI Zero to Hero chain explainers
+      and RFC 8446 section 4.4.2 as summarised in them
+      (leaf, intermediate and root roles; the root lives
+      in the client trust store and may be omitted by the
+      server; Firefox intermediate preloading since
+      version 75; issuer and subject names plus key
+      identifiers link each certificate to the next).
+      No statistics are invented. The owner verdict is
+      our analysis.</p>
+      <p>Related reading: the older protocols a check
+      flags on the same connection, in
+      <a href="what-are-outdated-tls-protocols-and-why-does-my-security-check-flag-tls-1-0-and-1-1.html">what
+      outdated TLS protocols are</a>; the loud version
+      of a certificate failure, in
+      <a href="my-websites-security-certificate-expired-what-are-customers-seeing.html">what
+      customers see when a certificate expires</a>; the
+      padlock that quietly disappears on some pages, in
+      <a href="why-does-my-website-say-not-fully-secure-even-though-i-have-ssl.html">why
+      a site with SSL still says not fully secure</a>;
+      and the record that controls who may issue your
+      certificates at all, in
+      <a href="what-is-a-caa-record-and-can-it-stop-my-website-certificate-from-renewing.html">what
+      a CAA record is</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+an+incomplete+certificate+chain+and+why+do+some+phones+reject+my+website+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
