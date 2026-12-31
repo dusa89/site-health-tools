@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is OCSP Stapling - and Why Does My Security Check Say It Is Missing?</title>
+<meta name="description" content="OCSP stapling attaches a signed, recent proof that your website certificate has not been cancelled to every secure visit, so browsers do not have to ask the issuer themselves. How it works, how to test and enable it, and the 2025 change that means a missing staple is now normal for the most common free certificates.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is OCSP Stapling - and Why Does My Security Check Say It Is Missing?</h1>
+    <p class="lede">A security check says your OCSP staple is missing - the signed proof, attached to every secure visit, that your certificate has not been cancelled. Here is how stapling works, how to test it in 1 command, and why the biggest free issuer retired the whole system in 2025, so the flag may not be your fault at all.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-31 against
+      OCSP stapling guides (VallaDNS, My-SSL, TigerTrust
+      and Stack Harbor), revocation explainers checked
+      the same day, and Lets Encrypt's own end-of-life
+      notice of August 6, 2025, all as read through web
+      search the same day. The owner verdict and the
+      check order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>A certificate can be cancelled before it expires.
+      That cancellation is called revocation, and it
+      happens when a private key is stolen, a certificate
+      was issued by mistake, or the details behind it
+      change. Revocation only protects anyone if the
+      visitor's browser learns about it. OCSP, the Online
+      Certificate Status Protocol set out in RFC 6960, is
+      the asking system: the browser asks the certificate
+      issuer, is this certificate still good, and gets
+      back a signed answer of good, revoked or unknown,
+      stamped with the times it is valid between. OCSP
+      stapling is the faster, private version of that
+      same proof. Instead of every visitor asking, your
+      server asks in advance, caches the signed answer,
+      and staples it to the secure handshake - the opening
+      exchange of every protected visit. The browser gets
+      the certificate and the fresh proof it is not
+      cancelled in 1 trip. A security check that says
+      stapling is missing is saying your server sends no
+      such proof. Whether that is a fault you can fix
+      depends entirely on who issued your certificate -
+      and since 2025, for the most common free issuer,
+      there is no proof left to staple.</p>
+      <h2>Why the old way leaked and slowed every visit</h2>
+      <p>Plain OCSP puts the work on the visitor, and it
+      has 3 costs. Speed: the browser must open a second
+      connection to the issuer's responder and wait for
+      the answer before trusting the page. Privacy: that
+      question tells the issuer exactly which website
+      this person is visiting, and when - the issuer
+      learns your customers' browsing from your
+      certificate. Reliability: if the responder is slow
+      or down, the browser must choose between blocking a
+      healthy site or giving up on the check. Browsers
+      mostly gave up, which is the soft-fail problem:
+      with no answer, they connect anyway, so a cancelled
+      certificate could keep working against anyone who
+      could block the question. Stapling was designed to
+      remove all 3 costs at once. The server does the
+      asking on a schedule, for its own certificate only,
+      and hands every visitor the same cached, signed
+      answer. The browser verifies the issuer's signature
+      on that answer itself, so a dishonest server cannot
+      forge a clean one - it can only repeat a real answer
+      until that answer's expiry time passes.</p>
+      <h2>Must-Staple: the strict version, and its risk</h2>
+      <p>Stapling on its own is optional help. If a server
+      sends no staple, the browser falls back to asking
+      itself, or to soft-failing. Must-Staple was the
+      attempt to close that gap. It is a marker baked
+      into the certificate itself at the moment it is
+      issued - the TLS Feature extension from RFC 7633 -
+      telling browsers: refuse this certificate unless a
+      valid stapled answer arrives with it. That turns
+      soft-fail into hard-fail, the only version where
+      revocation reliably bites. The price is a hard
+      dependency. If your server's stapling breaks - it
+      cannot reach the responder, its cached answer
+      expires - every visitor is blocked, not quietly let
+      through. And because the marker lives inside the
+      certificate, you cannot switch it off in a settings
+      panel: removing it means issuing a new certificate
+      without it. That combination, real protection at
+      real operational risk, is why Must-Staple never
+      became the default - and why what happened next
+      matters more.</p>
+      <h2>The 2025 turn: the biggest issuer switched OCSP off</h2>
+      <p>Here is the part most checkers have not caught up
+      with. The CA/Browser Forum, the body that sets the
+      rules for public certificates, made OCSP optional
+      for issuers. Lets Encrypt, the free issuer behind a
+      huge share of small business websites, then ended
+      it in stages, in its own published timeline: new
+      Must-Staple requests started failing on January 30,
+      2025; new certificates stopped carrying an OCSP
+      address on May 7, 2025, carrying a revocation-list
+      address instead; and on August 6, 2025 Lets Encrypt
+      switched its OCSP responders off for good,
+      publishing revocation only through Certificate
+      Revocation Lists. Its stated reasons were the
+      privacy leak above - at its height the service
+      handled about 340 billion OCSP requests a month -
+      and keeping its systems simpler and more reliable.
+      Browsers had already moved: Chrome does not ask
+      issuers live at all and checks revocation data
+      pushed with the browser, called CRLSets, and
+      Firefox checks a pushed filter called CRLite. So
+      for a current Lets Encrypt certificate there is no
+      OCSP address in the certificate, no responder
+      answering, and nothing for any server setting to
+      staple. A checker still scoring that as your fault
+      is grading against a retired system.</p>
+      <h2>How to tell which case you are in</h2>
+      <p>Run 1 command and read 2 things. First, ask for
+      the staple directly: openssl s_client -connect
+      yourdomain:443 -servername yourdomain -status. If
+      stapling works, the output contains an OCSP
+      Response Data block with a successful status and
+      the times the answer is valid. If it says OCSP
+      response: no response sent, your server stapled
+      nothing. Second, ask who issued the certificate and
+      whether it even offers OCSP: look at the
+      certificate's Authority Information Access section
+      for an OCSP address. No OCSP address - the normal
+      case for Lets Encrypt certificates issued since
+      May 2025 - means stapling is impossible, the check
+      result is expected, and there is nothing to fix.
+      An OCSP address present but no staple sent means
+      the issuer still supports it and your server is
+      simply not doing it, which is fixable below. A
+      staple that arrives but is expired or failing
+      verification is the third case: stapling is on but
+      its refresh is broken, and that one does need
+      attention, because visitors are being handed stale
+      proof.</p>
+      <h2>If your issuer still supports it, the fix</h2>
+      <p>On Nginx the switch is ssl_stapling on, with
+      ssl_stapling_verify on, the full trusted chain file
+      named so Nginx can verify the answer, and a
+      resolver line so the server can find the responder -
+      without the resolver, stapling quietly never starts,
+      which is the most common reason the setting appears
+      on but nothing is sent. On Apache it is
+      SSLUseStapling on with a stapling cache configured.
+      On IIS, stapling has been on by default since
+      version 8. Hosted and managed sites inherit whatever
+      the host or the content delivery network does, so
+      for most owners the fix is a question to the host,
+      not a settings file. Whatever the platform, verify
+      with the same openssl command afterwards and look
+      for the response block, and remember the server
+      needs outbound access to the issuer's responder -
+      a firewall that blocks it produces a staple that
+      works once, then goes stale.</p>
+      <h2>The owner verdict</h2>
+      <p>Treat this flag in 2 steps, in this order. First
+      find out who issued your certificate. If it is Lets
+      Encrypt, or another issuer that has retired OCSP,
+      close the ticket: the missing staple is the new
+      normal, revocation still works through the pushed
+      lists browsers check, and no setting, plugin or
+      paid add-on can staple a proof that no longer
+      exists - be suspicious of anyone selling you one.
+      If your issuer still runs a responder and your
+      certificate carries its address, turn stapling on:
+      it is free, it makes the revocation check faster
+      and private, and it removes the soft-fail shrug.
+      Either way, the things that actually decide whether
+      customers trust your site are unchanged: a valid
+      certificate, a complete chain, modern protocols and
+      a certificate that renews itself before it expires.
+      The staple was a helper on top of those, never a
+      substitute for them.</p>
+      <p>Sources for the facts above, checked
+      2026-12-31: RFC 6960 (OCSP: a client asks the issuer
+      whether a certificate was revoked; the signed answer
+      is good, revoked or unknown, with thisUpdate and
+      nextUpdate validity times), RFC 6066 (the
+      status_request extension stapling rides in) and
+      RFC 7633 (the TLS Feature / Must-Staple extension),
+      as summarised in the VallaDNS, My-SSL, TigerTrust
+      and Stack Harbor stapling guides checked the same
+      day (the server fetches and caches the signed answer
+      and attaches it to the handshake; the browser
+      verifies the issuer signature; without a staple
+      browsers soft-fail; Nginx ssl_stapling with resolver
+      and trusted chain, Apache SSLUseStapling with a
+      cache, IIS on by default; verification by openssl
+      s_client with -status); Lets Encrypt, OCSP Service
+      Has Reached End of Life, August 6, 2025 (responders
+      turned off that day; OCSP addresses removed from
+      certificates more than 90 days earlier; revocation
+      published exclusively via Certificate Revocation
+      Lists from then on; privacy the primary stated
+      reason; about 340 billion OCSP requests a month at
+      the service's height), and 2026 revocation
+      explainers checked the same day (CA/Browser Forum
+      rules make OCSP optional and require CRLs; the
+      January 30 and May 7, 2025 Lets Encrypt cutover
+      dates; Chrome CRLSets and Firefox CRLite as the
+      pushed-data checks browsers use instead). No other
+      statistics are invented. The owner verdict is our
+      analysis.</p>
+      <p>Related reading: the chain the staple rides
+      alongside, in
+      <a href="what-is-an-incomplete-certificate-chain-and-why-do-some-phones-reject-my-website.html">what
+      an incomplete certificate chain is</a>; the loud
+      failure stapling never covered, in
+      <a href="my-websites-security-certificate-expired-what-are-customers-seeing.html">what
+      customers see when a certificate expires</a>; the
+      header that locks visitors onto the secure version,
+      in
+      <a href="what-is-hsts-and-why-does-my-security-check-say-it-is-missing.html">what
+      HSTS is</a>; and the older protocols flagged on the
+      same connection, in
+      <a href="what-are-outdated-tls-protocols-and-why-does-my-security-check-flag-tls-1-0-and-1-1.html">what
+      outdated TLS protocols are</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+ocsp+stapling+and+why+does+my+security+check+say+it+is+missing+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
