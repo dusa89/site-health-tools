@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Avoid document.write()' Mean on My Speed Test?</title>
+<meta name="description" content="An old script on your site is writing another script into the page while it loads. That forces every visitor to wait, and on slow connections Chrome may block it entirely, so the thing it loads never appears. Where it hides, why browsers intervene, and the async fix.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Avoid document.write()' Mean on My Speed Test?</h1>
+    <p class="lede">Your speed test says a script on your page is writing another script into the page mid-load - an early-web trick that makes every visitor wait, and that Chrome flatly blocks for your slowest-connected customers.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-31 against
+      the Chrome for Developers page for the Lighthouse
+      document.write() audit and Chrome's article on
+      intervening against document.write(), both as read
+      through web search the same day. The owner verdict
+      and the fix order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Somewhere on your page, a script is using an old
+      JavaScript instruction called document.write() to
+      write more code into the page while the page is
+      still loading - most often, to drop in another
+      script: an advert, a widget, a booking box, an old
+      analytics tag. The problem is timing. Your browser
+      builds the page by reading it from top to bottom,
+      and every time it meets a script it has to stop
+      reading and run that script before it can go on.
+      When the script's whole job is to fetch yet another
+      script, the browser waits for that download too -
+      extra network trips before a single word of your
+      page can appear. Chrome's own summary is blunt:
+      using document.write() can delay the display of
+      page content by tens of seconds, and it is
+      particularly problematic for users on slow
+      connections. It is a line from the early web that
+      modern pages are not supposed to use any more.</p>
+      <h2>Why Chrome sometimes blocks it outright</h2>
+      <p>Chrome does not just warn about this pattern - in
+      the worst cases it refuses to run it. Since Chrome
+      55, when all of these are true at once, the browser
+      will not execute a script that was injected through
+      document.write(): the visitor is on a slow
+      connection, specifically 2G; the page is the main,
+      top-level page, not a frame inside it; the injected
+      script blocks parsing, meaning it carries no async
+      or defer attribute; and the script comes from a
+      different site than yours. Read that from the
+      customer's side: the visitor with the worst
+      connection - rural signal, a busy event, an old
+      phone - is exactly the visitor for whom the written
+      script silently never runs. If that script was your
+      chat button, your booking widget or your reviews
+      box, it simply is not there for the people who
+      needed the page to work hardest. Chrome measured
+      why it intervenes: in a 28-day field trial covering
+      1 percent of Chrome users on 2G, 7.6 percent of page
+      loads carried at least 1 cross-site, parser-blocking
+      script inserted this way, and pages using the
+      pattern were typically twice as slow to load on 2G
+      as other pages. Blocking those scripts produced 10
+      percent more loads reaching a first visible paint,
+      25 percent more reaching the fully parsed state, a
+      21 percent lower average time to first paint - over
+      a second faster - and a 38 percent lower average
+      parse time, nearly 6 seconds saved.</p>
+      <h2>Where it hides on a small business site</h2>
+      <p>Owners almost never write this code themselves.
+      It arrives inside things that were pasted in: an
+      embed code copied from a provider's help page years
+      ago, an advertising or affiliate tag, a testimonial
+      or reviews widget, a hit counter, an old chat or
+      callback plugin, or a theme bought when this was
+      still the normal way to load a script. That is also
+      how you spot it. The Lighthouse version of the audit
+      flagged every document.write() call that Chrome had
+      not already blocked, and the browser console shows
+      the warning directly: in Chrome, [Violation] Avoid
+      using document.write(); in Firefox, a note that an
+      unbalanced tree was written using document.write()
+      and network data had to be reparsed. A search of
+      your page source and your site's script files for
+      the words document.write finds the rest. One honest
+      complication: Lighthouse 13, released in October
+      2025, removed this audit, because Google judged it
+      rarely an issue in a site's own scripts now and
+      hard for an owner to act on when the culprit is a
+      third party's script. So today you will mostly meet
+      this line in older reports, in PageSpeed history,
+      and in other test tools that still check for it.
+      Removed from the report is not the same as fixed on
+      your page - the waiting, and Chrome's blocking, are
+      unchanged.</p>
+      <h2>The fix: load it async, or replace the embed</h2>
+      <p>Chrome's instruction is to remove all uses of
+      document.write() from your code. For the common
+      case - it exists to inject a third-party script -
+      the replacement is asynchronous loading: the script
+      is requested in the background and the browser keeps
+      building the page instead of stopping for it, using
+      a normal script tag with the async attribute, or a
+      small loader that creates the script element and
+      adds it to the page. If the code is not yours, the
+      move is to ask the provider for an async version of
+      their tag, or to log in and copy the current embed
+      code, because providers rewrote these snippets years
+      ago and the old one on your site is often simply out
+      of date. If a provider offers only a document.write()
+      embed, that is real information about the provider:
+      every one of your visitors pays its waiting cost on
+      every page, and the slowest-connected ones may get
+      nothing at all. Replacing that widget is usually
+      cheaper than keeping it. After the change, view the
+      page on a phone off Wi-Fi and confirm the widget
+      actually appears, then re-run the test and confirm
+      the warning is gone from the console.</p>
+      <h2>The owner verdict</h2>
+      <p>This is a small finding with a clear meaning: a
+      piece of your page was installed the old way, and it
+      taxes every visit to benefit whatever it loads. You
+      do not need to understand the code to act on it.
+      Hand your web person 1 question: which script on my
+      site still uses document.write(), what does it load,
+      and what is the async version? If the answer is that
+      it loads something nobody can name - a counter, a
+      badge, a widget from 3 redesigns ago - the cheapest
+      fix is deletion, and the page gets faster and more
+      reliable in the same move. Keep it only if it earns:
+      a booking or chat tool that brings in customers is
+      worth reloading the modern way, not worth keeping in
+      a form the browser itself has started refusing to
+      run.</p>
+      <p>Sources for the facts above, checked
+      2026-12-31: Chrome for Developers, Uses
+      document.write() (Lighthouse audit page, updated
+      May 2, 2019: the tens-of-seconds delay warning;
+      Chrome blocks the call in many cases so it cannot be
+      relied on; the Chrome and Firefox console messages;
+      Lighthouse flagged calls Chrome did not block; the
+      fix is removal, asynchronous loading for injected
+      third-party scripts, and asking providers to support
+      async); Chrome for Developers, Intervening against
+      document.write() (the parser stops for each script
+      and waits longer when a script injects another;
+      pages using third-party document-written scripts
+      typically twice as slow on 2G; the 28-day, 1 percent
+      field trial figures - 7.6 percent of 2G loads, 10
+      percent more reaching first contentful paint, 25
+      percent more fully parsed, 21 percent and 38 percent
+      average time reductions; the Chrome 55 intervention
+      conditions: 2G, top-level document, parser-blocking,
+      cross-site); Chrome for Developers, What's new in
+      Lighthouse 13 (October 10, 2025: the no-document-write
+      audit removed, as rarely an issue in first-party
+      scripts and inactionable for third-party scripts).
+      No statistics are invented. The owner verdict is
+      our analysis.</p>
+      <p>Related reading: the broader habit this belongs
+      to, in
+      <a href="what-does-eliminate-render-blocking-resources-mean-on-my-speed-test.html">what
+      eliminate render-blocking resources means</a>; the
+      outside code that so often carries it, in
+      <a href="what-does-reduce-the-impact-of-third-party-code-mean-on-my-speed-test.html">what
+      reduce the impact of third-party code means</a>;
+      the chain reaction when one script waits on
+      another, in
+      <a href="what-does-avoid-chaining-critical-requests-mean-on-my-speed-test.html">what
+      avoid chaining critical requests means</a>; and
+      the code written for browsers nobody uses any more,
+      in
+      <a href="what-does-avoid-serving-legacy-javascript-to-modern-browsers-mean-on-my-speed-test.html">what
+      avoid serving legacy JavaScript means</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Paste the URL of the page your ads send people to. Ten seconds later you get one verdict in plain English - how fast it really is on a typical phone, and the three biggest slowdowns translated out of jargon.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Layout shift is one leak - most sites have more, in places an owner never sees. The full Site Health Watch audit covers 40 checks across your website's speed, security, mobile experience, SEO, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+avoid+document+write+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
