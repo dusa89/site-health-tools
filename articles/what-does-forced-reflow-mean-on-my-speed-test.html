@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does 'Forced Reflow' Mean on My Speed Test?</title>
+<meta name="description" content="Your speed test flagged forced reflow: a script changed your page and then immediately asked for a size, so the browser had to lay the whole page out on the spot. Done in a loop it is layout thrashing. What causes it, how Chrome finds it, and the read-first-write-after fix.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Does 'Forced Reflow' Mean on My Speed Test?</h1>
+    <p class="lede">Your speed test says a script kept forcing the browser to lay the page out on the spot - changed something, then asked for a size, over and over. Here is what that means, why it makes pages feel sticky, and the read-first fix.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-31 against
+      the Chrome for Developers Forced reflow insight
+      page and the web.dev guide on avoiding large,
+      complex layouts and layout thrashing, both as read
+      through web search the same day. The owner verdict
+      and the fix order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>A browser normally lays your page out on its own
+      schedule: your scripts make their changes, then the
+      browser works out the size and position of
+      everything once, then it paints the screen. A forced
+      reflow breaks that schedule. A script changes
+      something on the page, then immediately asks a
+      question that only an up-to-date layout can answer -
+      how wide is this box, how tall is that panel. The
+      browser cannot answer from the old layout, because
+      the change may have moved things, so it stops the
+      script and does the full layout right there, on the
+      spot, before it hands back the number. Do that once
+      and nobody notices. Do it over and over in quick
+      succession and Chrome calls it layout thrashing:
+      the page gets laid out again and again inside your
+      own scripts, and the time shows up as a page that
+      feels sticky, jumpy and slow to respond.</p>
+      <h2>What counts as a change, and what counts as a question</h2>
+      <p>The pattern always has 2 steps in the same piece
+      of script. The change, which marks the layout as out
+      of date: adding or removing an element, changing a
+      class or a style, changing text, or setting a width,
+      height, top or left value. Then the question, which
+      needs the current layout to answer honestly: reading
+      offsetWidth or offsetHeight, clientWidth,
+      scrollHeight or scrollTop, calling
+      getBoundingClientRect, or asking getComputedStyle
+      for a size. Neither step is wrong on its own.
+      Reading a size from a layout that has not changed
+      costs almost nothing, because the browser already
+      has the answer. The cost appears only when a
+      question lands right after a change, because then
+      the browser has to do the layout work immediately
+      instead of once, later, on its own schedule.</p>
+      <h2>Why a loop turns a small cost into thrashing</h2>
+      <p>The classic case, the one web.dev uses as its
+      example, is a loop that makes every paragraph match
+      a box: for each paragraph, read the box width, then
+      set the paragraph to that width. It looks harmless.
+      But the first setting marks the layout out of date,
+      so the next read forces a full layout. That read is
+      followed by another setting, which marks it out of
+      date again, so the read after that forces another
+      full layout. A page with 40 paragraphs gets laid out
+      40 times to do a job that needed 1 layout: read the
+      width once, before the loop, and every setting uses
+      the saved number. That is the whole shape of the
+      bug wherever it appears: equal-height cards, sticky
+      headers that measure themselves on every scroll,
+      sliders that measure each slide right after adding
+      it, and popups or chat widgets that resize
+      themselves by asking where they are.</p>
+      <h2>How Chrome finds it, and what counts as passing</h2>
+      <p>Chrome's own wording for the finding is that a
+      forced reflow occurs when JavaScript queries
+      geometric properties, such as offsetWidth, after
+      styles have been invalidated by a change to the DOM
+      state, and that this forces the browser to
+      immediately do a layout, which interrupts script
+      execution. The report names the script and the line
+      responsible, and how long each forced layout took.
+      Chrome's pass guidance has 2 parts: reduce, or
+      avoid, the geometry writes that are done just
+      before reads, and have no forced reflows that take
+      longer than 30 milliseconds. That 30 millisecond
+      line matters because the cost is not the number of
+      questions, it is the time the browser spends
+      answering them while your visitor waits. On a big,
+      complicated page, one forced layout can blow past
+      it on its own.</p>
+      <h2>The fix, in plain terms</h2>
+      <p>Read first, write after. Gather every measurement
+      the script needs while the layout is still clean,
+      save the numbers, then make all the changes. Where
+      a change has to be measured, schedule the writing
+      for the next frame with requestAnimationFrame,
+      which is the browser's own slot for work that
+      happens just before painting. Replace scripts that
+      poll sizes on a timer or on every scroll with the
+      browser's observer tools, ResizeObserver and
+      IntersectionObserver, which report changes when
+      they happen instead of asking over and over. And
+      where the flagged script is not yours - a chat
+      widget, a reviews box, a popup tool - the choices
+      are the ones an owner actually has: update it,
+      because vendors fix thrashing in newer versions;
+      load it later, after the page or on the first tap;
+      or remove it and count what it was costing. Then
+      re-run the test and confirm the forced reflow rows
+      are gone or under Chrome's 30 millisecond line.</p>
+      <h2>Our verdict for a small business owner</h2>
+      <p>You will never fix this one yourself, and you do
+      not need to. What you need is the sentence to hand
+      your web person: my speed test flags forced reflow -
+      which script is doing it, and can you show me the
+      re-test with it gone? This finding is worth chasing
+      because it is rarely alone. Code that measures and
+      changes the page in the same breath is usually old
+      code, or a plugin nobody has updated, and it taxes
+      exactly the moments a customer feels: the menu that
+      stutters, the page that ignores the first tap, the
+      slider that jumps. A clean re-test with no long
+      forced reflows is proof the page was actually
+      worked on. A shrug, or a report that only quotes
+      the score, is not.</p>
+      <p>Sources for the facts above, checked
+      2026-12-31: Chrome for Developers, Forced reflow
+      (Performance insights, published October 8, 2025:
+      the definition quoted above; multiple forced
+      reflows in quick succession are called layout
+      thrashing; the pass guidance is to avoid or reduce
+      DOM geometry writes done just before reads, and to
+      have no forced reflows that take longer than 30
+      milliseconds); web.dev, Avoid large, complex
+      layouts and layout thrashing (published March 20,
+      2015, updated May 7, 2025: the normal order is
+      JavaScript, then style calculations, then layout;
+      asking for offsetHeight after a style change forces
+      the browser to apply the change and run layout
+      before it can answer; batch style reads first and
+      do writes after; the paragraph-width loop forces a
+      layout on every iteration and reading the width
+      once before the loop is the fix). No statistics
+      are invented. The owner verdict is our analysis.</p>
+      <p>Related reading: the total bill this kind of
+      work lands on, in
+      <a href="what-does-minimize-main-thread-work-mean-on-my-speed-test.html">what
+      minimize main-thread work means</a>; the long
+      pauses a thrashing script creates, in
+      <a href="what-does-avoid-long-main-thread-tasks-mean-on-my-speed-test.html">what
+      avoid long main-thread tasks means</a>; the
+      animation cousin of this problem, in
+      <a href="what-does-avoid-non-composited-animations-mean-on-my-speed-test.html">what
+      avoid non-composited animations means</a>; and
+      the score customers actually feel when they tap,
+      in
+      <a href="what-does-interaction-to-next-paint-mean-on-my-speed-test.html">what
+      Interaction to Next Paint means</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Paste the URL of the page your ads send people to. Ten seconds later you get one verdict in plain English - how fast it really is on a typical phone, and the three biggest slowdowns translated out of jargon.</p>
+        <a class="toolbtn" href="../speed.html">Run the free speed check</a>
+      </div>    <div class="cta">
+      <h2>Speed is check #1 of 40</h2>
+      <p>Layout shift is one leak - most sites have more, in places an owner never sees. The full Site Health Watch audit covers 40 checks across your website's speed, security, mobile experience, SEO, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_speed" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+does+forced+reflow+mean+on+my+speed+test+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
