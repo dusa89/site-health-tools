@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Are Outdated TLS Protocols - and Why Does My Security Check Flag TLS 1.0 and 1.1?</title>
+<meta name="description" content="TLS is the protocol behind your padlock, and it has versions. TLS 1.0 and 1.1 were retired in 2021, no current browser uses them, and a server that still offers them fails security and payment checks. What the versions are, why the old ones were retired, and the 1-line fix.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Are Outdated TLS Protocols - and Why Does My Security Check Flag TLS 1.0 and 1.1?</h1>
+    <p class="lede">Your padlock looks fine and your visitors already connect the modern way - but your server still says yes to 2 protocol versions retired in 2021. Here is why checkers flag that open door, and the 1-line fix.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-30 against
+      RFC 8996, the PCI Security Standards Council
+      migration guidance, browser removal notices and
+      the Mozilla / TLSRef server-side TLS guidance,
+      all as read through web search the same day. The
+      owner verdict and the fix order are our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>TLS is the protocol that turns http into https:
+      it is the lock itself, not the certificate hanging
+      next to it. Like any software, it has versions.
+      TLS 1.0 came out in 1999 and TLS 1.1 in 2006.
+      Both were formally retired in March 2021 by
+      RFC 8996, the standards document that says, in
+      its own capital letters, that TLS 1.0 and TLS 1.1
+      MUST NOT be used. TLS 1.2 from 2008 and TLS 1.3
+      from 2018 are the only versions a website should
+      offer today. When a security check flags outdated
+      TLS, it is not saying your visitors are connecting
+      the old way - every current browser refuses the
+      old versions, so real visits already use 1.2 or
+      1.3. It is saying your server still says yes when
+      asked the old way, and that open door is the
+      finding: it fails payment and compliance checks,
+      and it leaves a weaker option on the table for an
+      attacker to push a connection down to.</p>
+      <h2>Why the old versions had to go</h2>
+      <p>The old versions were not retired for being old.
+      They were retired because their protection cannot
+      be configured up to modern strength. Their
+      handshake integrity leans on SHA-1 and MD5, hash
+      functions that have been broken in practice. They
+      have no support for the modern authenticated
+      ciphers - the AEAD family such as AES-GCM and
+      ChaCha20-Poly1305 - that arrived with TLS 1.2.
+      And they allow cipher choices with no forward
+      secrecy, which means traffic recorded today could
+      be read later if the server key ever leaks. TLS
+      1.3 goes further: it removes the legacy options
+      altogether and requires forward secrecy on every
+      connection. A server cannot patch 1.0 into
+      safety, because the weaknesses are in the
+      protocol itself, not in a setting. The only fix
+      is to stop offering it.</p>
+      <h2>Why your customers will not notice the fix</h2>
+      <p>Owners stall on this fix because they fear
+      locking someone out. That fear is about 6 years
+      out of date. Chrome, Edge, Firefox and Safari all
+      removed or blocked TLS 1.0 and 1.1 during 2020,
+      before the formal retirement - a current browser
+      will not complete a connection on those versions
+      at all. The payment world moved even earlier:
+      the PCI Security Standards Council set June 30,
+      2018 as the deadline after which SSL and early
+      TLS no longer counted as a security control for
+      card data. United States government guidance,
+      NIST SP 800-52 Revision 2, sets TLS 1.2 as the
+      minimum and required federal servers to support
+      TLS 1.3 from January 1, 2024. So the only clients
+      that still need 1.0 or 1.1 are devices and
+      programs that have had no updates in many years.
+      If one of those is genuinely yours - an old
+      payment terminal or a piece of shop equipment -
+      name it specifically and isolate it. Do not keep
+      the weak door open on your public website for a
+      machine nobody can name.</p>
+      <h2>What the checker is actually testing</h2>
+      <p>A good checker does not just visit your site
+      and report the version its own browser picked.
+      It asks your server, version by version: will you
+      do 1.0? Will you do 1.1? Will you do 1.2 and 1.3?
+      It flags every yes below 1.2, even though its own
+      visit used 1.3. That is deliberate. Security is
+      judged on what the server accepts, not on what a
+      well-behaved visitor chooses, because an attacker
+      sitting on the network path can try to steer a
+      handshake toward the weakest version both sides
+      will accept. A server that has closed the old
+      versions gives that attack nowhere to go. This is
+      also why the flag survives a perfect-looking
+      padlock: the padlock shows the connection you
+      got, and the check shows every connection the
+      server would have given.</p>
+      <h2>The fix, in plain terms</h2>
+      <p>On most hosting this is a setting, not a
+      project. The recommended configuration for the
+      vast majority of services is the Mozilla / TLSRef
+      Intermediate profile, and its protocol line allows
+      only 2 versions. On nginx it reads: ssl_protocols
+      TLSv1.2 TLSv1.3. On Apache it reads: SSLProtocol
+      -all +TLSv1.2 +TLSv1.3. On a control panel or a
+      service such as Cloudflare it is usually a single
+      minimum TLS version dropdown - set it to 1.2.
+      Keep TLS 1.2 on: it is not deprecated, it has no
+      retirement date, and turning it off today would
+      cut off real clients for no security gain. Turn
+      TLS 1.3 on wherever the server supports it: it is
+      faster as well as stronger. Then re-run the check
+      and confirm the server now refuses 1.0 and 1.1
+      while still answering 1.2 and 1.3, and click
+      through your own site, your contact form and your
+      checkout once, the way a customer would.</p>
+      <h2>Our verdict for a small business owner</h2>
+      <p>Treat this flag as a free win. It is one of the
+      few security findings with a 1-line fix, no cost,
+      no design change and no customer impact, and it
+      clears a finding that payment scans and vendor
+      security reviews treat as a fail. Ask your web
+      person one exact question: what is the minimum
+      TLS version my server offers, and can you show me
+      the re-test with 1.0 and 1.1 refused? If the
+      answer is a shrug, or a warning that turning them
+      off might break something unnamed, that tells you
+      the server has not been maintained - and outdated
+      protocols are rarely the only thing that has been
+      left switched on. The padlock your customers see
+      is only as strong as the weakest version your
+      server still agrees to speak.</p>
+      <p>Sources for the facts above, checked
+      2026-12-30: RFC 8996, Deprecating TLS 1.0 and
+      TLS 1.1 (March 2021: both versions moved to
+      Historic status; TLS 1.0 MUST NOT be used, TLS 1.1
+      MUST NOT be used, and negotiation of either must
+      not be permitted; the old versions depend on MD5
+      and SHA-1 and lack support for modern AEAD
+      ciphers); RFC 2246 (TLS 1.0, 1999), RFC 4346
+      (TLS 1.1, 2006), RFC 5246 (TLS 1.2, 2008) and
+      RFC 8446 (TLS 1.3, 2018, forward secrecy
+      required); PCI Security Standards Council
+      migration guidance (June 30, 2018 deadline: SSL
+      and early TLS no longer count as a security
+      control, with a narrow exception only for
+      verified payment terminals); browser removal
+      record (Chrome, Edge, Firefox and Safari removed
+      or blocked TLS 1.0 and 1.1 in 2020); NIST
+      SP 800-52 Revision 2 (TLS 1.2 is the federal
+      minimum; TLS 1.3 support required from
+      January 1, 2024); Mozilla / TLSRef server-side
+      TLS guidance (the Intermediate profile,
+      recommended for the vast majority of services,
+      allows only TLS 1.2 and 1.3, with the nginx and
+      Apache lines quoted above). No statistics are
+      invented. The owner verdict is our analysis.</p>
+      <p>Related reading: the header that makes browsers
+      insist on the secure connection in the first
+      place, in
+      <a href="what-is-hsts-and-why-does-my-security-check-say-it-is-missing.html">what
+      HSTS is and why your check wants it</a>; the
+      leftover http files that weaken a secure page
+      from inside, in
+      <a href="why-does-my-website-say-not-fully-secure-even-though-i-have-ssl.html">why
+      your site says not fully secure even with SSL</a>;
+      what visitors see when the certificate itself
+      lapses, in
+      <a href="my-websites-security-certificate-expired-what-are-customers-seeing.html">what
+      customers see when your certificate expires</a>;
+      and the speed question owners ask before any
+      security change, in
+      <a href="will-adding-ssl-slow-down-my-website.html">whether
+      adding SSL slows your website down</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+are+outdated+tls+protocols+and+why+does+my+security+check+flag+tls+1+0+and+1+1+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
