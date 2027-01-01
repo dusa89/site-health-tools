@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is Certificate Transparency - and Can Anyone See Every Certificate Issued for My Business?</title>
+<meta name="description" content="Every publicly trusted website certificate is written into public Certificate Transparency logs that anyone can search for free. How the logs and Signed Certificate Timestamps work, why Chrome refuses unlogged certificates, and how to search crt.sh for a certificate issued for your business that you never ordered.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is Certificate Transparency - and Can Anyone See Every Certificate Issued for My Business?</h1>
+    <p class="lede">Every certificate issued for your website - yours, your host's, or one a stranger managed to get - is written into a public log that anyone can search for free. Browsers refuse public certificates that skip the log. Here is how Certificate Transparency works and the 2-minute search that shows you every certificate carrying your business name.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-31 against
+      RFC 6962, Chrome's Certificate Transparency policy
+      and the monitoring guides summarising them, all as
+      read through web search the same day. The owner
+      verdict and the check order are our analysis.</p>
+      <h2>The short answer</h2>
+      <p>Yes - anyone can see them, and that is the point.
+      Certificate Transparency, usually shortened to CT,
+      is a system of public logs that record every
+      certificate a publicly trusted certificate authority
+      issues for a website. The log entries are permanent
+      and searchable by anyone, free, with no account.
+      That includes every certificate for your business
+      domain, the ones you ordered and any you did not.
+      Browsers require this logging: a public certificate
+      that never appears in the logs is refused by Chrome,
+      Safari and Firefox. So the logs are the one place a
+      certificate for your name is guaranteed to show up,
+      whether you asked for it or not - which makes them
+      the earliest warning most small businesses will ever
+      get that someone else has obtained the keys to
+      impersonate their website.</p>
+      <h2>How a certificate gets into the log</h2>
+      <p>CT was defined in RFC 6962 in June 2013, and a
+      version 2.0 followed as RFC 9162 in 2021. The flow
+      runs like this. Before or just after issuing your
+      certificate, the certificate authority submits it -
+      or a precertificate, a signed preview copy made
+      first - to several independently run public logs.
+      Each log writes the certificate into a structure
+      called a Merkle tree, a chain of hashes where every
+      new entry depends on the ones before it, and hands
+      back a Signed Certificate Timestamp, or SCT: the
+      log's signed promise to include the certificate
+      within a set time called the Maximum Merge Delay,
+      conventionally up to about 24 hours. The SCTs are
+      usually embedded inside the finished certificate
+      itself. The logs are append-only, which is the
+      whole design: entries are only ever added, never
+      edited or removed, and the hash chain lets anyone
+      prove a certificate is in the log and that the log
+      never quietly rewrote its own history.</p>
+      <h2>Why your customers' browsers demand it</h2>
+      <p>Chrome's published CT policy says that in
+      CT-enforcing versions of Chrome, all publicly
+      trusted certificates must be CT compliant or they
+      simply fail to validate. For embedded SCTs, a
+      certificate valid for 180 days or less needs SCTs
+      from at least 2 distinct logs, and a longer-lived
+      one needs 3, with at least 2 of them from different
+      log operators. Chrome has enforced this for
+      certificates issued after April 30, 2018. Apple
+      platforms enforce CT too, and Firefox joined them -
+      desktop Firefox 135, in early 2025, began refusing
+      public certificates that lack sufficient CT proof.
+      When the proof is missing, Chrome shows the error
+      NET::ERR_CERTIFICATE_TRANSPARENCY_REQUIRED and no
+      visitor click-through fixes it; the fix is a
+      reissued certificate from an authority that logs,
+      which today means essentially every public
+      authority. One boundary matters: certificates from
+      a private, internal authority - the kind a company
+      runs for its own systems - sit outside these
+      policies and never appear in the public logs.</p>
+      <h2>What the logs do not do</h2>
+      <p>CT does not stop a bad certificate from being
+      issued. No log can refuse a certificate, and the
+      system was never built to. What it does is remove
+      the hiding place: a mistakenly or maliciously issued
+      certificate becomes public the moment it exists, so
+      the domain owner, a browser maker or a researcher
+      can spot it, report it to the issuing authority and
+      get it revoked. That only works if somebody looks.
+      The second limit cuts the other way for privacy:
+      every hostname named in a public certificate becomes
+      public in the logs, permanently. If a certificate
+      covers an internal-sounding name, that name is now
+      readable by the whole internet. And a log entry
+      proves a certificate was issued, not that anyone
+      installed it or used it - most entries you find for
+      your own domain will be your own renewals, your
+      host, or your CDN issuing on your behalf.</p>
+      <h2>How to search your own domain in 2 minutes</h2>
+      <p>The best-known front end is crt.sh, a free search
+      across the main CT logs run by Sectigo, with no
+      account and no key. Search for your domain with a
+      percent sign in front - %.yourbusiness.com - so the
+      results include every subdomain, not just the main
+      name. Read the list like an inventory. For each
+      entry ask three questions: do I recognise this
+      hostname, this issuing authority, and this date?
+      Expect doubles: the precertificate and the finished
+      certificate from one order often appear as separate
+      entries, so one issuance can show up twice. Expect
+      your website host or CDN to appear as the requester
+      behind renewals you never touched. What you are
+      hunting for is the entry that fails all three
+      questions - a name you never set up, an authority
+      you have never used, on a date nobody ordered
+      anything. If you find one, first check your hosting
+      and CDN dashboards for automatic issuance you forgot
+      about; if it is still not yours, report it to the
+      issuing authority with the crt.sh entry as evidence
+      and ask for revocation. Then set up a free CT
+      monitor, listed at certificate.transparency.dev,
+      so the next new certificate for your domain arrives
+      as an email instead of waiting for you to remember
+      to look. A CAA record, covered in our related
+      reading below, narrows which authorities may issue
+      for you in the first place.</p>
+      <h2>The owner verdict</h2>
+      <p>Certificate Transparency is the rare security
+      system that works for a small business exactly as
+      well as for a bank, because the logs are public and
+      the search is free. You cannot stop a stranger from
+      trying to get a certificate for your domain - domain
+      validation only proves control of a moment, not
+      ownership - but thanks to CT, a certificate that
+      would work in a customer's browser cannot stay
+      secret. Run the crt.sh search once, learn what your
+      normal renewals look like, and turn on a monitor.
+      After that, this is a check that runs itself and
+      only ever asks for your attention when it has found
+      the one thing you would most want to know.</p>
+      <p>Sources for the facts above, checked 2026-12-31:
+      RFC 6962 (June 2013: publicly auditable, append-only
+      logs of all issued certificates, so anyone can audit
+      certificate authority activity and notice suspect
+      certificates; the log returns a signed timestamp as
+      evidence of submission) and RFC 9162 (2021, version
+      2.0); Chrome's Certificate Transparency policy as
+      published by Google (all publicly trusted
+      certificates must be CT compliant in CT-enforcing
+      Chrome; embedded SCTs: 2 distinct logs at 180 days
+      or less, 3 above 180 days, at least 2 distinct
+      operators; a non-compliant certificate simply fails
+      to validate); the enforcement summaries checked the
+      same day (Chrome enforced for certificates issued
+      after April 30, 2018; Apple platforms enforce;
+      desktop Firefox 135 in early 2025 added enforcement);
+      and the monitoring guides checked the same day
+      (crt.sh is Sectigo's free search across the logs,
+      the percent wildcard catches subdomains,
+      precertificates appear as separate entries, hosts
+      and CDNs may issue on the owner's behalf, an
+      unrecognised certificate should be reported to the
+      issuing authority for revocation, monitors are
+      listed at certificate.transparency.dev, private
+      internal authorities never log, and every hostname
+      in a public certificate becomes public). No other
+      statistics are invented. The owner verdict is our
+      analysis.</p>
+      <p>Related reading: the revocation answer your
+      server can attach to its own handshake, in
+      <a href="what-is-ocsp-stapling-and-why-does-my-security-check-say-it-is-missing.html">what
+      OCSP stapling is</a>; the missing middle certificate
+      that makes phones reject a site, in
+      <a href="what-is-an-incomplete-certificate-chain-and-why-do-some-phones-reject-my-website.html">what
+      an incomplete certificate chain is</a>; the DNS
+      record that names who may issue for you, in
+      <a href="what-is-a-caa-record-and-can-it-stop-my-website-certificate-from-renewing.html">what
+      a CAA record is</a>; and the signatures that stop
+      strangers swapping your address answers, in
+      <a href="what-is-dnssec-and-why-does-my-security-check-say-it-is-not-turned-on.html">what
+      DNSSEC is</a>.</p>
+      <div class="trybox">
+        <strong>Try it free &mdash; takes about 10 seconds</strong>
+        <p>Our free security check reads your site's live defences - certificate, security headers and HTTPS - and grades them in plain English, so the doors a criminal would try on your website are the ones you already know about. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../security.html">Run the free security check</a>
+      </div>    <div class="cta">
+      <h2>Security is check #3 of 40</h2>
+      <p>Mixed content is one check - a healthy site needs all of them. The full Site Health Watch audit checks your website security, speed, email authentication, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_security" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+certificate+transparency+and+can+anyone+see+every+certificate+issued+for+my+business+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
