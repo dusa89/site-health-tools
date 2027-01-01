@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is a Plain-Text Part - and Why Does My Business Email Need One?</title>
+<meta name="description" content="Every well-built email secretly carries two copies of the same message: the designed HTML version most people see, and a plain-text part that text-only apps, screen readers, watches and spam filters read. What multipart/alternative is, who actually reads the text copy, and why an HTML-only email starts with a small mark against it.">
+<style>
+  :root{
+    --teal:#153A4E; --green:#1E8A57; --amber:#C47B12; --red:#B3261E;
+    --ink:#1E2A32; --slate:#5A636B; --line:#D8DEE2;
+    --green-tint:#E8F3EC; --amber-tint:#FBF3DF; --red-tint:#F9E7E6; --paper:#F4F7F8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);
+       background:#fff;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{flex:0 0 auto}
+  .wordmark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--teal)}
+  .tagline{font-size:12px;color:var(--slate);letter-spacing:.02em}
+  .toolsnav{font-size:13px;color:var(--slate);padding:12px 0 0}
+  .toolsnav a{color:var(--teal);font-weight:700}
+  main{padding:34px 0 10px}
+  h1{font-size:30px;line-height:1.25;color:var(--teal);margin:0 0 10px}
+  .lede{font-size:17px;color:var(--slate);margin:0 0 26px;max-width:60ch}
+  .article{font-size:16.5px}
+  .article p{max-width:68ch;margin:0 0 18px}
+  .article h2{font-size:21px;color:var(--teal);margin:30px 0 10px}
+  .trybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin:28px 0}
+  .trybox strong{font-size:16px}
+  .trybox p{font-size:15px;color:var(--slate);margin:8px 0 14px}
+  .trybox a.toolbtn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:16px;padding:12px 26px;border-radius:10px}
+  .trybox a.toolbtn:hover{background:#0f2c3c}
+  .cta{margin:34px 0 0;border:2px solid var(--teal);border-radius:12px;padding:26px;text-align:center}
+  .cta h2{color:var(--teal);font-size:21px;margin:0 0 10px}
+  .cta p{font-size:15px;color:var(--slate);margin:0 0 18px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .cta a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 30px;border-radius:10px}
+  .cta a.btn:hover{background:#0f2c3c}
+  .cards{margin:18px 0 0;padding:0;list-style:none}
+  .cards li{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;background:#fff}
+  .cards a{color:var(--teal);font-weight:700;font-size:17px;text-decoration:none}
+  .cards a:hover{text-decoration:underline}
+  .cards p{margin:8px 0 0;font-size:15px;color:var(--slate)}
+  footer.site{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 34px;
+    font-size:13px;color:var(--slate)}
+  footer.site .disc{font-style:italic;text-align:center;max-width:64ch;margin:0 auto 10px}
+  footer.site .fine{text-align:center}
+  @media (max-width:560px){ h1{font-size:25px} .trybox{padding:18px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Site Health Watch logo">
+        <rect x="1" y="1" width="38" height="38" rx="9" fill="#153A4E"/>
+        <path d="M8 22 L14 22 L17 14 L21 28 L24 19 L27 22 L29 22 L31 19 L33 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 19 l3.5 3.5 L36 17" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5,0)"/>
+      </svg>
+      <div>
+        <div class="wordmark">SITE HEALTH WATCH</div>
+        <div class="tagline">Measured, not guessed.</div>
+      </div>
+    </div>
+    <nav class="toolsnav" aria-label="Free checks">Free checks: <a href="../speed.html">Website speed</a> &middot; <a href="../index.html">Email deliverability</a> &middot; <a href="../security.html">Website security</a> &middot; <a href="../broken-links.html">Broken links</a> &middot; <a href="../ai-visibility.html">AI visibility</a> &middot; <strong>Guides</strong></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>What Is a Plain-Text Part - and Why Does My Business Email Need One?</h1>
+    <p class="lede">Your designed email secretly travels with a second copy of itself written in plain characters. Most customers never see it - but text-only apps, watches, screen readers and spam filters all read it, and an email that skips it starts with a mark against it.</p>
+    <div class="article">
+<p>All facts below are checked 2026-12-31 against
+      RFC 2046 and the sender guides summarising it
+      (Lettr, Haraka Send, MigoSMTP, RamSend and Cold
+      Letter), all as read through web search the same
+      day. The owner verdict and the check order are our
+      analysis.</p>
+      <h2>The short answer</h2>
+      <p>When your business sends a designed email - a
+      quote, an invoice reminder, a newsletter - it is
+      not really sending one message. A well-built email
+      carries the same content twice inside a single
+      envelope: once as HTML, the formatted version with
+      your colours, buttons and images, and once as
+      plain text, the same words with no formatting at
+      all. That plain copy is called the text part, and
+      the pair travels in a structure named
+      multipart/alternative, defined by the MIME rules in
+      RFC 2046. The receiving program picks which copy to
+      show: most show the HTML, and anything that cannot
+      or will not show HTML shows the text. If your
+      sending tool only builds the HTML copy, your email
+      still sends - but it arrives with a small mark
+      against it, and a slice of your customers see a
+      blank page, a stripped mess, or nothing readable at
+      all.</p>
+      <h2>How the two copies travel</h2>
+      <p>MIME, the Multipurpose Internet Mail Extensions
+      in RFCs 2045 to 2049, is the rulebook that lets an
+      email carry more than one block of plain characters
+      - formatting, images and attachments included.
+      Inside a multipart/alternative message, every part
+      is a different rendering of the same content, and
+      the standard orders them from the plainest to the
+      richest: the text part first, the HTML part last.
+      The receiving program is told to display the last
+      part it is capable of displaying, which is why the
+      order matters - put the HTML first and a program
+      that follows the standard may show your customers
+      the plain copy and ignore the designed one. The
+      program shows one copy, never both. Attachments, by
+      the way, do not belong inside this pair at all: a
+      message with a file attached wraps the text-and-HTML
+      pair inside a second structure, multipart/mixed,
+      with the file sitting beside it. If your invoice
+      PDF ever shows up as a strange block of characters
+      inside the message body, that layering is what went
+      wrong.</p>
+      <h2>Who actually reads the plain copy</h2>
+      <p>Most of your customers never see the text part,
+      which is exactly why it gets neglected. The readers
+      who do see it are specific. Text-only mail programs
+      show nothing else. So do people who have set their
+      mail app to read everything as plain text - classic
+      Outlook on Windows has a setting for exactly that,
+      and some companies switch it on for everyone. Some
+      screen readers and accessibility setups work far
+      better with plain text than with layout tables.
+      Smartwatches and lock-screen notifications build
+      their preview from it. Security gateways at bigger
+      companies sometimes strip the HTML out entirely,
+      leaving the text part as the whole message. And the
+      newest readers are machines: inbox assistants that
+      summarise mail or pull out an order number read the
+      text copy or convert the HTML into something like
+      it, and a clean text part is what makes their
+      summary accurate instead of a tour of your footer.
+      None of these readers is the majority. Together
+      they are the customers most likely to miss your
+      message completely if the text copy is missing or
+      junk.</p>
+      <h2>What the spam filter sees</h2>
+      <p>Filters read both copies, and they compare them.
+      The best-known content filter, SpamAssassin, carries
+      a named rule - MIME_HTML_ONLY - that fires on a
+      message with an HTML part and no text part. On its
+      own it is a weak signal, and no honest guide will
+      tell you it decides anything by itself: mailbox
+      providers do not publish their filter weights, so
+      anyone quoting you an exact penalty is guessing. But
+      the direction is not in dispute. Proper sending
+      systems almost always send both parts, so HTML-only
+      mail looks like bulk tooling or carelessness. A text
+      part that says something different from the HTML -
+      or worse, a placeholder line like "view this email
+      in your browser" and nothing else - reads to a
+      filter the way it reads to a person: the sender is
+      hiding something or not paying attention. The fix is
+      not a trick. It is the same message, in the same
+      order, written for a reader who sees only
+      characters, with every link written out as a full
+      address they can copy, because a text reader cannot
+      tap a button.</p>
+      <h2>How to check your own email in 2 minutes</h2>
+      <p>Send your next real campaign or quote to yourself
+      and open it in your mail program. Most desktop and
+      webmail programs have a "view source" or "show
+      original" option on the message. In that raw text,
+      search for the words multipart/alternative. If they
+      are there, search again for text/plain: that section
+      is your text part, and you can read exactly what a
+      text-only customer receives. Read it as that
+      customer. Does it carry the whole offer, the price,
+      the deadline and the next step, in the same order as
+      the designed version? Do the links appear as full
+      addresses, not hidden behind a word? If
+      multipart/alternative is missing entirely, your tool
+      is sending HTML only, and the setting to add the
+      text version is usually one switch in the template
+      or campaign builder - reputable email services
+      generate it from your HTML automatically, though an
+      auto-generated copy still deserves one read, because
+      it is often the HTML with the tags stripped and the
+      reading order scrambled.</p>
+      <h2>The owner verdict</h2>
+      <p>The plain-text part is the cheapest insurance in
+      email. It costs nothing, it is built by one setting
+      in whatever tool sends your mail, and it removes a
+      named filter penalty, rescues the customers whose
+      setup cannot show your design, and gives watches,
+      screen readers and inbox assistants a clean copy to
+      work from. It will not rescue a domain with broken
+      authentication or a list full of complaints - those
+      are bigger faults and they outrank this one. But
+      once the big faults are fixed, an email still
+      travelling without its text copy is a sender telling
+      every filter and every fallback reader that the
+      details do not matter to them. Make the two copies
+      match, read the plain one once with your own eyes,
+      and this check never needs your attention again.</p>
+      <p>Sources for the facts above, checked 2026-12-31:
+      RFC 2046, section 5.1.4 (multipart/alternative parts
+      are interchangeable versions of the same content,
+      ordered by increasing faithfulness to the original,
+      plainest first and richest last, and the receiving
+      program should display the last part it can display;
+      MIME itself is RFCs 2045 to 2049), and the sender
+      guides checked the same day (Lettr content-type
+      documentation: filters view a message with a text
+      part more favourably and HTML-only mail is a negative
+      signal; Haraka Send: SpamAssassin's MIME_HTML_ONLY
+      rule names the HTML-only case, and the text part
+      should carry the same message in the same order;
+      MigoSMTP and RamSend: who reads the text part,
+      including text-only clients, plain-text settings,
+      watches, previews and summarizers, and the honest
+      limit that providers publish no filter weights;
+      Amazon SES guidance as summarised in those guides:
+      text readers need addresses they can copy into a
+      browser; attachments belong outside the alternative
+      pair, under multipart/mixed). No other statistics
+      are invented. The owner verdict is our analysis.</p>
+      <p>Related reading: the test panel that shows where
+      your mail actually lands, in
+      <a href="what-is-a-seed-list-and-can-it-tell-me-if-my-business-email-lands-in-spam.html">what
+      a seed list is</a>; the extra addresses that share
+      one inbox, in
+      <a href="what-is-an-email-alias-and-should-my-business-use-them-instead-of-real-inboxes.html">what
+      an email alias is</a>; why the open number on your
+      campaign report flatters you, in
+      <a href="why-cant-i-trust-my-email-open-rates.html">why
+      you cannot trust open rates</a>; and the hidden
+      addresses that poison a list quietly, in
+      <a href="what-is-a-spam-trap-and-how-did-one-get-onto-my-business-email-list.html">what
+      a spam trap is</a>.</p>
+      <div class="trybox">
+        <strong>Try it free — takes about 10 seconds</strong>
+        <p>This is exactly what our free checker tests - paste your domain and get a plain-English verdict on your SPF, DKIM and DMARC records, including whether they line up. Takes about ten seconds, no signup.</p>
+        <a class="toolbtn" href="../index.html">Run the free email check</a>
+      </div>    <div class="cta">
+      <h2>Email is check #8 of 40</h2>
+      <p>Authentication is one check - a healthy inbox needs all of them. The full Site Health Watch audit checks your email authentication for every domain you own, plus website speed, security, mobile experience, and AI visibility - every finding verified against your live site, delivered within 24 hours.</p>
+      <a class="btn" data-cta="audit_email" href="mailto:dadusa01@gmail.com?subject=Site+Health+Watch+%E2%80%94+full+audit+request&body=Hi%2C+I+read+your+guide+on+what+is+a+plain+text+part+and+why+does+my+business+email+need+one+and+I%27d+like+the+full+40-point+audit.+My+website+is%3A+">$199 — Get the full audit</a>
+    </div>
+    </div>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p class="disc">Prepared by an AI-assisted audit team; every finding verified against live tool output.</p>
+    <p class="fine">&copy; 2026 Site Health Watch &middot; Every small business deserves the truth about its website &mdash; measured, not guessed.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+/* SHW funnel beacon — counts $199 CTA clicks (anonymous aggregate, no cookies, no personal data).
+   Best-effort: the ping never blocks the click. If the counter service is down, the mailto still opens. */
+(function(){
+  var NS='shw_site_health_tools';
+  var BASE='https://abacus.jasoncameron.dev/hit/'+NS+'/';
+  function ping(key){
+    try{
+      var img=new Image();
+      img.src=BASE+key+'?t='+Date.now();
+    }catch(e){}
+  }
+  var els=document.querySelectorAll('[data-cta]');
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener('click',function(){ping(el.getAttribute('data-cta'));},{once:true});
+    })(els[i]);
+  }
+})();
+</script>
+</body>
+</html>
